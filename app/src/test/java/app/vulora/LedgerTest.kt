@@ -71,6 +71,32 @@ class LedgerTest {
         assertNull(suggestedTransfer(debit, listOf(debit, credit.copy(received = 600_000L))))
     }
 
+    @Test fun recognizesTngRemittancesAndPreservesRecipient() {
+        val samples = listOf(
+            "汇款成功\nRM 0.01已成功汇款到 DEMO RECIPIENT。",
+            "匯款成功\n已成功匯款MYR 0.01。收款人：DEMO RECIPIENT。",
+            "Transfer success\nYou have successfully transferred RM 0.01 to DEMO RECIPIENT."
+        )
+        for (sample in samples) {
+            val transaction = requireNotNull(parseBankText(sample, rule))
+            assertEquals(1L, transaction.amount)
+            assertEquals(Kind.TRANSFER, transaction.kind)
+            assertEquals(-1, transaction.direction)
+            assertEquals("DEMO RECIPIENT", transaction.counterparty)
+            assertFalse(transaction.certain)
+        }
+    }
+
+    @Test fun transferVariantsPreserveDirectionAndRejectNonFinalAlerts() {
+        assertEquals(1, parseBankText("Transfer Successful\nYou received RM 10.00 from SAMPLE PAYER.", rule)?.direction)
+        assertEquals("SAMPLE PAYER", parseBankText("Pemindahan diterima\nRM 10.00 diterima daripada SAMPLE PAYER.", rule)?.counterparty)
+        assertEquals(Kind.REFUND, parseBankText("收到退款：RM 10.00。退款到账", rule)?.kind)
+        assertEquals(Kind.EXPENSE, parseBankText("付款\n您已支付了RM30.00给示例商户。", rule)?.kind)
+        assertNull(parseBankText("汇款处理中\nRM 0.01拟汇款到 DEMO RECIPIENT。", rule))
+        assertNull(parseBankText("Secure2u\nApprove your transfer to DEMO RECIPIENT for RM 10.00", rule.copy(source = "MAE")))
+        assertNull(parseBankText("Bill marked as paid\nRM 10.00 sent to DEMO RECIPIENT", rule.copy(source = "RYT")))
+    }
+
     @Test fun csvRetainsQuotesNewlinesAndNonAsciiText() {
         val note = "=餐饮, \"午饭\"\n第二行"
         val entry = Entry("meal", "EXPENSE", 1_250L, bank.id, null, day, "餐饮", note)

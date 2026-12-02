@@ -209,14 +209,21 @@ class Ledger(private val db: VuloraDb) {
         }
     }
 
-    suspend fun capture(source: BankSource, key: String, posted: Long, readText: () -> String) = db.withTransaction {
+    suspend fun capture(
+        source: BankSource,
+        key: String,
+        posted: Long,
+        allowAutomatic: Boolean,
+        readText: () -> String
+    ) = db.withTransaction {
         val rule = dao.rule(source.name)?.takeIf(SourceRule::enabled) ?: return@withTransaction
         val text = readText()
         if (text.isBlank() || text.length > 2000) return@withTransaction
         val parsed = parseBankText(text, rule) ?: return@withTransaction
         val fingerprint = notificationId(source, key, posted, parsed)
         val wallet = rule.walletId
-        val auto = rule.automatic && wallet != null && parsed.certain && parsed.kind != Kind.TRANSFER && parsed.reference != null
+        val auto = allowAutomatic && rule.automatic && wallet != null && parsed.certain &&
+            parsed.kind != Kind.TRANSFER && parsed.reference != null
         val observation = InboxItem(
             fingerprint, source.name, parsed.amount, parsed.kind.name, parsed.direction, posted, wallet, auto,
             parsed.counterparty.orEmpty()

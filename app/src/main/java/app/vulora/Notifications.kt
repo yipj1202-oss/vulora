@@ -28,28 +28,45 @@ private val credential = Regex(
     RegexOption.IGNORE_CASE
 )
 private val nonTransaction = Regex(
-    """\b(?:declined|failed|unsuccessful|pending|promotion|voucher|valid until|reward points|verify|approved limit|due|unpaid|rejected)\b|失败|待处理|请授权|請授權""",
+    """\b(?:declined|failed|unsuccessful|pending|in progress|processing|cancelled|canceled|promotion|voucher|valid until|reward points|verify|approved limit|due|unpaid|rejected|marked as paid|payment request|gagal|ditolak|dibatalkan|sedang diproses|sila (?:sahkan|luluskan))\b|\b(?:please (?:approve|authori[sz]e)|(?:approve|authori[sz]e) (?:this|your|the) (?:transaction|payment|transfer))\b|失[败敗]|待[处處]理|[处處]理中|已取消|[请請](?:授[权權]|[确確][认認]|批准)""",
     RegexOption.IGNORE_CASE
 )
-private val amountPattern = Regex("""\b(?:myr|rm)\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?)(?!\d|[.,]\d)""", RegexOption.IGNORE_CASE)
+private const val myrAmount = """(?<![a-z0-9_])(?:myr|rm)\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?)(?!\d|[.,]\d)"""
+private val amountPattern = Regex(myrAmount, RegexOption.IGNORE_CASE)
 private val referencePattern = Regex("""\b(?:transaction id|reference(?: no\.?)?|rujukan)\s*[:#]\s*([a-z0-9-]{6,60})\b""", RegexOption.IGNORE_CASE)
 private val interest = Regex("""\b(?:interest credited|interest received|faedah dikreditkan)\b|利息入账""")
 private val refund = Regex("""\b(?:refund credited|refund received|refund successful|bayaran balik)\b|退款成功|退款到账""")
-private val incomingTransfer = Regex("""\b(?:transfer received|incoming transfer|pindahan diterima|received from|credited from)\b|转入|转账到账""")
-private val outgoingTransfer = Regex("""\b(?:transfer(?:red)? (?:to|successful)|outgoing transfer|sent to|pindahan berjaya)\b|转出|转账成功""")
-private val spent = Regex("""\b(?:payment successful|paid to|purchase at|payment to|debited|bayaran berjaya|pembayaran berjaya)\b|付款成功|支付成功|消费成功|已支付|已付款|支付给|付款给""")
-private val received = Regex("""\b(?:deposit successful|money received|credited|wang diterima|dikreditkan)\b|收款成功|入账成功""")
+private const val transferTo = """(?:[汇匯]款|[转轉][账帳賬])\s*(?:到|至|[给給])|[转轉汇匯][给給]"""
+private const val outgoingPartyMarker =
+    """(?:\b(?:transfer(?:red)?|sent|remitted)(?:\s+$myrAmount)?\s+to\b)|(?:\b(?:dipindahkan|dihantar)(?:\s+$myrAmount)?\s+kepada\b)|(?:$transferTo)"""
+private const val incomingPartyMarker =
+    """(?:\b(?:received|credited)(?:\s+$myrAmount)?\s+from\b)|(?:\bditerima(?:\s+$myrAmount)?\s+daripada\b)|(?:收到|已收)\s*[来來]自"""
+private val incomingTransfer = Regex(
+    """$incomingPartyMarker|\b(?:transfer received|incoming transfer|(?:pindahan|pemindahan) diterima)\b|[转轉]入|(?:[转轉][账帳賬]|[汇匯]款)到[账帳賬]|收到(?:[汇匯]款|[转轉][账帳賬])"""
+)
+private val outgoingTransfer = Regex(
+    """$outgoingPartyMarker|\b(?:outgoing transfer|(?:pindahan|pemindahan) keluar)\b|[转轉]出"""
+)
+private val transferSuccess = Regex(
+    """\b(?:transfer (?:successful|success|completed)|remittance (?:successful|completed)|(?:pindahan|pemindahan|penghantaran wang) berjaya)\b|(?:[汇匯]款|[转轉][账帳賬])成功|成功(?:[汇匯]款|[转轉][账帳賬])"""
+)
+private val spent = Regex("""\b(?:payment successful|paid to|purchase at|payment to|debited|bayaran berjaya|pembayaran berjaya|telah membayar)\b|付款成功|支付成功|消[费費]成功|已支付|已付款|支付[给給]|付款[给給]""")
+private val received = Regex("""\b(?:deposit successful|money received|credited|wang diterima|dikreditkan)\b|收款成功|入[账帳賬]成功""")
 private val counterpartyPattern = Regex(
-    """\b(?:transfer(?:red)? to|sent to|paid to|payment to|received from|credited from)\s+([^\r\n,;]+)|(?:转账给|转给|汇给|支付给|付款给|收款人[：:]?|付款方[：:]?|收到来自|来自于|来自|给)\s*([^\r\n，,。；;]+)""",
+    """(?:$outgoingPartyMarker|$incomingPartyMarker|\b(?:paid(?:\s+$myrAmount)?\s+to|payment to|purchase at|dibayar kepada)\b|支付[给給]|付款[给給]|收款人[：:]|付款方[：:]|$myrAmount\s*[给給])\s*(?<party>[^\r\n，,。；;]+)""",
     RegexOption.IGNORE_CASE
 )
-private val counterpartyTail = Regex("""(?:支付给|付款给|点击|查看|详情|\s+(?:and|tap|click|view|on|at|ref(?:erence)?|transaction)\b)[\s\S]*$""", RegexOption.IGNORE_CASE)
+private val counterpartyTail = Regex(
+    """(?:支付[给給]|付款[给給]|[点點][击擊]|查看|[详詳]情|\s+(?:tap|click|view|ref(?:erence)?|transaction id)\b|\s+on\s+\d|\s*\([+*\d][+*\d -]{3,}\))[\s\S]*$""",
+    RegexOption.IGNORE_CASE
+)
 
 private fun extractCounterparty(text: String): String? {
-    val match = counterpartyPattern.find(text) ?: return null
-    val candidate = match.groupValues.drop(1).firstOrNull(String::isNotBlank) ?: return null
-    return candidate.replace(counterpartyTail, "").trim().trimEnd('.', ':', '-', '—')
-        .take(100).takeIf(String::isNotBlank)
+    return counterpartyPattern.findAll(text).mapNotNull { match ->
+        val candidate = match.groups["party"]?.value.orEmpty()
+        candidate.replace(counterpartyTail, "").trim().trimEnd('.', '…', ':', '-', '—').trimEnd()
+            .take(100).takeIf { it.any(Char::isLetter) && !amountPattern.containsMatchIn(it) }
+    }.firstOrNull()
 }
 
 fun parseBankText(raw: String, rule: SourceRule): BankMatch? {
@@ -70,6 +87,7 @@ fun parseBankText(raw: String, rule: SourceRule): BankMatch? {
         transferIn && transferOut -> BankMatch(amount, Kind.TRANSFER, 0, false, reference, counterparty)
         transferIn -> BankMatch(amount, Kind.TRANSFER, 1, false, reference, counterparty)
         transferOut -> BankMatch(amount, Kind.TRANSFER, -1, false, reference, counterparty)
+        transferSuccess.containsMatchIn(text) && !isIn -> BankMatch(amount, Kind.TRANSFER, -1, false, reference, counterparty)
         incomeInterest && !incomeRefund && !isOut -> BankMatch(amount, Kind.INTEREST, 1, true, reference, counterparty)
         incomeRefund && !incomeInterest && !isOut -> BankMatch(amount, Kind.REFUND, 1, true, reference, counterparty)
         isOut && !isIn && !incomeInterest && !incomeRefund -> BankMatch(amount, Kind.EXPENSE, -1, true, reference, counterparty)
@@ -98,17 +116,29 @@ fun suggestedTransfer(item: InboxItem, all: List<InboxItem>): InboxItem? {
 class BankNotificationService : NotificationListenerService() {
     private val worker = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    override fun onNotificationPosted(item: StatusBarNotification) {
+    override fun onListenerConnected() {
+        val now = System.currentTimeMillis()
+        activeNotifications.orEmpty()
+            .filter { now - it.postTime in 0..86_400_000L }
+            .forEach { capture(it, allowAutomatic = false) }
+    }
+
+    override fun onNotificationPosted(item: StatusBarNotification) = capture(item, allowAutomatic = true)
+
+    private fun capture(item: StatusBarNotification, allowAutomatic: Boolean) {
         val source = BankSource.entries.firstOrNull { it.packageName == item.packageName } ?: return
         if (item.notification.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
         worker.launch {
             // Malformed or redacted messages must never stop the service or expose their content in logs.
             runCatching {
-                (application as VuloraApplication).ledger.capture(source, item.key, item.postTime) {
+                (application as VuloraApplication).ledger.capture(source, item.key, item.postTime, allowAutomatic) {
                     val extras = item.notification.extras
+                    val body = extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.takeIf { it.isNotBlank() }
+                        ?: extras.getCharSequence(Notification.EXTRA_TEXT)?.takeIf { it.isNotBlank() }
+                        ?: extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)?.joinToString("\n")
                     listOfNotNull(
                         extras.getCharSequence(Notification.EXTRA_TITLE)?.toString(),
-                        (extras.getCharSequence(Notification.EXTRA_BIG_TEXT) ?: extras.getCharSequence(Notification.EXTRA_TEXT))?.toString()
+                        body?.toString()
                     ).distinct().joinToString("\n")
                 }
             }

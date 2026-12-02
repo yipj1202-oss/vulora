@@ -445,7 +445,14 @@ private fun InboxPage(
                     Text(money(item.amount), fontWeight = FontWeight.SemiBold)
                 }
                 val wallet = wallets.firstOrNull { it.id == item.walletHint }?.name
-                Muted(listOfNotNull(Kind.valueOf(item.kind).label, dateAt(item.received).toString(), wallet).joinToString(" · "))
+                val kindLabel = when {
+                    item.kind != Kind.TRANSFER.name -> Kind.valueOf(item.kind).label
+                    pair != null -> Kind.TRANSFER.label
+                    item.direction < 0 -> "转出"
+                    item.direction > 0 -> "转入"
+                    else -> "转账"
+                }
+                Muted(listOfNotNull(kindLabel, dateAt(item.received).toString(), wallet).joinToString(" · "))
                 if (item.counterparty.isNotBlank()) Muted("交易对象：${item.counterparty}")
                 if (pair != null) Muted("发现相同金额的反向通知，可合并成一笔内部转账。")
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

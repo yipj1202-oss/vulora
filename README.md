@@ -9,7 +9,13 @@
 3. 在流水页按账户、月份或关键词查询。收支报告汇总筛选结果，内部转账和余额校准不计入收入与支出。
 4. 在设置授权通知后，单独启用 MAE、TNG 或 Ryt 并选择对应账户。默认先人工确认。有明确方向、明确账户及交易编号的非转账通知可以选择自动入账。两条方向相反、金额相同、不同账户且接近的候选通知允许人工合并成内部转账。没有匹配到另一自有账户的转账，默认按外部转账支出或收入计入余额和收支统计，并保留通知识别到的交易对象；确认时仍可手动改成内部转账。
 
-首页显示本地账面余额。MAE、TNG、Ryt 目前使用通用识别规则，已用合成通知测试。实际通知格式、哪些字段可读、ColorOS 后台行为都需要在用户的 OPPO 手机验证。银行余额、历史交易、股票和 EPF 不接外部接口。
+首页显示本地账面余额。通知服务连接时也会补读通知栏里最近 24 小时仍可读取的通知，符合规则的旧通知进入「待确认」。实际通知格式、哪些字段可读、ColorOS 后台行为都需要在用户的 OPPO 手机验证。银行余额、历史交易、股票和 EPF 不接外部接口。
+
+### 通知措辞来源
+
+- **TNG eWallet**：中文「汇款成功」「已成功汇款到」来自脱敏后的真机样式，英文的动词与金额、收款人顺序来自 [Duitful 的 TNG 修复记录](https://www.duitful.app/changelog/)。[TNG 官方帮助](https://support.tngdigital.com.my/hc/en-my/articles/41434005775769-Will-I-receive-a-notification-if-someone-transfers-money-to-my-account)确认收款会发通知。
+- **Maybank / MAE**：[Maybank 的交易提醒说明](https://www.maybank2u.com.my/iwov-resources/pdf/personal/announcement/2021/sms-alert-termination_faq.pdf)确认银行卡交易提醒。[Secure2u 说明](https://www.maybank2u.com.my/maybank2u/malaysia/en/personal/announcements/2022/october/secure2u-enforcement.page)确认转账授权会单独推送，这类授权提示会过滤。尚未找到已完成转账的完整公开通知样例。
+- **Ryt Bank**：[DuitNow 条款](https://rytbank.my/duitnow-terms-and-conditions/)确认成功、失败和拒绝状态可能通过推送发送。[Ryt Groups 的说明](https://support.rytbank.my/articles/60146195503513)指出仅标记为已付款也可能通知，所以英文的这类提示会过滤。尚未找到普通转账的完整公开通知样例。
 
 ## 备份与隐私
 

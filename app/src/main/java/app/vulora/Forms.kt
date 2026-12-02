@@ -149,7 +149,7 @@ fun EntryEditor(
     close: () -> Unit, delete: (Entry) -> Unit, save: (Entry) -> Unit
 ) {
     val incomingTransfer = pending?.kind == Kind.TRANSFER.name && pending.direction == 1
-    val fromHint = if (incomingTransfer) paired?.walletHint else pending?.walletHint
+    val fromHint = if (incomingTransfer && paired != null) paired.walletHint else pending?.walletHint
     val toHint = if (incomingTransfer) pending?.walletHint else paired?.walletHint
     val suggestedKind = when {
         pending?.kind == Kind.TRANSFER.name && paired == null && pending.direction < 0 -> Kind.EXPENSE.name
@@ -163,7 +163,7 @@ fun EntryEditor(
     var to by rememberSaveable { mutableStateOf(existing?.toId ?: toHint.orEmpty()) }
     var amount by rememberSaveable { mutableStateOf((existing?.amount ?: pending?.amount)?.let(::amountText).orEmpty()) }
     var category by rememberSaveable {
-        mutableStateOf(existing?.category ?: if (pending?.kind == Kind.TRANSFER.name && pending.direction < 0 && paired == null) "转账" else defaultCategory(kind))
+        mutableStateOf(existing?.category ?: if (pending?.kind == Kind.TRANSFER.name && pending.direction != 0 && paired == null) "转账" else defaultCategory(kind))
     }
     var note by rememberSaveable { mutableStateOf(existing?.note ?: pendingNote(pending, paired)) }
     var day by rememberSaveable {
@@ -187,14 +187,20 @@ fun EntryEditor(
         }) {
         if (paired != null) Muted("保存后，两条通知会合并为一笔内部转账。")
         if (pending?.kind == Kind.TRANSFER.name && paired == null) {
-            Muted(if (pending.direction < 0) "没有匹配到你的另一个账户，默认按转账支出记账并扣减余额；如是自己账户互转，可改为内部转账。"
-                else "没有匹配到你的另一个账户，默认按转账收入记账；如是自己账户互转，可改为内部转账。")
+            Muted(when (pending.direction) {
+                -1 -> "默认按转账支出记账。自己账户互转可改选「内部转账」。"
+                1 -> "默认按转账收入记账。自己账户互转可改选「内部转账」。"
+                else -> "请核对转账方向并选择交易类型。"
+            })
         }
         Choice("交易类型", kind.name, possibleKinds.map { it.name to it.label }) { next ->
             val previous = kind
             kind = Kind.valueOf(next)
             if (category == defaultCategory(previous)) category = defaultCategory(kind)
-            if (pending?.direction == 1 && previous == Kind.TRANSFER && kind != Kind.TRANSFER && from.isBlank()) from = to
+            if (incomingTransfer && paired == null) {
+                if (kind == Kind.TRANSFER && from == to) from = ""
+                if (previous == Kind.TRANSFER && kind != Kind.TRANSFER) from = to
+            }
         }
         AmountField(amount, "金额") { amount = it }
         Choice(if (kind == Kind.TRANSFER) "转出账户" else "账户", from, wallets.map { it.id to it.name }) { from = it }
