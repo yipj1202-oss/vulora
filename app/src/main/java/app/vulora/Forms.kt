@@ -11,10 +11,13 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogWindowProvider
 import java.time.LocalDate
 
 private val presets = listOf(
@@ -44,6 +47,32 @@ fun Choice(label: String, selected: String, options: List<Pair<String, String>>,
 }
 
 @Composable
+fun VuloraDialog(
+    onDismissRequest: () -> Unit,
+    title: String,
+    text: @Composable () -> Unit,
+    confirmButton: @Composable () -> Unit,
+    dismissButton: (@Composable () -> Unit)? = null
+) {
+    AlertDialog(
+        onDismissRequest = onDismissRequest,
+        title = {
+            val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+            SideEffect {
+                if (window != null && window.attributes.windowAnimations != R.style.VuloraDialogAnimation) {
+                    window.setWindowAnimations(R.style.VuloraDialogAnimation)
+                }
+            }
+            Text(title)
+        },
+        text = text,
+        confirmButton = confirmButton,
+        dismissButton = dismissButton,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+    )
+}
+
+@Composable
 private fun Editor(
     title: String,
     enabled: Boolean,
@@ -52,9 +81,9 @@ private fun Editor(
     save: () -> Unit,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    AlertDialog(
+    VuloraDialog(
         onDismissRequest = { if (!busy) close() },
-        title = { Text(title) },
+        title = title,
         text = {
             Column(Modifier.fillMaxWidth().heightIn(max = 460.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
@@ -66,7 +95,7 @@ private fun Editor(
 
 @Composable
 fun Confirm(title: String, body: String, action: String, busy: Boolean, close: () -> Unit, run: () -> Unit) {
-    AlertDialog(onDismissRequest = { if (!busy) close() }, title = { Text(title) }, text = { Text(body) },
+    VuloraDialog(onDismissRequest = { if (!busy) close() }, title = title, text = { Text(body) },
         confirmButton = { Button(onClick = run, enabled = !busy) { Text(action) } },
         dismissButton = { TextButton(onClick = close, enabled = !busy) { Text("取消") } })
 }
@@ -224,6 +253,7 @@ fun SettingsPage(
     backup: (Boolean, BackupFormat, CharArray) -> Unit
 ) {
     val ruleMap = rules.associateBy(SourceRule::source)
+    val uriHandler = LocalUriHandler.current
     var sourceEditor by remember { mutableStateOf<BankSource?>(null) }
     var format by rememberSaveable { mutableStateOf(BackupFormat.ENCRYPTED) }
     var pendingChoice by remember { mutableStateOf<Boolean?>(null) }
@@ -264,6 +294,12 @@ fun SettingsPage(
             TextButton(onClick = { restorePrevious = true }, enabled = !model.busy) { Text("恢复导入前的账本") }
         }
         if (model.busy) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 14.dp))
+        Section("应用更新")
+        Muted("当前版本 ${BuildConfig.VERSION_NAME}")
+        ActionRow("在 GitHub 查看新版") {
+            runCatching { uriHandler.openUri("https://github.com/yipj1202-oss/vulora/releases/latest") }
+                .onFailure { model.message("无法打开 GitHub，请检查手机是否有可用浏览器。") }
+        }
     }
 
     if (restore) Confirm("恢复备份？", "恢复将替换现有账户和流水，并保留一个加密的本机回退副本。",
@@ -274,9 +310,9 @@ fun SettingsPage(
     }
     pendingChoice?.let { importing ->
         var draftPassword by remember { mutableStateOf("") }
-        AlertDialog(
+        VuloraDialog(
             onDismissRequest = { pendingChoice = null },
-            title = { Text(if (pendingChoice == true) "输入备份密码" else "设置备份密码") },
+            title = if (importing) "输入备份密码" else "设置备份密码",
             text = {
                 OutlinedTextField(draftPassword, { if (it.length <= 128) draftPassword = it }, label = { Text("密码 · 至少 8 个字符") },
                     visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),

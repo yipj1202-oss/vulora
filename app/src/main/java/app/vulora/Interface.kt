@@ -1,6 +1,8 @@
 package app.vulora
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -19,6 +21,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -45,12 +48,13 @@ private val light = lightColorScheme(
     primary = brown, onPrimary = Color.White, primaryContainer = cream, onPrimaryContainer = coffee,
     secondaryContainer = almond, onSecondaryContainer = ink,
     surface = paper, background = paper, onBackground = ink, onSurface = ink,
-    surfaceVariant = almond, onSurfaceVariant = Color(0xFF65554A), outline = Color(0xFF857166)
+    surfaceVariant = almond, surfaceContainerHigh = Color(0xFFF1E6DB),
+    onSurfaceVariant = Color(0xFF65554A), outline = Color(0xFF857166)
 )
 private val dark = darkColorScheme(
     primary = peach, onPrimary = Color(0xFF4A2411), primaryContainer = Color(0xFF643617),
     onPrimaryContainer = cream, background = Color(0xFF201A17), surface = Color(0xFF201A17),
-    onSurface = cream, onBackground = cream, surfaceVariant = Color(0xFF493A32),
+    onSurface = cream, onBackground = cream, surfaceVariant = Color(0xFF493A32), surfaceContainerHigh = Color(0xFF352923),
     onSurfaceVariant = Color(0xFFDBC5B4), secondaryContainer = Color(0xFF4C392D),
     onSecondaryContainer = cream, outline = Color(0xFFAA9181)
 )
@@ -91,6 +95,7 @@ fun VuloraApp(
     var deleteEntry by remember { mutableStateOf<Entry?>(null) }
     var deleteWallet by remember { mutableStateOf<Wallet?>(null) }
     val snackbar = remember { SnackbarHostState() }
+    val pageState = rememberSaveableStateHolder()
 
     LaunchedEffect(model) { model.messages.collect { snackbar.showSnackbar(it) } }
     BackHandler(page != Page.HOME && draft == null && !accountEditor) { page = Page.HOME }
@@ -140,23 +145,35 @@ fun VuloraApp(
                 }
             ) { padding ->
                 Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
-                    Column(Modifier.widthIn(max = 720.dp).fillMaxWidth()) {
-                        Header(page)
-                        when (page) {
-                            Page.HOME -> Overview(snapshot, inbox.size, { page = Page.INBOX }, {
-                                walletEdit = null
-                                accountEditor = true
-                            }, { walletMenu = it }, {
-                                walletFilter = null
-                                page = Page.ENTRIES
-                            }, { draft = EntryDraft(existing = it) })
-                            Page.ENTRIES -> EntriesPage(snapshot, walletFilter, { walletFilter = it }, {
-                                draft = EntryDraft(existing = it)
-                            })
-                            Page.INBOX -> InboxPage(inbox, wallets, notificationAccess, { page = Page.SETTINGS },
-                                { item, pair -> draft = EntryDraft(pending = item, paired = pair) },
-                                { model.ignore(it) })
-                            Page.SETTINGS -> SettingsPage(model, wallets, rules, notificationAccess, requestNotifications, lockEnabled, changeLock, backup)
+                    Crossfade(
+                        targetState = page,
+                        modifier = Modifier.widthIn(max = 720.dp).fillMaxSize(),
+                        animationSpec = tween(durationMillis = 180),
+                        label = "Ledger tab"
+                    ) { destination ->
+                        pageState.SaveableStateProvider(destination.name) {
+                            Column(Modifier.fillMaxSize()) {
+                                Header(destination)
+                                when (destination) {
+                                    Page.HOME -> Overview(snapshot, inbox.size, { page = Page.INBOX }, {
+                                        walletEdit = null
+                                        accountEditor = true
+                                    }, { walletMenu = it }, {
+                                        walletFilter = null
+                                        page = Page.ENTRIES
+                                    }, { draft = EntryDraft(existing = it) })
+                                    Page.ENTRIES -> EntriesPage(snapshot, walletFilter, { walletFilter = it }, {
+                                        draft = EntryDraft(existing = it)
+                                    })
+                                    Page.INBOX -> InboxPage(inbox, wallets, notificationAccess, { page = Page.SETTINGS },
+                                        { item, pair -> draft = EntryDraft(pending = item, paired = pair) },
+                                        { model.ignore(it) })
+                                    Page.SETTINGS -> SettingsPage(
+                                        model, wallets, rules, notificationAccess, requestNotifications,
+                                        lockEnabled, changeLock, backup
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -176,7 +193,7 @@ fun VuloraApp(
         }
     }
     walletMenu?.let { wallet ->
-        AlertDialog(onDismissRequest = { walletMenu = null }, title = { Text(wallet.name) },
+        VuloraDialog(onDismissRequest = { walletMenu = null }, title = wallet.name,
             text = {
                 Column {
                     ActionRow("查看此账户的流水") {
@@ -210,7 +227,7 @@ fun VuloraApp(
         }
     }
     model.error?.let { error ->
-        AlertDialog(onDismissRequest = model::clearError, title = { Text("操作未完成") },
+        VuloraDialog(onDismissRequest = model::clearError, title = "操作未完成",
             text = { Text(error) }, confirmButton = { TextButton(onClick = model::clearError) { Text("知道了") } })
     }
 }

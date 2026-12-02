@@ -17,7 +17,7 @@
 - 默认导出密码加密备份。也可导入、导出本应用格式的 CSV 或 JSON。两种明文格式均包含账户与流水。CSV 首行字段为版本标识和固定列，金额使用整数 sen。
 - 导入会检查格式、账户引用和交易字段，再原子替换账户与流水。导入前的账本用 Android Keystore 管理的密钥加密，保留一个本机回退副本。
 - 可选生物识别应用锁并允许通过系统屏幕锁解锁。账本数据库使用应用私有存储。可移机的加密备份使用标准库提供的 AES-GCM 和 PBKDF2-HMAC-SHA256。
-- APK 为本机测试构建，适合个人试用。安装其他构建前应先导出备份，以免签名变化时无法覆盖安装。
+- 从「设置 → 应用更新」打开 GitHub，下载 Releases 内的 APK 并直接覆盖安装。正式发布的 APK 延续同一应用 ID 和签名历史，升级时保留设备上的账户、流水和设置。
 
 ## 构建
 
@@ -29,6 +29,8 @@
 
 项目使用 Gradle 8.7、AGP 8.5.2、Kotlin 1.9.24、Compose Material 3、协程和 Room。APK 在 `app/build/outputs/apk/debug/`。应用支持 Android 11 及以上。
 
+GitHub 发布包通过 `scripts/package-update.ps1` 签名。发布前将 `versionCode` 递增，使用与 v0.1.1、v0.2.0 一致的本地签名密钥。v0.2.1 起的已发布 APK 本身含有签名历史，可同时作为脚本的 `-PreviousApk` 和 `-SigningLineage` 参数。脚本检查应用 ID、版本号以及首版和当前签名证书，密钥文件保存在发布机器上。
+
 ## v0.1.0 验证记录
 
 - 7 项单元测试通过，覆盖精确金额、内部转账、通知识别与去重、CSV 和加密备份。
@@ -36,6 +38,8 @@
 - 待在 OPPO 上验证三家金融 App 的通知内容、ColorOS 后台表现和生物识别。
 
 ## GitHub 参考与决策
+
+- 底栏换页采用 Compose 的交叉淡入淡出，弹窗沿用 Material 3 和 Android 窗口动画。参考 [Google Compose Samples](https://github.com/android/compose-samples) 的 Compose 动画、依赖和近期发布记录（Apache 2.0），保留项目现有 Compose 版本。上游 [预测性返回变更](https://github.com/android/compose-samples/pull/1598) 涉及导航栈，本项目保留现有返回行为。
 
 - 参照 Google 的 Compose 单 Activity、Room 数据层和 ViewModel 状态边界。依赖直接使用 AndroidX。此处的个人账本只需一个应用模块，无需照搬示例的远端仓库和依赖注入框架。[Android Architecture Samples](https://github.com/android/architecture-samples) · [Now in Android 的 Apache 2.0 许可证](https://github.com/android/nowinandroid/blob/main/LICENSE)
 - 查阅了 Paisa 的版本记录、依赖和 MIT 许可证。参考其「通知先进候选列表、确认后改余额」与「备份先验证再恢复」的做法。其数据层使用 Isar，应用主体是 Flutter/Dart，因此采用其流程，原生实现留在 Kotlin 与 Room 里。Paisa 的公开 issue 检索未找到可核实的 MAE、TNG 或 Ryt 格式证据。[Paisa](https://github.com/iamtgiri/paisa) · [依赖](https://github.com/iamtgiri/paisa/blob/main/pubspec.yaml) · [版本记录](https://github.com/iamtgiri/paisa/blob/main/CHANGELOG.md) · [许可证](https://github.com/iamtgiri/paisa/blob/main/LICENSE)
