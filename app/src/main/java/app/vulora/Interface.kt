@@ -76,6 +76,8 @@ fun VuloraApp(
     model: LedgerViewModel,
     notificationAccess: Boolean,
     requestNotifications: () -> Unit,
+    alertsEnabled: Boolean,
+    requestAlerts: () -> Unit,
     lockEnabled: Boolean,
     backup: (Boolean, BackupFormat, CharArray) -> Unit,
     changeLock: (Boolean) -> Unit
@@ -85,6 +87,12 @@ fun VuloraApp(
     val inbox by model.inbox.collectAsState(emptyList())
     val rules by model.rules.collectAsState(emptyList())
     val snapshot = remember(wallets, entries) { LedgerSnapshot(wallets, entries) }
+    val reviewItems = remember(inbox, wallets, rules) {
+        val rulesBySource = rules.associateBy(SourceRule::source)
+        inbox.map { item ->
+            item.copy(walletHint = suggestedNotificationWallet(item, wallets, rulesBySource[item.source]))
+        }
+    }
     var page by rememberSaveable { mutableStateOf(Page.HOME) }
     var walletFilter by rememberSaveable { mutableStateOf<String?>(null) }
     var draft by remember { mutableStateOf<EntryDraft?>(null) }
@@ -165,11 +173,11 @@ fun VuloraApp(
                                     Page.ENTRIES -> EntriesPage(snapshot, walletFilter, { walletFilter = it }, {
                                         draft = EntryDraft(existing = it)
                                     })
-                                    Page.INBOX -> InboxPage(inbox, wallets, notificationAccess, { page = Page.SETTINGS },
+                                    Page.INBOX -> InboxPage(reviewItems, wallets, notificationAccess, { page = Page.SETTINGS },
                                         { item, pair -> draft = EntryDraft(pending = item, paired = pair) },
                                         { model.ignore(it) })
                                     Page.SETTINGS -> SettingsPage(
-                                        model, wallets, rules, notificationAccess, requestNotifications,
+                                        model, wallets, rules, notificationAccess, requestNotifications, alertsEnabled, requestAlerts,
                                         lockEnabled, changeLock, backup
                                     )
                                 }

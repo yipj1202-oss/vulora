@@ -12,15 +12,25 @@ import java.security.MessageDigest
 import java.util.Locale
 import kotlin.math.abs
 
-enum class BankSource(val packageName: String, val label: String) {
-    MAE("com.maybank2u.life", "Maybank / MAE"),
-    TNG("my.com.tngdigital.ewallet", "Touch ’n Go eWallet"),
-    RYT("my.rytbank.app", "Ryt Bank")
+enum class BankSource(val packageName: String, val label: String, val walletNames: Set<String>) {
+    MAE("com.maybank2u.life", "Maybank / MAE", setOf("maybank", "maybanksavings", "mae", "maewallet")),
+    TNG("my.com.tngdigital.ewallet", "Touch ’n Go eWallet", setOf("tng", "tngewallet", "touchngoewallet")),
+    RYT("my.rytbank.app", "Ryt Bank", setOf("ryt", "rytbank"))
+}
+
+fun suggestedNotificationWallet(item: InboxItem, wallets: List<Wallet>, rule: SourceRule?): String? {
+    val saved = listOfNotNull(item.walletHint, rule?.walletId)
+        .firstOrNull { id -> wallets.any { it.id == id } }
+    if (saved != null) return saved
+    val source = BankSource.entries.firstOrNull { it.name == item.source } ?: return null
+    return wallets.singleOrNull { wallet ->
+        wallet.name.lowercase(Locale.ROOT).filter(Char::isLetterOrDigit) in source.walletNames
+    }?.id
 }
 
 data class BankMatch(
     val amount: Long, val kind: Kind, val direction: Int, val certain: Boolean,
-    val reference: String?, val counterparty: String? = null
+    val reference: String?, val counterparty: String? = null, val completedTransfer: Boolean = false
 )
 
 private val credential = Regex(
@@ -77,21 +87,26 @@ fun parseBankText(raw: String, rule: SourceRule): BankMatch? {
     val amount = amounts.singleOrNull()?.takeIf { it > 0 } ?: return null
     val reference = referencePattern.find(text)?.groupValues?.get(1)
     val counterparty = extractCounterparty(raw)
-    val isOut = spent.containsMatchIn(text) || rule.expenseText.isNotBlank() && text.contains(rule.expenseText.trim().lowercase(Locale.ROOT))
-    val isIn = received.containsMatchIn(text) || rule.incomeText.isNotBlank() && text.contains(rule.incomeText.trim().lowercase(Locale.ROOT))
+    val builtInOut = spent.containsMatchIn(text)
+    val builtInIn = received.containsMatchIn(text)
+    val isOut = builtInOut || rule.expenseText.isNotBlank() && text.contains(rule.expenseText.trim().lowercase(Locale.ROOT))
+    val isIn = builtInIn || rule.incomeText.isNotBlank() && text.contains(rule.incomeText.trim().lowercase(Locale.ROOT))
     val transferIn = incomingTransfer.containsMatchIn(text)
     val transferOut = outgoingTransfer.containsMatchIn(text)
+    val successfulTransfer = transferSuccess.containsMatchIn(text)
     val incomeInterest = interest.containsMatchIn(text)
     val incomeRefund = refund.containsMatchIn(text)
     return when {
         transferIn && transferOut -> BankMatch(amount, Kind.TRANSFER, 0, false, reference, counterparty)
-        transferIn -> BankMatch(amount, Kind.TRANSFER, 1, false, reference, counterparty)
-        transferOut -> BankMatch(amount, Kind.TRANSFER, -1, false, reference, counterparty)
-        transferSuccess.containsMatchIn(text) && !isIn -> BankMatch(amount, Kind.TRANSFER, -1, false, reference, counterparty)
+        transferIn -> BankMatch(amount, Kind.TRANSFER, 1, false, reference, counterparty,
+            completedTransfer = counterparty != null && !isOut)
+        transferOut -> BankMatch(amount, Kind.TRANSFER, -1, false, reference, counterparty,
+            completedTransfer = counterparty != null && successfulTransfer && !isIn)
+        successfulTransfer && !isIn -> BankMatch(amount, Kind.TRANSFER, -1, false, reference, counterparty)
         incomeInterest && !incomeRefund && !isOut -> BankMatch(amount, Kind.INTEREST, 1, true, reference, counterparty)
         incomeRefund && !incomeInterest && !isOut -> BankMatch(amount, Kind.REFUND, 1, true, reference, counterparty)
-        isOut && !isIn && !incomeInterest && !incomeRefund -> BankMatch(amount, Kind.EXPENSE, -1, true, reference, counterparty)
-        isIn && !isOut && !incomeInterest && !incomeRefund -> BankMatch(amount, Kind.INCOME, 1, true, reference, counterparty)
+        isOut && !isIn && !incomeInterest && !incomeRefund -> BankMatch(amount, Kind.EXPENSE, -1, builtInOut || reference != null, reference, counterparty)
+        isIn && !isOut && !incomeInterest && !incomeRefund -> BankMatch(amount, Kind.INCOME, 1, builtInIn || reference != null, reference, counterparty)
         else -> null
     }
 }
@@ -102,12 +117,29 @@ fun notificationId(source: BankSource, key: String, posted: Long, match: BankMat
         .joinToString("") { "%02x".format(it) }
 }
 
+const val transferPairWindow = 5 * 60 * 1000L
+
+fun directEntryKind(rule: SourceRule, match: BankMatch): Kind? {
+    if (!rule.enabled || !rule.automatic || rule.walletId == null) return null
+    if (match.kind != Kind.TRANSFER) return match.kind.takeIf { match.certain }
+    if (!rule.automaticTransfers || !match.completedTransfer) return null
+    return when (match.direction) {
+        -1 -> Kind.EXPENSE
+        1 -> Kind.INCOME
+        else -> null
+    }
+}
+
+fun possibleTransferPair(item: InboxItem, other: InboxItem): Boolean =
+    item.id != other.id && item.kind == Kind.TRANSFER.name && other.kind == Kind.TRANSFER.name &&
+        item.direction != 0 && other.direction == -item.direction && item.amount == other.amount &&
+        item.walletHint != null && other.walletHint != null && item.walletHint != other.walletHint &&
+        abs(item.received - other.received) <= transferPairWindow
+
 fun suggestedTransfer(item: InboxItem, all: List<InboxItem>): InboxItem? {
     if (item.kind != Kind.TRANSFER.name || item.direction == 0 || item.walletHint == null) return null
     fun counterpart(candidate: InboxItem): InboxItem? = all.filter { other ->
-        other.id != candidate.id && other.kind == Kind.TRANSFER.name && other.direction == -candidate.direction &&
-            other.amount == candidate.amount && other.walletHint != null && other.walletHint != candidate.walletHint &&
-            abs(other.received - candidate.received) <= 5 * 60 * 1000
+        possibleTransferPair(candidate, other)
     }.singleOrNull()
     val match = counterpart(item) ?: return null
     return match.takeIf { counterpart(it)?.id == item.id }
@@ -131,7 +163,7 @@ class BankNotificationService : NotificationListenerService() {
         worker.launch {
             // Malformed or redacted messages must never stop the service or expose their content in logs.
             runCatching {
-                (application as VuloraApplication).ledger.capture(source, item.key, item.postTime, allowAutomatic) {
+                val captured = (application as VuloraApplication).ledger.capture(source, item.key, item.postTime, allowAutomatic) {
                     val extras = item.notification.extras
                     val body = extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.takeIf { it.isNotBlank() }
                         ?: extras.getCharSequence(Notification.EXTRA_TEXT)?.takeIf { it.isNotBlank() }
@@ -141,6 +173,7 @@ class BankNotificationService : NotificationListenerService() {
                         body?.toString()
                     ).distinct().joinToString("\n")
                 }
+                if (allowAutomatic && captured != null) showTransactionAlert(this@BankNotificationService, source, captured)
             }
         }
     }

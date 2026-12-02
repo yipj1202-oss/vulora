@@ -1,11 +1,13 @@
 package app.vulora
 
 import android.app.Application
+import android.Manifest
 import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Intent
 import android.hardware.biometrics.BiometricManager
 import android.hardware.biometrics.BiometricPrompt
+import android.os.Build
 import android.os.Bundle
 import android.os.CancellationSignal
 import android.provider.Settings
@@ -86,6 +88,10 @@ class MainActivity : ComponentActivity() {
     private var locked by mutableStateOf(false)
     private var lockEnabled by mutableStateOf(false)
     private var notificationAccess by mutableStateOf(false)
+    private var alertsEnabled by mutableStateOf(false)
+    private val alertPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        refreshAlerts()
+    }
     private var authenticating by mutableStateOf(false)
     private var authError by mutableStateOf("")
     private var cancellation: CancellationSignal? = null
@@ -127,6 +133,8 @@ class MainActivity : ComponentActivity() {
                             runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
                                 .onFailure { model.message("无法打开系统通知权限设置。") }
                         },
+                        alertsEnabled = alertsEnabled,
+                        requestAlerts = ::manageAlerts,
                         lockEnabled = lockEnabled,
                         backup = ::requestBackup,
                         changeLock = { desired ->
@@ -152,6 +160,29 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         val manager = getSystemService(NotificationManager::class.java)
         notificationAccess = manager.isNotificationListenerAccessGranted(ComponentName(this, BankNotificationService::class.java))
+        refreshAlerts()
+    }
+
+    private fun refreshAlerts() {
+        val manager = transactionAlertChannel(this)
+        alertsEnabled = manager.areNotificationsEnabled() &&
+            manager.getNotificationChannel(transactionChannelId)?.importance != NotificationManager.IMPORTANCE_NONE
+    }
+
+    private fun manageAlerts() {
+        val permissionRequested = prefs.getBoolean("asked_post_notifications", false)
+        if (!alertsEnabled && Build.VERSION.SDK_INT >= 33 &&
+            (!permissionRequested || shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS))) {
+            prefs.edit().putBoolean("asked_post_notifications", true).apply()
+            alertPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            return
+        }
+        val settings = Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+            .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+            .putExtra(Settings.EXTRA_CHANNEL_ID, transactionChannelId)
+        val appSettings = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+        runCatching { startActivity(if (alertsEnabled) settings else appSettings) }
+            .onFailure { model.message("无法打开记账提醒设置。") }
     }
 
     override fun onStop() {

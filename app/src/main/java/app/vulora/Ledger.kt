@@ -95,7 +95,8 @@ data class SourceRule(
     val automatic: Boolean,
     val requiredText: String,
     val expenseText: String,
-    val incomeText: String
+    val incomeText: String,
+    @ColumnInfo(defaultValue = "0") val automaticTransfers: Boolean = false
 )
 
 data class LedgerSnapshot(val wallets: List<Wallet>, val entries: List<Entry>) {
@@ -135,6 +136,8 @@ interface LedgerDao {
     @Query("SELECT * FROM wallets ORDER BY name COLLATE NOCASE") suspend fun walletList(): List<Wallet>
     @Query("SELECT * FROM entries ORDER BY day, rowid") suspend fun entryList(): List<Entry>
     @Query("SELECT * FROM inbox WHERE id = :id AND handled = 0") suspend fun pending(id: String): InboxItem?
+    @Query("SELECT * FROM inbox WHERE handled = 0 AND kind = 'TRANSFER' AND received BETWEEN :start AND :end")
+    suspend fun pendingTransfers(start: Long, end: Long): List<InboxItem>
     @Query("SELECT * FROM rules WHERE source = :source") suspend fun rule(source: String): SourceRule?
     @Query("SELECT EXISTS(SELECT 1 FROM wallets WHERE id = :id)") suspend fun hasWallet(id: String): Boolean
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insertInbox(item: InboxItem): Long
@@ -144,8 +147,8 @@ interface LedgerDao {
     @Insert suspend fun insertWallets(wallets: List<Wallet>)
     @Insert suspend fun insertEntries(entries: List<Entry>)
     @Query("UPDATE inbox SET handled = 1 WHERE id = :id") suspend fun handle(id: String)
-    @Query("UPDATE rules SET walletId = NULL, automatic = 0 WHERE walletId = :wallet") suspend fun resetRule(wallet: String)
-    @Query("UPDATE rules SET walletId = NULL, automatic = 0") suspend fun resetRules()
+    @Query("UPDATE rules SET walletId = NULL, automatic = 0, automaticTransfers = 0 WHERE walletId = :wallet") suspend fun resetRule(wallet: String)
+    @Query("UPDATE rules SET walletId = NULL, automatic = 0, automaticTransfers = 0") suspend fun resetRules()
     @Query("UPDATE inbox SET walletHint = NULL WHERE walletHint = :wallet") suspend fun clearHint(wallet: String)
     @Query("UPDATE inbox SET walletHint = NULL") suspend fun clearHints()
     @Query("DELETE FROM wallets WHERE id = :id") suspend fun deleteWallet(id: String)
@@ -154,7 +157,7 @@ interface LedgerDao {
     @Query("DELETE FROM wallets") suspend fun deleteWallets()
 }
 
-@Database(entities = [Wallet::class, Entry::class, InboxItem::class, SourceRule::class], version = 2)
+@Database(entities = [Wallet::class, Entry::class, InboxItem::class, SourceRule::class], version = 3)
 abstract class VuloraDb : RoomDatabase() {
     abstract fun dao(): LedgerDao
 }
@@ -162,6 +165,12 @@ abstract class VuloraDb : RoomDatabase() {
 val MIGRATION_1_2 = object : Migration(1, 2) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("ALTER TABLE inbox ADD COLUMN counterparty TEXT NOT NULL DEFAULT ''")
+    }
+}
+
+val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE rules ADD COLUMN automaticTransfers INTEGER NOT NULL DEFAULT 0")
     }
 }
 
@@ -184,6 +193,7 @@ class Ledger(private val db: VuloraDb) {
     suspend fun saveRule(rule: SourceRule) = db.withTransaction {
         require(BankSource.entries.any { it.name == rule.source })
         require(!rule.automatic || rule.walletId != null)
+        require(!rule.automaticTransfers || rule.automatic)
         require(listOf(rule.requiredText, rule.expenseText, rule.incomeText).all { it.length <= 80 })
         require(rule.walletId == null || dao.hasWallet(rule.walletId)) { "该账户已不存在。" }
         dao.saveRule(rule)
@@ -215,29 +225,40 @@ class Ledger(private val db: VuloraDb) {
         posted: Long,
         allowAutomatic: Boolean,
         readText: () -> String
-    ) = db.withTransaction {
-        val rule = dao.rule(source.name)?.takeIf(SourceRule::enabled) ?: return@withTransaction
+    ): InboxItem? = db.withTransaction {
+        val rule = dao.rule(source.name)?.takeIf(SourceRule::enabled) ?: return@withTransaction null
         val text = readText()
-        if (text.isBlank() || text.length > 2000) return@withTransaction
-        val parsed = parseBankText(text, rule) ?: return@withTransaction
+        if (text.isBlank() || text.length > 2000) return@withTransaction null
+        val parsed = parseBankText(text, rule) ?: return@withTransaction null
         val fingerprint = notificationId(source, key, posted, parsed)
         val wallet = rule.walletId
-        val auto = allowAutomatic && rule.automatic && wallet != null && parsed.certain &&
-            parsed.kind != Kind.TRANSFER && parsed.reference != null
-        val observation = InboxItem(
-            fingerprint, source.name, parsed.amount, parsed.kind.name, parsed.direction, posted, wallet, auto,
+        val candidate = InboxItem(
+            fingerprint, source.name, parsed.amount, parsed.kind.name, parsed.direction, posted, wallet, false,
             parsed.counterparty.orEmpty()
         )
-        if (dao.insertInbox(observation) == -1L) return@withTransaction
-        if (auto && wallet != null) {
-            val category = when (parsed.kind) {
-                Kind.INTEREST -> "利息"
-                Kind.REFUND -> "退款"
+        var directKind = if (allowAutomatic) directEntryKind(rule, parsed) else null
+        if (directKind != null && parsed.kind == Kind.TRANSFER) {
+            val recent = dao.pendingTransfers(posted - transferPairWindow, posted + transferPairWindow)
+            if (recent.any { possibleTransferPair(candidate, it) }) directKind = null
+        }
+        val observation = candidate.copy(handled = directKind != null)
+        if (dao.insertInbox(observation) == -1L) return@withTransaction null
+        if (directKind != null && wallet != null) {
+            val category = when {
+                parsed.kind == Kind.TRANSFER -> "转账"
+                directKind == Kind.INTEREST -> "利息"
+                directKind == Kind.REFUND -> "退款"
                 else -> "其他"
             }
-            val note = parsed.counterparty?.takeIf(String::isNotBlank)?.let { "商户：$it · ${source.label}" } ?: source.label
-            dao.saveEntry(Entry(id(), parsed.kind.name, parsed.amount, wallet, null, dateAt(posted).toEpochDay(), category, note))
+            val partyLabel = when {
+                parsed.kind == Kind.TRANSFER && parsed.direction < 0 -> "转给"
+                parsed.direction > 0 -> "来自"
+                else -> "商户"
+            }
+            val note = parsed.counterparty?.let { "$partyLabel：$it · ${source.label}" } ?: source.label
+            dao.saveEntry(Entry(id(), directKind.name, parsed.amount, wallet, null, dateAt(posted).toEpochDay(), category, note))
         }
+        observation
     }
 
     suspend fun restore(snapshot: LedgerSnapshot, savePrevious: (LedgerSnapshot) -> Unit) = db.withTransaction {
@@ -286,7 +307,7 @@ fun validateSnapshot(snapshot: LedgerSnapshot) {
 class VuloraApplication : Application() {
     val ledger by lazy {
         Ledger(Room.databaseBuilder(this, VuloraDb::class.java, "vulora.db")
-            .addMigrations(MIGRATION_1_2)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
             .build())
     }
 }

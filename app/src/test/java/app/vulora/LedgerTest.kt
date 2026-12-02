@@ -97,6 +97,35 @@ class LedgerTest {
         assertNull(parseBankText("Bill marked as paid\nRM 10.00 sent to DEMO RECIPIENT", rule.copy(source = "RYT")))
     }
 
+    @Test fun directPostingRequiresAnAssignedWalletAndExplicitTransferOptIn() {
+        val direct = rule.copy(automatic = true)
+        val spend = requireNotNull(parseBankText("Payment successful RM12.50", rule))
+        val transfer = requireNotNull(parseBankText("汇款成功\nRM 0.01已成功汇款到 DEMO RECIPIENT。", rule))
+        val transfersEnabled = direct.copy(automaticTransfers = true)
+        assertNull(directEntryKind(rule, spend))
+        assertNull(directEntryKind(direct.copy(walletId = null), spend))
+        assertEquals(Kind.EXPENSE, directEntryKind(direct, spend))
+        assertNull(directEntryKind(direct, transfer))
+        assertEquals(Kind.EXPENSE, directEntryKind(transfersEnabled, transfer))
+        val incoming = requireNotNull(parseBankText("Transfer received RM15.00 from SAMPLE PAYER.", rule))
+        assertEquals(Kind.INCOME, directEntryKind(transfersEnabled, incoming))
+        val ambiguous = requireNotNull(parseBankText("Transfer successful RM15.00", rule))
+        assertNull(directEntryKind(transfersEnabled, ambiguous))
+    }
+
+    @Test fun reviewSuggestsTheBoundOrOnlyMatchingWallet() {
+        val pending = InboxItem("alert", "TNG", 1L, "TRANSFER", -1, 100L, null)
+        val mae = Wallet("mae", "MAE Wallet", "WALLET", 0)
+        val pocket = Wallet("save", "Ryt Save Pocket", "BANK", 0)
+        val wallets = listOf(bank, wallet, mae, pocket)
+        assertEquals(wallet.id, suggestedNotificationWallet(pending, wallets, null))
+        assertEquals(bank.id, suggestedNotificationWallet(pending, wallets, rule.copy(walletId = bank.id)))
+        assertEquals(wallet.id, suggestedNotificationWallet(pending.copy(walletHint = wallet.id), wallets, null))
+        assertNull(suggestedNotificationWallet(pending.copy(source = "MAE"), wallets, null))
+        assertEquals(mae.id, suggestedNotificationWallet(pending.copy(source = "MAE"), listOf(mae, wallet), null))
+        assertNull(suggestedNotificationWallet(pending.copy(source = "RYT"), wallets, null))
+    }
+
     @Test fun csvRetainsQuotesNewlinesAndNonAsciiText() {
         val note = "=餐饮, \"午饭\"\n第二行"
         val entry = Entry("meal", "EXPENSE", 1_250L, bank.id, null, day, "餐饮", note)

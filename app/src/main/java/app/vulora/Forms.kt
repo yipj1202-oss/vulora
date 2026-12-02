@@ -204,6 +204,9 @@ fun EntryEditor(
         }
         AmountField(amount, "金额") { amount = it }
         Choice(if (kind == Kind.TRANSFER) "转出账户" else "账户", from, wallets.map { it.id to it.name }) { from = it }
+        if (pending != null && from.isBlank() && kind != Kind.TRANSFER) {
+            Muted("有多个可能的账户时，请选择这笔交易对应的账户。")
+        }
         if (kind == Kind.TRANSFER) {
             Choice("转入账户", to, wallets.filter { it.id != from }.map { it.id to it.name }) { to = it }
             if (wallets.size < 2) Muted("内部转账需要两个账户。")
@@ -255,7 +258,8 @@ private fun pendingNote(item: InboxItem?, paired: InboxItem?): String {
 @Composable
 fun SettingsPage(
     model: LedgerViewModel, wallets: List<Wallet>, rules: List<SourceRule>, access: Boolean,
-    requestNotifications: () -> Unit, lockEnabled: Boolean, changeLock: (Boolean) -> Unit,
+    requestNotifications: () -> Unit, alertsEnabled: Boolean, requestAlerts: () -> Unit,
+    lockEnabled: Boolean, changeLock: (Boolean) -> Unit,
     backup: (Boolean, BackupFormat, CharArray) -> Unit
 ) {
     val ruleMap = rules.associateBy(SourceRule::source)
@@ -274,7 +278,9 @@ fun SettingsPage(
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 22.dp, end = 22.dp, bottom = 24.dp)) {
         Section("通知记账")
         Muted("通知只在设备上解析。MAE、TNG、Ryt 的真实通知格式仍需在手机上验证。")
-        ActionRow(if (access) "系统通知权限 · 已开启" else "授予系统通知权限", click = requestNotifications)
+        ActionRow(if (access) "读取银行通知 · 已开启" else "允许读取银行通知", click = requestNotifications)
+        HorizontalDivider()
+        ActionRow(if (alertsEnabled) "记账提醒 · 已开启" else "开启记账提醒", click = requestAlerts)
         HorizontalDivider()
         BankSource.entries.forEach { source ->
             val rule = ruleMap[source.name]
@@ -284,7 +290,7 @@ fun SettingsPage(
                     Text(source.label, style = MaterialTheme.typography.titleSmall)
                     wallets.firstOrNull { it.id == rule?.walletId }?.let { Muted(it.name) }
                 }
-                Muted(if (rule?.enabled != true) "未启用" else if (rule.automatic) "自动入账" else "手动确认")
+                Muted(if (rule?.enabled != true) "未启用" else if (rule.automatic) "直接入账" else "手动确认")
             }
             HorizontalDivider()
         }
@@ -356,21 +362,31 @@ private fun RuleEditor(source: BankSource, rule: SourceRule?, wallets: List<Wall
     var enabled by rememberSaveable { mutableStateOf(rule?.enabled ?: false) }
     var wallet by rememberSaveable { mutableStateOf(rule?.walletId.orEmpty()) }
     var automatic by rememberSaveable { mutableStateOf(rule?.automatic ?: false) }
+    var automaticTransfers by rememberSaveable { mutableStateOf(rule?.automaticTransfers ?: false) }
     var required by rememberSaveable { mutableStateOf(rule?.requiredText.orEmpty()) }
     var expense by rememberSaveable { mutableStateOf(rule?.expenseText.orEmpty()) }
     var income by rememberSaveable { mutableStateOf(rule?.incomeText.orEmpty()) }
     Editor(source.label, true, busy, close, {
-        save(SourceRule(source.name, enabled, wallet.ifBlank { null }, enabled && wallet.isNotEmpty() && automatic,
-            required.trim(), expense.trim(), income.trim()))
+        val direct = enabled && wallet.isNotEmpty() && automatic
+        save(SourceRule(source.name, enabled, wallet.ifBlank { null }, direct,
+            required.trim(), expense.trim(), income.trim(), direct && automaticTransfers))
     }) {
         Toggle("处理交易通知", "只处理这个 App 的候选交易。", enabled, { enabled = it })
-        Choice("对应账户", wallet, listOf("" to "入账时选择") + wallets.map { it.id to it.name }) {
+        Choice("对应账户", wallet, listOf("" to "按名称预选") + wallets.map { it.id to it.name }) {
             wallet = it
-            if (wallet.isBlank()) automatic = false
+            if (wallet.isBlank()) { automatic = false; automaticTransfers = false }
         }
         if (enabled && wallet.isNotBlank()) {
-            Toggle("自动入账", "方向明确且有交易编号的非转账记录会写入该账户。如果一个 App 对应多个账户，请先确认。",
-                automatic, { automatic = it })
+            Toggle("直接入账", "符合规则的收支会直接写入所选账户。", automatic) {
+                automatic = it
+                if (!it) automaticTransfers = false
+            }
+            if (automatic) {
+                Toggle("汇款也直接入账", "明确的汇款按支出或收入入账。常在自己的账户间转账时，建议关闭此项。",
+                    automaticTransfers, { automaticTransfers = it })
+            }
+        } else if (enabled) {
+            Muted("选择对应账户后可开启直接入账。")
         }
         if (enabled) {
             Muted("关键词按原文匹配，留空可使用内置规则。")
