@@ -1,3 +1,346 @@
-YªçŠx-®éÜj×¢ëiºÚ+Š§j[h‘éÜ¢éíçİ7N‹Z–‹­¦ëeŠw¬ÕÁ…­…”…ÁÀ¹ÙÕ±½É„()¥µÁ½ÉĞ…¹‘É½¥‘à¹½µÁ½Í”¹™½Õ¹‘…Ñ¥½¸¹±¥­…‰±”)¥µÁ½ÉĞ…¹‘É½¥‘à¹½µÁ½Í”¹™½Õ¹‘…Ñ¥½¸¹Í•±•Ñ¥½¸¹Ñ½±•…‰±”)¥µÁ½ÉĞ…¹‘É½¥‘à¹½µÁ½Í”¹™½Õ¹‘…Ñ¥½¸¹±…å½ÕĞ¸¨)¥µÁ½ÉĞ…¹‘É½¥‘à¹½µÁ½Í”¹™½Õ¹‘…Ñ¥½¸¹É•µ•µ‰•ÉMÉ½±±MÑ…Ñ”)¥µÁ½ÉĞ…¹‘É½¥‘à¹½µÁ½Í”¹™½Õ¹‘…Ñ¥½¸¹Ñ•áĞ¹-•å‰½…É‘=ÁÑ¥½¹Ì)¥µÁ½ÉĞ…¹‘É½¥‘à¹½µÁ½Í”¹™½Õ¹‘…Ñ¥½¸¹Ù•ÉÑ¥…±MÉ½±°)¥µÁ½ÉĞ…¹‘É½¥‘à¹½µÁ½Í”¹µ…Ñ•É¥…°Ì¸¨)¥µÁ½ÉĞ…¹‘É½¥‘à¹½µÁ½Í”¹ÉÕ¹Ñ¥µ”¸¨)¥µÁ½ÉĞ…¹‘É½¥‘à¹½µÁ½Í”¹ÉÕ¹Ñ¥µ”¹Í…Ù•…‰±”¹É•µ•µ‰•ÉM…Ù•…‰±”)¥µÁ½ÉĞ…¹‘É½¥‘à¹½µÁ½Í”¹Õ¤¹±¥¹µ•¹Ğ)¥µÁ½ÉĞ…¹‘É½¥‘à¹½µÁ½Í”¹Õ¤¹5½‘¥™¥•È)¥µÁ½ÉĞ…¹‘É½¥‘à¹½µÁ½Í”¹Õ¤¹Í•µ…¹Ñ¥Ì¹I½±”)¥µÁ½ÉĞ…¹‘É½¥‘à¹½µÁ½Í”¹Õ¤¹Ñ•áĞ¹¥¹ÁÕĞ¹-•å‰½…É‘QåÁ”)¥µÁ½ÉĞ…¹‘É½¥‘à¹½µÁ½Í”¹Õ¤¹Ñ•áĞ¹¥¹ÁÕĞ¹A…ÍÍİ½É‘Y¥ÍÕ…±QÉ…¹Í™½Éµ…Ñ¥½¸)¥µÁ½ÉĞ…¹‘É½¥‘à¹½µÁ½Í”¹Õ¤¹Õ¹¥Ğ¹‘À)¥µÁ½ÉĞ©…Ù„¹Ñ¥µ”¹1½…±…Ñ”()ÁÉ¥Ù…Ñ”Ù…°ÁÉ•Í•ÑÌ€ô±¥ÍÑ=˜ (€€€€‰5…å‰…¹¬M…Ù¥¹ÌˆÑ¼]…±±•ÑQåÁ”¹	9,°€‰5]…±±•ĞˆÑ¼]…±±•ÑQåÁ”¹]11P°€‰5Q…‰Õ¹œˆÑ¼]…±±•ÑQåÁ”¹	9,°(€€€€‰IåĞ	…¹¬ˆÑ¼]…±±•ÑQåÁ”¹	9,°€‰IåĞM…Ù”A½­•ĞˆÑ¼]…±±•ÑQåÁ”¹	9,°€‰Q9•]…±±•ĞˆÑ¼]…±±•ÑQåÁ”¹]11P°(€€€€‰Q9<¬ˆÑ¼]…±±•ÑQåÁ”¹]11P°€‰…Í ˆÑ¼]…±±•ÑQåÁ”¹M (¤()=ÁÑ%¸¡áÁ•É¥µ•¹Ñ…±5…Ñ•É¥…°ÍÁ¤èé±…ÍÌ¤)½µÁ½Í…‰±”)™Õ¸¡½¥”¡±…‰•°èMÑÉ¥¹œ°Í•±•Ñ•èMÑÉ¥¹œ°½ÁÑ¥½¹Ìè1¥ÍĞñA…¥ÈñMÑÉ¥¹œ°MÑÉ¥¹œøø°Í•±•Ğè€¡MÑÉ¥¹œ¤€´øU¹¥Ğ¤ì(€€€Ù…È½Á•¸‰äÉ•µ•µ‰•ÈìµÕÑ…‰±•MÑ…Ñ•=˜¡™…±Í”¤ô(€€€áÁ½Í•‘É½Á‘½İ¹5•¹Õ	½à¡•áÁ…¹‘•€ô½Á•¸°½¹áÁ…¹‘•‘¡…¹”€ôì½Á•¸€ô¥Ğô¤ì(€€€€€€€=ÕÑ±¥¹•‘Q•áÑ¥•± (€€€€€€€€€€€½ÁÑ¥½¹Ì¹™¥ÉÍÑ=É9Õ±°ì¥Ğ¹™¥ÉÍĞ€ôôÍ•±•Ñ•ôü¹Í•½¹¹½ÉµÁÑä ¤°íô°(€€€€€€€€€€€É•…‘=¹±ä€ôÑÉÕ”°Í¥¹±•1¥¹”€ôÑÉÕ”°±…‰•°€ôìQ•áĞ¡±…‰•°¤ô°(€€€€€€€€€€€ÑÉ…¥±¥¹%½¸€ôìáÁ½Í•‘É½Á‘½İ¹5•¹Õ•™…Õ±ÑÌ¹QÉ…¥±¥¹%½¸¡•áÁ…¹‘•€ô½Á•¸¤ô°(€€€€€€€€€€€µ½‘¥™¥•È€ô5½‘¥™¥•È¹™¥±±5…á]¥‘Ñ  ¤¹µ•¹Õ¹¡½È¡5•¹Õ¹¡½ÉQåÁ”¹AÉ¥µ…Éå9½Ñ‘¥Ñ…‰±”¤(€€€€€€€€¤(€€€€€€€áÁ½Í•‘É½Á‘½İ¹5•¹Ô¡½Á•¸°½¹¥Íµ¥ÍÍI•ÅÕ•ÍĞ€ôì½Á•¸€ô™…±Í”ô¤ì(€€€€€€€€€€€½ÁÑ¥½¹Ì¹™½É… ì€¡Ù…±Õ”°Ñ¥Ñ±”¤€´ø(€€€€€€€€€€€€€€€É½Á‘½İ¹5•¹Õ%Ñ•´¡Ñ•áĞ€ôìQ•áĞ¡Ñ¥Ñ±”¤ô°½¹±¥¬€ôì½Á•¸€ô™…±Í”ìÍ•±•Ğ¡Ù…±Õ”¤ô¤(€€€€€€€€€€€ô(€€€€€€€ô(€€€ô)ô()½µÁ½Í…‰±”)ÁÉ¥Ù…Ñ”™Õ¸‘¥Ñ½È (€€€Ñ¥Ñ±”èMÑÉ¥¹œ°(€€€•¹…‰±•è	½½±•…¸°(€€€‰ÕÍäè	½½±•…¸°(€€€±½Í”è€ ¤€´øU¹¥Ğ°(€€€Í…Ù”è€ ¤€´øU¹¥Ğ°(€€€½¹Ñ•¹Ğè½µÁ½Í…‰±”½±Õµ¹M½Á”¸ ¤€´øU¹¥Ğ(¤ì(€€€±•ÉÑ¥…±½œ (€€€€€€€½¹¥Íµ¥ÍÍI•ÅÕ•ÍĞ€ôì¥˜€ …‰ÕÍä¤±½Í” ¤ô°(€€€€€€€Ñ¥Ñ±”€ôìQ•áĞ¡Ñ¥Ñ±”¤ô°(€€€€€€€Ñ•áĞ€ôì(€€€€€€€€€€€½±Õµ¸¡5½‘¥™¥•È¹™¥±±5…á]¥‘Ñ  ¤¹¡•¥¡Ñ%¸¡µ…à€ô€ĞØÀ¹‘À¤¹Ù•ÉÑ¥…±MÉ½±°¡É•µ•µ‰•ÉMÉ½±±MÑ…Ñ” ¤¤°(€€€€€€€€€€€€€€€Ù•ÉÑ¥…±ÉÉ…¹•µ•¹Ğ€ôÉÉ…¹•µ•¹Ğ¹ÍÁ…•‘	ä ÄÀ¹‘À¤°½¹Ñ•¹Ğ€ô½¹Ñ•¹Ğ¤(€€€€€€€ô°(€€€€€€€½¹™¥Éµ	ÕÑÑ½¸€ôì	ÕÑÑ½¸¡½¹±¥¬€ôÍ…Ù”°•¹…‰±•€ô•¹…‰±•€˜˜€…‰ÕÍä¤ìQ•áĞ¡¥˜€¡‰ÕÍä¤€‹š¶–r£’şw–¶cŠ˜ˆ•±Í”€‹’şw–¶`ˆ¤ôô°(€€€€€€€‘¥Íµ¥ÍÍ	ÕÑÑ½¸€ôìQ•áÑ	ÕÑÑ½¸¡½¹±¥¬€ô±½Í”°•¹…‰±•€ô€…‰ÕÍä¤ìQ•áĞ ‹–>[šÚ ˆ¤ôô(€€€€¤)ô()½µÁ½Í…‰±”)™Õ¸½¹™¥É´¡Ñ¥Ñ±”èMÑÉ¥¹œ°‰½‘äèMÑÉ¥¹œ°…Ñ¥½¸èMÑÉ¥¹œ°‰ÕÍäè	½½±•…¸°±½Í”è€ ¤€´øU¹¥Ğ°ÉÕ¸è€ ¤€´øU¹¥Ğ¤ì(€€€±•ÉÑ¥…±½œ¡½¹¥Íµ¥ÍÍI•ÅÕ•ÍĞ€ôì¥˜€ …‰ÕÍä¤±½Í” ¤ô°Ñ¥Ñ±”€ôìQ•áĞ¡Ñ¥Ñ±”¤ô°Ñ•áĞ€ôìQ•áĞ¡‰½‘ä¤ô°(€€€€€€€½¹™¥Éµ	ÕÑÑ½¸€ôì	ÕÑÑ½¸¡½¹±¥¬€ôÉÕ¸°•¹…‰±•€ô€…‰ÕÍä¤ìQ•áĞ¡…Ñ¥½¸¤ôô°(€€€€€€€‘¥Íµ¥ÍÍ	ÕÑÑ½¸€ôìQ•áÑ	ÕÑÑ½¸¡½¹±¥¬€ô±½Í”°•¹…‰±•€ô€…‰ÕÍä¤ìQ•áĞ ‹–>[šÚ ˆ¤ôô¤)ô()½µÁ½Í…‰±”)ÁÉ¥Ù…Ñ”™Õ¸µ½Õ¹Ñ¥•±¡Ù…±Õ”èMÑÉ¥¹œ°±…‰•°èMÑÉ¥¹œ°¡…¹”è€¡MÑÉ¥¹œ¤€´øU¹¥Ğ¤ì(€€€=ÕÑ±¥¹•‘Q•áÑ¥•±¡Ù…±Õ”°ì¥˜€¡¥Ğ¹±•¹Ñ €ğô€ÈÀ¤¡…¹”¡¥Ğ¤ô°±…‰•°€ôìQ•áĞ¡±…‰•°¤ô°ÁÉ•™¥à€ôìQ•áĞ ‰I4€ˆ¤ô°(€€€€€€€­•å‰½…É‘=ÁÑ¥½¹Ì€ô-•å‰½…É‘=ÁÑ¥½¹Ì¡­•å‰½…É‘QåÁ”€ô-•å‰½…É‘QåÁ”¹•¥µ…°¤°Í¥¹±•1¥¹”€ôÑÉÕ”°(€€€€€€€¥ÍÉÉ½È€ôÙ…±Õ”¹¥Í9½Ñ	±…¹¬ ¤€˜˜Á…ÉÍ•M•¸¡Ù…±Õ”¤€ôô¹Õ±°°µ½‘¥™¥•È€ô5½‘¥™¥•È¹™¥±±5…á]¥‘Ñ  ¤¤)ô()½µÁ½Í…‰±”)™Õ¸½Õ¹Ñ‘¥Ñ½È¡İ…±±•Ğè]…±±•Ğü°‰ÕÍäè	½½±•…¸°±½Í”è€ ¤€´øU¹¥Ğ°Í…Ù”è€¡]…±±•Ğ¤€´øU¹¥Ğ¤ì(€€€Ù…È¹…µ”‰äÉ•µ•µ‰•ÉM…Ù•…‰±”ìµÕÑ…‰±•MÑ…Ñ•=˜¡İ…±±•Ğü¹¹…µ”¹½ÉµÁÑä ¤¤ô(€€€Ù…ÈÑåÁ”‰äÉ•µ•µ‰•ÉM…Ù•…‰±”ìµÕÑ…‰±•MÑ…Ñ•=˜¡İ…±±•Ğü¹ÑåÁ”€üè]…±±•ÑQåÁ”¹	9,¹¹…µ”¤ô(€€€Ù…È½Á•¹¥¹œ‰äÉ•µ•µ‰•ÉM…Ù•…‰±”ìµÕÑ…‰±•MÑ…Ñ•=˜¡İ…±±•Ğü¹½Á•¹¥¹œü¹±•Ğ èé…µ½Õ¹ÑQ•áĞ¤€üè€ˆÀ¸ÀÀˆ¤ô(€€€Ù…ÈÁÉ•Í•Ğ‰äÉ•µ•µ‰•ÉM…Ù•…‰±”ìµÕÑ…‰±•MÑ…Ñ•=˜ ˆˆ¤ô(€€€Ù…°…µ½Õ¹Ğ€ôÁ…ÉÍ•M•¸¡½Á•¹¥¹œ¤(€€€‘¥Ñ½È¡¥˜€¡İ…±±•Ğ€ôô¹Õ±°¤€‹šŞï–*ƒ¢Ò›š"Üˆ•±Í”€‹ò[¢úG¢Ò›š"Üˆ°¹…µ”¹¥Í9½Ñ	±…¹¬ ¤€˜˜…µ½Õ¹Ğ€„ô¹Õ±°°‰ÕÍä°±½Í”°ì(€€€€€€€¥˜€¡…µ½Õ¹Ğ€„ô¹Õ±°¤Í…Ù”¡]…±±•Ğ¡İ…±±•Ğü¹¥€üè¥ ¤°¹…µ”¹ÑÉ¥´ ¤°ÑåÁ”°…µ½Õ¹Ğ¤¤(€€€ô¤ì(€€€€€€€¥˜€¡İ…±±•Ğ€ôô¹Õ±°¤ì(€€€€€€€€€€€¡½¥” ‹¢Ò›š"ßš¢‡švüˆ°ÁÉ•Í•Ğ°±¥ÍÑ=˜ ˆˆÑ¼€‹¢«–ºk’æ$ˆ¤€¬ÁÉ•Í•ÑÌ¹µ…Àì¥Ğ¹™¥ÉÍĞÑ¼¥Ğ¹™¥ÉÍĞô¤ìÍ•±•Ñ•€´ø(€€€€€€€€€€€€€€€ÁÉ•Í•Ğ€ôÍ•±•Ñ•(€€€€€€€€€€€€€€€ÁÉ•Í•ÑÌ¹™¥ÉÍÑ=É9Õ±°ì¥Ğ¹™¥ÉÍĞ€ôôÍ•±•Ñ•ôü¹±•Ğì€¡±…‰•°°­¥¹¤€´ø¹…µ”€ô±…‰•°ìÑåÁ”€ô­¥¹¹¹…µ”ô(€€€€€€€€€€€ô(€€€€€€€ô(€€€€€€€=ÕÑ±¥¹•‘Q•áÑ¥•±¡¹…µ”°ì¥˜€¡¥Ğ¹±•¹Ñ €ğô€ØÀ¤¹…µ”€ô¥Ğô°Í¥¹±•1¥¹”€ôÑÉÕ”°±…‰•°€ôìQ•áĞ ‹¢Ò›š"ß–B7Àˆ¤ô°(€€€€€€€€€€€µ½‘¥™¥•È€ô5½‘¥™¥•È¹™¥±±5…á]¥‘Ñ  ¤¤(€€€€€€€¡½¥” ‹¢Ò›š"ßÆï–z,ˆ°ÑåÁ”°]…±±•ÑQåÁ”¹•¹ÑÉ¥•Ì¹µ…Àì¥Ğ¹¹…µ”Ñ¼¥Ğ¹±…‰•°ô¤ìÑåÁ”€ô¥Ğô(€€€€€€€µ½Õ¹Ñ¥•±¡½Á•¹¥¹œ°€‹šr–"w’ög¦Štˆ¤ì½Á•¹¥¹œ€ô¥Ğô(€€€€€€€¥˜€¡İ…±±•Ğ€„ô¹Õ±°¤5ÕÑ• ‹šr–"w’ög¦Šwšb¿–ò–/¢ºÃ¢Ò›š^Ûj¦G¦Šw¢š–2ç¦7’î+–’§j–º{¦f’ög¦Šw¾ò3–>¿’öÿR£¢Ò›š"ß¦3j3š‚‡–’ög¦Šw7ˆ¤(€€€ô)ô()½µÁ½Í…‰±”)™Õ¸…±¥‰É…Ñ¥½¹‘¥Ñ½È¡İ…±±•Ğè]…±±•Ğ°‰…±…¹”è1½¹œ°‰ÕÍäè	½½±•…¸°±½Í”è€ ¤€´øU¹¥Ğ°Í…Ù”è€¡1½¹œ¤€´øU¹¥Ğ¤ì(€€€Ù…ÈÕÉÉ•¹Ğ‰äÉ•µ•µ‰•ÉM…Ù•…‰±”ìµÕÑ…‰±•MÑ…Ñ•=˜¡¥˜€¡‰…±…¹”¥¸€µµ…áµ½Õ¹Ğ¸¹µ…áµ½Õ¹Ğ¤…µ½Õ¹ÑQ•áĞ¡‰…±…¹”¤•±Í”€ˆˆ¤ô(€€€Ù…°…µ½Õ¹Ğ€ôÁ…ÉÍ•M•¸¡ÕÉÉ•¹Ğ¤(€€€‘¥Ñ½È ‹š‚‡–’ög¦Štˆ°…µ½Õ¹Ğ€„ô¹Õ±°°‰ÕÍä°±½Í”°ì…µ½Õ¹Ğü¹±•Ğ¡Í…Ù”¤ô¤ì(€€€€€€€Q•áĞ¡İ…±±•Ğ¹¹…µ”¤(€€€€€€€5ÕÑ• ‹–öO–&7¢Ò›¦v‹’ög¦Št€‘íµ½¹•ä¡‰…±…¹”¥÷–Ş»¦Šw’òk–g–—’â²S’ög¦Šwš‚‡–¢ºÃ–öWˆ¤(€€€€€€€µ½Õ¹Ñ¥•±¡ÕÉÉ•¹Ğ°€‹–º{¦f’ög¦Štˆ¤ìÕÉÉ•¹Ğ€ô¥Ğô(€€€ô)ô()=ÁÑ%¸¡áÁ•É¥µ•¹Ñ…±5…Ñ•É¥…°ÍÁ¤èé±…ÍÌ¤)½µÁ½Í…‰±”)™Õ¸¹ÑÉå‘¥Ñ½È (€€€•á¥ÍÑ¥¹œè¹ÑÉäü°Á•¹‘¥¹œè%¹‰½á%Ñ•´ü°Á…¥É•è%¹‰½á%Ñ•´ü°İ…±±•ÑÌè1¥ÍĞñ]…±±•Ğø°‰ÕÍäè	½½±•…¸°(€€€±½Í”è€ ¤€´øU¹¥Ğ°‘•±•Ñ”è€¡¹ÑÉä¤€´øU¹¥Ğ°Í…Ù”è€¡¹ÑÉä¤€´øU¹¥Ğ(¤ì(€€€Ù…°¥¹½µ¥¹QÉ…¹Í™•È€ôÁ•¹‘¥¹œü¹­¥¹€ôô-¥¹¹QI9MH¹¹…µ”€˜˜Á•¹‘¥¹œ¹‘¥É•Ñ¥½¸€ôô€Ä(€€€Ù…°™É½µ!¥¹Ğ€ô¥˜€¡¥¹½µ¥¹QÉ…¹Í™•È¤Á…¥É•ü¹İ…±±•Ñ!¥¹Ğ•±Í”Á•¹‘¥¹œü¹İ…±±•Ñ!¥¹Ğ(€€€Ù…°Ñ½!¥¹Ğ€ô¥˜€¡¥¹½µ¥¹QÉ…¹Í™•È¤Á•¹‘¥¹œü¹İ…±±•Ñ!¥¹Ğ•±Í”Á…¥É•ü¹İ…±±•Ñ!¥¹Ğ(€€€Ù…È­¥¹‰äÉ•µ•µ‰•ÉM…Ù•…‰±”ìµÕÑ…‰±•MÑ…Ñ•=˜¡-¥¹¹Ù…±Õ•=˜¡•á¥ÍÑ¥¹œü¹­¥¹€üèÁ•¹‘¥¹œü¹­¥¹€üè-¥¹¹aA9M¹¹…µ”¤¤ô(€€€Ù…È™É½´‰äÉ•µ•µ‰•ÉM…Ù•…‰±”ì(€€€€€€€µÕÑ…‰±•MÑ…Ñ•=˜¡•á¥ÍÑ¥¹œü¹İ…±±•Ñ%€üè™É½µ!¥¹Ğ€üè¥˜€¡Á•¹‘¥¹œ€ôô¹Õ±°¤İ…±±•ÑÌ¹™¥ÉÍÑ=É9Õ±° ¤ü¹¥¹½ÉµÁÑä ¤•±Í”€ˆˆ¤(€€€ô(€€€Ù…ÈÑ¼‰äÉ•µ•µ‰•ÉM…Ù•…‰±”ìµÕÑ…‰±•MÑ…Ñ•=˜¡•á¥ÍÑ¥¹œü¹Ñ½%€üèÑ½!¥¹Ğ¹½ÉµÁÑä ¤¤ô(€€€Ù…È…µ½Õ¹Ğ‰äÉ•µ•µ‰•ÉM…Ù•…‰±”ìµÕÑ…‰±•MÑ…Ñ•=˜ ¡•á¥ÍÑ¥¹œü¹…µ½Õ¹Ğ€üèÁ•¹‘¥¹œü¹…µ½Õ¹Ğ¤ü¹±•Ğ èé…µ½Õ¹ÑQ•áĞ¤¹½ÉµÁÑä ¤¤ô(€€€Ù…È…Ñ•½Éä‰äÉ•µ•µ‰•ÉM…Ù•…‰±”ìµÕÑ…‰±•MÑ…Ñ•=˜¡•á¥ÍÑ¥¹œü¹…Ñ•½Éä€üè‘•™…Õ±Ñ…Ñ•½Éä¡­¥¹¤¤ô(€€€Ù…È¹½Ñ”‰äÉ•µ•µ‰•ÉM…Ù•…‰±”ìµÕÑ…‰±•MÑ…Ñ•=˜¡•á¥ÍÑ¥¹œü¹¹½Ñ”€üèÁ•¹‘¥¹œü¹Í½ÕÉ”ü¹±•Ğì	…¹­M½ÕÉ”¹Ù…±Õ•=˜¡¥Ğ¤¹±…‰•°ô¹½ÉµÁÑä ¤¤ô(€€€Ù…È‘…ä‰äÉ•µ•µ‰•ÉM…Ù•…‰±”ì(€€€€€€€µÕÑ…‰±•MÑ…Ñ•=˜¡•á¥ÍÑ¥¹œü¹‘…ä€üèÁ•¹‘¥¹œü¹É••¥Ù•ü¹±•Ğì‘…Ñ•Ğ¡¥Ğ¤¹Ñ½Á½¡…ä ¤ô€üèÑ½‘…ä ¤¹Ñ½Á½¡…ä ¤¤(€€€ô(€€€Ù…È‘…Ñ•A¥­•È‰äÉ•µ•µ‰•ÈìµÕÑ…‰±•MÑ…Ñ•=˜¡™…±Í”¤ô(€€€Ù…°Ù…±Õ”€ôÁ…ÉÍ•M•¸¡…µ½Õ¹Ğ¤(€€€Ù…°Ù…±¥‘µ½Õ¹Ğ€ô¥˜€¡­¥¹€ôô-¥¹¹)UMP¤Ù…±Õ”€„ô¹Õ±°€˜˜Ù…±Õ”€„ô€Á0•±Í”Ù…±Õ”€„ô¹Õ±°€˜˜Ù…±Õ”€ø€À(€€€Ù…°™É½µY…±¥€ôİ…±±•ÑÌ¹…¹äì¥Ğ¹¥€ôô™É½´ô(€€€Ù…°Ñ½Y…±¥€ô­¥¹€„ô-¥¹¹QI9MHñğ™É½´€„ôÑ¼€˜˜İ…±±•ÑÌ¹…¹äì¥Ğ¹¥€ôôÑ¼ô(€€€Ù…°Á½ÍÍ¥‰±•-¥¹‘Ì€ôİ¡•¸ì(€€€€€€€•á¥ÍÑ¥¹œü¹­¥¹€ôô-¥¹¹)UMP¹¹…µ”€´ø±¥ÍÑ=˜¡-¥¹¹)UMP¤(€€€€€€€Á…¥É•€„ô¹Õ±°€´ø±¥ÍÑ=˜¡-¥¹¹QI9MH¤(€€€€€€€•±Í”€´ø-¥¹¹•¹ÑËİ7¶‰ËkºwµçQ…Ñ•½Éä¡­¥¹è-¥¹¤€ôİ¡•¸€¡­¥¹¤ì(€€€-¥¹¹IU9€´ø€‹¦š²øˆ(€€€-¥¹¹%9QIMP€´ø€‹–"§š¼ˆ(€€€•±Í”€´ø€‹–Û’îXˆ)ô()½µÁ½Í…‰±”)™Õ¸M•ÑÑ¥¹ÍA…” (€€€µ½‘•°è1•‘•ÉY¥•İ5½‘•°°İ…±±•ÑÌè1¥ÍĞñ]…±±•Ğø°ÉÕ±•Ìè1¥ÍĞñM½ÕÉ•IÕ±”ø°…•ÍÌè	½½±•…¸°(€€€É•ÅÕ•ÍÑ9½Ñ¥™¥…Ñ¥½¹Ìè€ ¤€´øU¹¥Ğ°±½­¹…‰±•è	½½±•…¸°¡…¹•1½¬è€¡	½½±•…¸¤€´øU¹¥Ğ°(€€€‰…­ÕÀè€¡	½½±•…¸°	…­ÕÁ½Éµ…Ğ°¡…ÉÉÉ…ä¤€´øU¹¥Ğ(¤ì(€€€Ù…°ÉÕ±•5…À€ôÉÕ±•Ì¹…ÍÍ½¥…Ñ•	ä¡M½ÕÉ•IÕ±”èéÍ½ÕÉ”¤(€€€Ù…ÈÍ½ÕÉ•‘¥Ñ½È‰äÉ•µ•µ‰•ÈìµÕÑ…‰±•MÑ…Ñ•=˜ñ	…¹­M½ÕÉ”üø¡¹Õ±°¤ô(€€€Ù…È™½Éµ…Ğ‰äÉ•µ•µ‰•ÉM…Ù•…‰±”ìµÕÑ…‰±•MÑ…Ñ•=˜¡	…­ÕÁ½Éµ…Ğ¹9IeAQ¤ô(€€€Ù…ÈÁ•¹‘¥¹¡½¥”‰äÉ•µ•µ‰•ÈìµÕÑ…‰±•MÑ…Ñ•=˜ñ	½½±•…¸üø¡¹Õ±°¤ô(€€€Ù…ÈÉ•ÍÑ½É”‰äÉ•µ•µ‰•ÈìµÕÑ…‰±•MÑ…Ñ•=˜¡™…±Í”¤ô(€€€Ù…ÈÉ•ÍÑ½É•AÉ•Ù¥½ÕÌ‰äÉ•µ•µ‰•ÈìµÕÑ…‰±•MÑ…Ñ•=˜¡™…±Í”¤ô((€€€™Õ¸Á¥¬¡¥µÁ½ÉÑ¥¹œè	½½±•…¸¤ì(€€€€€€€¥˜€¡™½Éµ…Ğ€ôô	…­ÕÁ½Éµ…Ğ¹9IeAQ¤Á•¹‘¥¹¡½¥”€ô¥µÁ½ÉÑ¥¹œ(€€€€€€€•±Í”‰…­ÕÀ¡¥µÁ½ÉÑ¥¹œ°™½Éµ…Ğ°¡…ÉÉÉ…å=˜ ¤¤(€€€ô((€€€½±Õµ¸¡5½‘¥™¥•È¹™¥±±5…á]¥‘Ñ  ¤¹Ù•ÉÑ¥…±MÉ½±°¡É•µ•µ‰•ÉMÉ½±±MÑ…Ñ” ¤¤¹Á…‘‘¥¹œ¡ÍÑ…ÉĞ€ô€ÈÈ¹‘À°•¹€ô€ÈÈ¹‘À°‰½ÑÑ½´€ô€ÈĞ¹‘À¤¤ì(€€€€€€€M•Ñ¥½¸ ‹¦k~—¢ºÃ¢Ò˜ˆ¤(€€€€€€€5ÕÑ• ‹¦k~—–>«–r£¢ºû–’’â+¢šzC	5Q9IåĞƒjr–º{¦k~—š‚ó–ò?’î7¦r–r£š&/šrë’â+¦ª3¢¾ˆ¤(€€€€€€€Ñ¥½¹I½Ü¡¥˜€¡…•ÍÌ¤€‹Îïî¦k~—šv¦f@ƒ
-Üƒ–ŞË–ò–B¼ˆ•±Í”€‹š:#’ê#Îïî¦k~—šv¦f@ˆ°±¥¬€ôÉ•ÅÕ•ÍÑ9½Ñ¥™¥…Ñ¥½¹Ì¤(€€€€€€€!½É¥é½¹Ñ…±¥Ù¥‘•È ¤(€€€€€€€	…¹­M½ÕÉ”¹•¹ÑÉ¥•Ì¹™½É… ìÍ½ÕÉ”€´ø(€€€€€€€€€€€Ù…°ÉÕ±”€ôÉÕ±•5…ÁmÍ½ÕÉ”¹¹…µ•t(€€€€€€€€€€€I½Ü¡5½‘¥™¥•È¹™¥±±5…á]¥‘Ñ  ¤¹±¥­…‰±”ìÍ½ÕÉ•‘¥Ñ½È€ôÍ½ÕÉ”ô¹Á…‘‘¥¹œ¡Ù•ÉÑ¥…°€ô€ÄĞ¹‘À¤°(€€€€€€€€€€€€€€€Ù•ÉÑ¥…±±¥¹µ•¹Ğ€ô±¥¹µ•¹Ğ¹•¹Ñ•ÉY•ÉÑ¥…±±ä°¡½É¥é½¹Ñ…±ÉÉ…¹•µ•¹Ğ€ôÉÉ…¹•µ•¹Ğ¹MÁ…•	•Ñİ••¸¤ì(€€€€€€€€€€€€€€€½±Õµ¸¡5½‘¥™¥•È¹İ•¥¡Ğ Å˜¤¤ì(€€€€€€€€€€€€€€€€€€€Q•áĞ¡Í½ÕÉ”¹±…‰•°°ÍÑå±”€ô5…Ñ•É¥…±Q¡•µ”¹ÑåÁ½É…Á¡ä¹Ñ¥Ñ±•Mµ…±°¤(€€€€€€€€€€€€€€€€€€€İ…±±•ÑÌ¹™¥ÉÍÑ=É9Õ±°ì¥Ğ¹¥€ôôÉÕ±”ü¹İ…±±•Ñ%ôü¹±•Ğì5ÕÑ•¡¥Ğ¹¹…µ”¤ô(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€5ÕÑ•¡¥˜€¡ÉÕ±”ü¹•¹…‰±•€„ôÑÉÕ”¤€‹šr«–B¿R ˆ•±Í”¥˜€¡ÉÕ±”¹…ÕÑ½µ…Ñ¥Œ¤€‹¢«–*£–—¢Ò˜ˆ•±Í”€‹š&/–*£†»¢ºˆ¤(€€€€€€€€€€€ô(€€€€€€€€€€€!½É¥é½¹Ñ…±¥Ù¥‘•È ¤(€€€€€€€ô(€€€€€€€M•Ñ¥½¸ ‹¦jC’â;–’’îôˆ¤(€€€€€€€Q½±” ‹R&§¢¾–"¯–êSR£¦Rˆ°€‹’æ–>¿’öÿR£Îïî–Æ?–æW¦R¢¦Rˆ°±½­¹…‰±•°¡…¹•1½¬¤(€€€€€€€¡½¥” ‹–’’î÷š‚ó–ò<ˆ°™½Éµ…Ğ¹¹…µ”°	…­ÕÁ½Éµ…Ğ¹•¹ÑÉ¥•Ì¹µ…Àì¥Ğ¹¹…µ”Ñ¼¥Ğ¹±…‰•°ô¤ì™½Éµ…Ğ€ô	…­ÕÁ½Éµ…Ğ¹Ù…±Õ•=˜¡¥Ğ¤ô(€€€€€€€¥˜€¡™½Éµ…Ğ€„ô	…­ÕÁ½Éµ…Ğ¹9IeAQ¤5ÕÑ• ‰)M=8ƒ–J0MXƒšb¿šb;šZšZ’îÛ¢¾ß¦'š.§’öƒ’ş‡’îïj’şw–¶c’ö7ö»ˆ¤(€€€€€€€I½Ü¡¡½É¥é½¹Ñ…±ÉÉ…¹•µ•¹Ğ€ôÉÉ…¹•µ•¹Ğ¹ÍÁ…•‘	ä ÄÀ¹‘À¤°µ½‘¥™¥•È€ô5½‘¥™¥•È¹Á…‘‘¥¹œ¡Ñ½À€ô€ÄÀ¹‘À¤¤ì(€€€€€€€€€€€	ÕÑÑ½¸¡½¹±¥¬€ôìÁ¥¬¡™…±Í”¤ô°•¹…‰±•€ô€…µ½‘•°¹‰ÕÍä¤ìQ•áĞ ‹–¾ó–ë–’’îôˆ¤ô(€€€€€€€€€€€=ÕÑ±¥¹•‘	ÕÑÑ½¸¡½¹±¥¬€ôìÉ•ÍÑ½É”€ôÑÉÕ”ô°•¹…‰±•€ô€…µ½‘•°¹‰ÕÍä¤ìQ•áĞ ‹š‹–’7–’’îôˆ¤ô(€€€€€€€ô(€€€€€€€¥˜€¡µ½‘•°¹‰…­ÕÁÌ¹¡…ÍAÉ•Ù¥½ÕÌ ¤¤ì(€€€€€€€€€€€Q•áÑ	ÕÑÑ½¸¡½¹±¥¬€ôìÉ•ÍÑ½É•AÉ•Ù¥½ÕÌ€ôÑÉÕ”ô°•¹…‰±•€ô€…µ½‘•°¹‰ÕÍä¤ìQ•áĞ ‹š‹–’7–¾ó–—–&7j¢Ò›šr°ˆ¤ô(€€€€€€€ô(€€€€€€€¥˜€¡µ½‘•°¹‰ÕÍä¤1¥¹•…ÉAÉ½É•ÍÍ%¹‘¥…Ñ½È¡5½‘¥™¥•È¹™¥±±5…á]¥‘Ñ  ¤¹Á…‘‘¥¹œ¡Ñ½À€ô€ÄĞ¹‘À¤¤(€€€ô((€€€¥˜€¡É•ÍÑ½É”¤½¹™¥É´ ‹š‹–’7–’’î÷¾ò|ˆ°€‹š‹–’7–Âšnÿš6‹:Ãšr'¢Ò›š"ß–J3šÖšÂÓ¾ò3–æÛ’şwVg’â’â«–*ƒ–¾jšr³šrë–n{¦–&¿šr³ˆ°(€€€€€€€€‹¦'š.§šZ’îØˆ°µ½‘•°¹‰ÕÍä°ìÉ•ÍÑ½É”€ô™…±Í”ô¤ìÉ•ÍÑ½É”€ô™…±Í”ìÁ¥¬¡ÑÉÕ”¤ô(€€€¥˜€¡É•ÍÑ½É•AÉ•Ù¥½ÕÌ¤½¹™¥É´ ‹š‹–’7–¾ó–—–&7j¢Ò›šr³¾ò|ˆ°€‹–öO–&7¢Ò›šr³’òkš"C’âëšZÃj–n{¦–&¿šr³ˆ°(€€€€€€€€‹š‹–’4ˆ°µ½‘•°¹‰ÕÍä°ìÉ•ÍÑ½É•AÉ•Ù¥½ÕÌ€ô™…±Í”ô¤ì(€€€€€€€µ½‘•°¹ÉÕ¸ ‹–ŞËš‹–’7–¾ó–—–&7j¢Ò›šr°ˆ°ìÉ•ÍÑ½É•AÉ•Ù¥½ÕÌ€ô™…±Í”ô¤ìµ½‘•°¹‰…­ÕÁÌ¹É•ÍÑ½É•AÉ•Ù¥½ÕÌ ¤ô(€€€ô(€€€Á•¹‘¥¹¡½¥”ü¹±•Ğì¥µÁ½ÉÑ¥¹œ€´ø(€€€€€€€Ù…È‘É…™ÑA…ÍÍİ½É‰äÉ•µ•µ‰•ÈìµÕÑ…‰±•MÑ…Ñ•=˜ ˆˆ¤ô(€€€€€€€±•ÉÑ¥…±½œ (€€€€€€€€€€€½¹¥Íµ¥ÍÍI•ÅÕ•ÍĞ€ôìÁ•¹‘¥¹¡½¥”€ô¹Õ±°ô°(€€€€€€€€€€€Ñ¥Ñ±”€ôìQ•áĞ¡¥˜€¡Á•¹‘¥¹¡½¥”€ôôÑÉÕ”¤€‹¢úO–—–’’î÷–¾‚ˆ•±Í”€‹¢ºûö»–’’î÷–¾‚ˆ¤ô°(€€€€€€€€€€€Ñ•áĞ€ôì(€€€€€€€€€€€€€€€=ÕÑ±¥¹•‘Q•áÑ¥•±¡‘É…™ÑA…ÍÍİ½É°ì¥˜€¡¥Ğ¹±•¹Ñ €ğô€ÄÈà¤‘É…™ÑA…ÍÍİ½É€ô¥Ğô°±…‰•°€ôìQ•áĞ ‹–¾‚ƒ
-Üƒ¢Ï–ÂD€àƒ’â«–¶_²˜ˆ¤ô°(€€€€€€€€€€€€€€€€€€€Ù¥ÍÕ…±QÉ…¹Í™½Éµ…Ñ¥½¸€ôA…ÍÍİ½É‘Y¥ÍÕ…±QÉ…¹Í™½Éµ…Ñ¥½¸ ¤°­•å‰½…É‘=ÁÑ¥½¹Ì€ô-•å‰½…É‘=ÁÑ¥½¹Ì¡­•å‰½…É‘QåÁ”€ô-•å‰½…É‘QåÁ”¹A…ÍÍİ½É¤°(€€€€€€€€€€€€€€€€€€€Í¥¹±•1¥¹”€ôÑÉÕ”°µ½‘¥™¥•È€ô5½‘¥™¥•È¹™¥±±5…á]¥‘Ñ  ¤¤(€€€€€€€€€€€ô°(€€€€€€€€€€€½¹™¥Éµ	ÕÑÑ½¸€ôì(€€€€€€€€€€€€€€€	ÕÑÑ½¸¡½¹±¥¬€ôì(€€€€€€€€€€€€€€€€€€€Ù…°Í•É•Ğ€ô‘É…™ÑA…ÍÍİ½É¹Ñ½¡…ÉÉÉ…ä ¤(€€€€€€€€€€€€€€€€€€€‘É…™ÑA…ÍÍİ½É€ô€ˆˆ(€€€€€€€€€€€€€€€€€€€Á•¹‘¥¹¡½¥”€ô¹Õ±°(€€€€€€€€€€€€€€€€€€€‰…­ÕÀ¡¥µÁ½ÉÑ¥¹œ°	…­ÕÁ½Éµ…Ğ¹9IeAQ°Í•É•Ğ¤(€€€€€€€€€€€€€€€ô°•¹…‰±•€ô‘É…™ÑA…ÍÍİ½É¹±•¹Ñ €øô€à¤ìQ•áĞ ‹îŸî´ˆ¤ô(€€€€€€€€€€€ô°(€€€€€€€€€€€‘¥Íµ¥ÍÍ	ÕÑÑ½¸€ôìQ•áÑ	ÕÑÑ½¸¡½¹±¥¬€ôìÁ•¹‘¥¹¡½¥”€ô¹Õ±°ô¤ìQ•áĞ ‹–>[šÚ ˆ¤ôô(€€€€€€€€¤(€€€ô(€€€Í½ÕÉ•‘¥Ñ½Èü¹±•ĞìÍ½ÕÉ”€´ø(€€€€€€€IÕ±•‘¥Ñ½È¡Í½ÕÉ”°ÉÕ±•5…ÁmÍ½ÕÉ”¹¹…µ•t°İ…±±•ÑÌ°µ½‘•°¹‰ÕÍä°ìÍ½ÕÉ•‘¥Ñ½È€ô¹Õ±°ô¤ì(€€€€€€€€€€€µ½‘•°¹Í…Ù”¡¥Ğ¤ìÍ½ÕÉ•‘¥Ñ½È€ô¹Õ±°ô(€€€€€€€ô(€€€ô)ô()½µÁ½Í…‰±”)ÁÉ¥Ù…Ñ”™Õ¸Q½±”¡Ñ¥Ñ±”èMÑÉ¥¹œ°‰½‘äèMÑÉ¥¹œ°¡•­•è	½½±•…¸°¡…¹”è€¡	½½±•…¸¤€´øU¹¥Ğ¤ì(€€€I½Ü¡5½‘¥™¥•È¹™¥±±5…á]¥‘Ñ  ¤¹¡•¥¡Ñ%¸¡µ¥¸€ô€ØÀ¹‘À¤¹Ñ½±•…‰±”¡¡•­•°É½±”€ôI½±”¹Mİ¥Ñ °½¹Y…±Õ•¡…¹”€ô¡…¹”¤(€€€€€€€€¹Á…‘‘¥¹œ¡Ù•ÉÑ¥…°€ô€à¹‘À¤°Ù•ÉÑ¥…±±¥¹µ•¹Ğ€ô±¥¹µ•¹Ğ¹•¹Ñ•ÉY•ÉÑ¥…±±ä°¡½É¥é½¹Ñ…±ÉÉ…¹•µ•¹Ğ€ôÉÉ…¹•µ•¹Ğ¹ÍÁ…•‘	ä ÄÈ¹‘À¤¤ì(€€€€€€€½±Õµ¸¡5½‘¥™¥•È¹İ•¥¡Ğ Å˜¤¤ìQ•áĞ¡Ñ¥Ñ±”¤ì5ÕÑ•¡‰½‘ä¤ô(€€€€€€€Mİ¥Ñ ¡¡•­•€ô¡•­•°½¹¡•­•‘¡…¹”€ô¹Õ±°¤(€€€ô)ô()½µÁ½Í…‰±”)ÁÉ¥Ù…Ñ”™Õ¸IÕ±•‘¥Ñ½È¡Í½ÕÉ”è	…¹­M½ÕÉ”°ÉÕ±”èM½ÕÉ•IÕ±”ü°İ…±±•ÑÌè1¥ÍĞñ]…±±•Ğø°‰ÕÍäè	½½±•…¸°±½Í”è€ ¤€´øU¹¥Ğ°Í…Ù”è€¡M½ÕÉ•IÕ±”¤€´øU¹¥Ğ¤ì(€€€Ù…È•¹…‰±•‰äÉ•µ•µ‰•ÉM…Ù•…‰±”ìµÕÑ…‰±•MÑ…Ñ•=˜¡ÉÕ±”ü¹•¹…‰±•€üè™…±Í”¤ô(€€€Ù…Èİ…±±•Ğ‰äÉ•µ•µ‰•ÉM…Ù•…‰±”ìµÕÑ…‰±•MÑ…Ñ•=˜¡ÉÕ±”ü¹İ…±±•Ñ%¹½ÉµÁÑä ¤¤ô(€€€Ù…È…ÕÑ½µ…Ñ¥Œ‰äÉ•µ•µ‰•ÉM…Ù•…‰±”ìµÕÑ…‰±•MÑ…Ñ•=˜¡ÉÕ±”ü¹…ÕÑ½µ…Ñ¥Œ€üè™…±Í”¤ô(€€€Ù…ÈÉ•ÅÕ¥É•‰äÉ•µ•µ‰•ÉM…Ù•…‰±”ìµÕÑ…‰±•MÑ…Ñ•=˜¡ÉÕ±”ü¹É•ÅÕ¥É•‘Q•áĞ¹½ÉµÁÑä ¤¤ô(€€€Ù…È•áÁ•¹Í”‰äÉ•µ•µ‰•ÉM…Ù•…‰±”ìµÕÑ…‰±•MÑ…Ñ•=˜¡ÉÕ±”ü¹•áÁ•¹Í•Q•áĞ¹½ÉµÁÑä ¤¤ô(€€€Ù…È¥¹½µ”‰äÉ•µ•µ‰•ÉM…Ù•…‰±”ìµÕÑ…‰±•MÑ…Ñ•=˜¡ÉÕ±”ü¹¥¹½µ•Q•áĞ¹½ÉµÁÑä ¤¤ô(€€€‘¥Ñ½È¡Í½ÕÉ”¹±…‰•°°ÑÉÕ”°‰ÕÍä°±½Í”°ì(€€€€€€€Í…Ù”¡M½ÕÉ•IÕ±”¡Í½ÕÉ”¹¹…µ”°•¹…‰±•°İ…±±•Ğ¹¥™	±…¹¬ì¹Õ±°ô°•¹…‰±•€˜˜İ…±±•Ğ¹¥Í9½ÑµÁÑä ¤€˜˜…ÕÑ½µ…Ñ¥Œ°(€€€€€€€€€€€É•ÅÕ¥É•¹ÑÉ¥´ ¤°•áÁ•¹Í”¹ÑÉ¥´ ¤°¥¹½µ”¹ÑÉ¥´ ¤¤¤(€€€ô¤ì(€€€€€€€Q½±” ‹–’B’ê“šbO¦k~”ˆ°€‹–>«–’B¢şg’â¨ÁÀƒj–g¦'’ê“šbOˆ°•¹…‰±•°ì•¹…‰±•€ô¥Ğô¤(€€€€€€€¡½¥” ‹–¾ç–êS¢Ò›š"Üˆ°İ…±±•Ğ°±¥ÍÑ=˜ ˆˆÑ¼€‹–—¢Ò›š^Û¦'š.¤ˆ¤€¬İ…±±•ÑÌ¹µ…Àì¥Ğ¹¥Ñ¼¥Ğ¹¹…µ”ô¤ì(€€€€€€€€€€€İ…±±•Ğ€ô¥Ğ(€€€€€€€€€€€¥˜€¡İ…±±•Ğ¹¥Í	±…¹¬ ¤¤…ÕÑ½µ…Ñ¥Œ€ô™…±Í”(€€€€€€€ô(€€€€€€€¥˜€¡•¹…‰±•€˜˜İ…±±•Ğ¹¥Í9½Ñ	±…¹¬ ¤¤ì(€€€€€€€€€€€Q½±” ‹¢«–*£–—¢Ò˜ˆ°€‹šZç–BGšb;†»’âSšr'’ê“šbOò[–>ßj¦v{¢ö³¢Ò›¢ºÃ–öW’òk–g–—¢¾—¢Ò›š"ß–ššzs’â’â¨ÁÀƒ–¾ç–êS–’k’â«¢Ò›š"ß¾ò3¢¾ß–#†»¢º“ˆ°(€€€€€€€€€€€€€€€…ÕÑ½µ…Ñ¥Œ°ì…ÕÑ½µ…Ñ¥Œ€ô¥Ğô¤(€€€€€€€ô(€€€€€€€¥˜€¡•¹…‰±•¤ì(€€€€€€€€€€€5ÕÑ• ‹–Ï¦R»¢¾7š2'–:šZ–2ç¦7¾ò3Vg¦ë–>¿’öÿR£–ö»¢–"gˆ¤(€€€€€€€€€€€-•åİ½É ‹¦k~—–ş¦†ï–2–B¬ˆ°É•ÅÕ¥É•¤ìÉ•ÅÕ¥É•€ô¥Ğô(€€€€€€€€€€€-•åİ½É ‹¦Šw–’[jšR¿–ë–Ï¦R»¢¾4ˆ°•áÁ•¹Í”¤ì•áÁ•¹Í”€ô¥Ğô(€€€€€€€€€€€-•åİ½É ‹¦Šw–’[jšRÛ–—–Ï¦R»¢¾4ˆ°¥¹½µ”¤ì¥¹½µ”€ô¥Ğô(€€€€€€€ô(€€€ô)ô()½µÁ½Í…‰±”)ÁÉ¥Ù…Ñ”™Õ¸-•åİ½É¡±…‰•°èMÑÉ¥¹œ°Ù…±Õ”èMÑÉ¥¹œ°Í•Ğè€¡MÑÉ¥¹œ¤€´øU¹¥Ğ¤ì(€€€=ÕÑ±¥¹•‘Q•áÑ¥•±¡Ù…±Õ”°ì¥˜€¡¥Ğ¹±•¹Ñ €ğô€àÀ¤Í•Ğ¡¥Ğ¤ô°±…‰•°€ôìQ•áĞ¡±…‰•°¤ô°(€€€€€€€Í¥¹±•1¥¹”€ôÑÉÕ”°µ½‘¥™¥•È€ô5½‘¥™¥•È¹™¥±±5…á]¥‘Ñ  ¤¤)ô(
+package app.vulora
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import java.time.LocalDate
+
+private val presets = listOf(
+    "Maybank Savings" to WalletType.BANK, "Public Bank å­¦è´¹è´¦æˆ·" to WalletType.BANK,
+    "MAE Wallet" to WalletType.WALLET, "MAE Tabung" to WalletType.BANK,
+    "Ryt Bank" to WalletType.BANK, "Ryt Save Pocket" to WalletType.BANK, "TNG eWallet" to WalletType.WALLET,
+    "TNG GO+" to WalletType.WALLET, "Cash" to WalletType.CASH
+)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun Choice(label: String, selected: String, options: List<Pair<String, String>>, select: (String) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    ExposedDropdownMenuBox(expanded = open, onExpandedChange = { open = it }) {
+        OutlinedTextField(
+            options.firstOrNull { it.first == selected }?.second.orEmpty(), {},
+            readOnly = true, singleLine = true, label = { Text(label) },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = open) },
+            modifier = Modifier.fillMaxWidth().menuAnchor(MenuAnchorType.PrimaryNotEditable)
+        )
+        ExposedDropdownMenu(open, onDismissRequest = { open = false }) {
+            options.forEach { (value, title) ->
+                DropdownMenuItem(text = { Text(title) }, onClick = { open = false; select(value) })
+            }
+        }
+    }
+}
+
+@Composable
+private fun Editor(
+    title: String,
+    enabled: Boolean,
+    busy: Boolean,
+    close: () -> Unit,
+    save: () -> Unit,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = { if (!busy) close() },
+        title = { Text(title) },
+        text = {
+            Column(Modifier.fillMaxWidth().heightIn(max = 460.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
+        },
+        confirmButton = { Button(onClick = save, enabled = enabled && !busy) { Text(if (busy) "æ­£åœ¨ä¿å­˜â€¦" else "ä¿å­˜") } },
+        dismissButton = { TextButton(onClick = close, enabled = !busy) { Text("å–æ¶ˆ") } }
+    )
+}
+
+@Composable
+fun Confirm(title: String, body: String, action: String, busy: Boolean, close: () -> Unit, run: () -> Unit) {
+    AlertDialog(onDismissRequest = { if (!busy) close() }, title = { Text(title) }, text = { Text(body) },
+        confirmButton = { Button(onClick = run, enabled = !busy) { Text(action) } },
+        dismissButton = { TextButton(onClick = close, enabled = !busy) { Text("å–æ¶ˆ") } })
+}
+
+@Composable
+private fun AmountField(value: String, label: String, change: (String) -> Unit) {
+    OutlinedTextField(value, { if (it.length <= 20) change(it) }, label = { Text(label) }, prefix = { Text("RM ") },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true,
+        isError = value.isNotBlank() && parseSen(value) == null, modifier = Modifier.fillMaxWidth())
+}
+
+@Composable
+fun AccountEditor(wallet: Wallet?, busy: Boolean, close: () -> Unit, save: (Wallet) -> Unit) {
+    var name by rememberSaveable { mutableStateOf(wallet?.name.orEmpty()) }
+    var type by rememberSaveable { mutableStateOf(wallet?.type ?: WalletType.BANK.name) }
+    var opening by rememberSaveable { mutableStateOf(wallet?.opening?.let(::amountText) ?: "0.00") }
+    var preset by rememberSaveable { mutableStateOf("") }
+    val amount = parseSen(opening)
+    Editor(if (wallet == null) "æ·»åŠ è´¦æˆ·" else "ç¼–è¾‘è´¦æˆ·", name.isNotBlank() && amount != null, busy, close, {
+        if (amount != null) save(Wallet(wallet?.id ?: id(), name.trim(), type, amount))
+    }) {
+        if (wallet == null) {
+            Choice("è´¦æˆ·æ¨¡æ¿", preset, listOf("" to "è‡ªå®šä¹‰") + presets.map { it.first to it.first }) { selected ->
+                preset = selected
+                presets.firstOrNull { it.first == selected }?.let { (label, kind) -> name = label; type = kind.name }
+            }
+        }
+        OutlinedTextField(name, { if (it.length <= 60) name = it }, singleLine = true, label = { Text("è´¦æˆ·åç§°") },
+            modifier = Modifier.fillMaxWidth())
+        Choice("è´¦æˆ·ç±»å‹", type, WalletType.entries.map { it.name to it.label }) { type = it }
+        AmountField(opening, "æœŸåˆä½™é¢") { opening = it }
+        if (wallet != null) Muted("æœŸåˆä½™é¢æ˜¯å¼€å§‹è®°è´¦æ—¶çš„é‡‘é¢ã€‚è¦åŒ¹é…ä»Šå¤©çš„å®é™…ä½™é¢ï¼Œå¯ä½¿ç”¨è´¦æˆ·é‡Œçš„ã€Œæ ¡å‡†ä½™é¢ã€ã€‚")
+    }
+}
+
+@Composable
+fun CalibrationEditor(wallet: Wallet, balance: Long, busy: Boolean, close: () -> Unit, save: (Long) -> Unit) {
+    var current by rememberSaveable { mutableStateOf(if (balance in -maxAmount..maxAmount) amountText(balance) else "") }
+    val amount = parseSen(current)
+    Editor("æ ¡å‡†ä½™é¢", amount != null, busy, close, { amount?.let(save) }) {
+        Text(wallet.name)
+        Muted("å½“å‰è´¦é¢ä½™é¢ ${money(balance)}ã€‚å·®é¢ä¼šå†™å…¥ä¸€ç¬”ä½™é¢æ ¡å‡†è®°å½•ã€‚")
+        AmountField(current, "å®é™…ä½™é¢") { current = it }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun EntryEditor(
+    existing: Entry?, pending: InboxItem?, paired: InboxItem?, wallets: List<Wallet>, busy: Boolean,
+    close: () -> Unit, delete: (Entry) -> Unit, save: (Entry) -> Unit
+) {
+    val incomingTransfer = pending?.kind == Kind.TRANSFER.name && pending.direction == 1
+    val fromHint = if (incomingTransfer) paired?.walletHint else pending?.walletHint
+    val toHint = if (incomingTransfer) pending?.walletHint else paired?.walletHint
+    val suggestedKind = when {
+        pending?.kind == Kind.TRANSFER.name && paired == null && pending.direction < 0 -> Kind.EXPENSE.name
+        pending?.kind == Kind.TRANSFER.name && paired == null && pending.direction > 0 -> Kind.INCOME.name
+        else -> pending?.kind ?: Kind.EXPENSE.name
+    }
+    var kind by rememberSaveable { mutableStateOf(Kind.valueOf(existing?.kind ?: suggestedKind)) }
+    var from by rememberSaveable {
+        mutableStateOf(existing?.walletId ?: fromHint ?: if (pending == null) wallets.firstOrNull()?.id.orEmpty() else "")
+    }
+    var to by rememberSaveable { mutableStateOf(existing?.toId ?: toHint.orEmpty()) }
+    var amount by rememberSaveable { mutableStateOf((existing?.amount ?: pending?.amount)?.let(::amountText).orEmpty()) }
+    var category by rememberSaveable {
+        mutableStateOf(existing?.category ?: if (pending?.kind == Kind.TRANSFER.name && pending.direction < 0 && paired == null) "è½¬è´¦" else defaultCategory(kind))
+    }
+    var note by rememberSaveable { mutableStateOf(existing?.note ?: pendingNote(pending, paired)) }
+    var day by rememberSaveable {
+        mutableStateOf(existing?.day ?: pending?.received?.let { dateAt(it).toEpochDay() } ?: today().toEpochDay())
+    }
+    var datePicker by remember { mutableStateOf(false) }
+    val value = parseSen(amount)
+    val validAmount = if (kind == Kind.ADJUST) value != null && value != 0L else value != null && value > 0
+    val fromValid = wallets.any { it.id == from }
+    val toValid = kind != Kind.TRANSFER || from != to && wallets.any { it.id == to }
+    val possibleKinds = when {
+        existing?.kind == Kind.ADJUST.name -> listOf(Kind.ADJUST)
+        paired != null -> listOf(Kind.TRANSFER)
+        else -> Kind.entries.filter { it != Kind.ADJUST }
+    }
+
+    Editor(if (existing != null) "ç¼–è¾‘æµæ°´" else if (pending != null) "ç¡®è®¤äº¤æ˜“" else "è®°ä¸€ç¬”",
+        validAmount && fromValid && toValid, busy, close, {
+            if (value != null) save(Entry(existing?.id ?: id(), kind.name, value, from, to.takeIf { kind == Kind.TRANSFER },
+                day, category.takeUnless { kind == Kind.TRANSFER || kind == Kind.ADJUST }.orEmpty(), note.trim()))
+        }) {
+        if (paired != null) Muted("ä¿å­˜åï¼Œä¸¤æ¡é€šçŸ¥ä¼šåˆå¹¶ä¸ºä¸€ç¬”å†…éƒ¨è½¬è´¦ã€‚")
+        if (pending?.kind == Kind.TRANSFER.name && paired == null) {
+            Muted(if (pending.direction < 0) "æ²¡æœ‰åŒ¹é…åˆ°ä½ çš„å¦ä¸€ä¸ªè´¦æˆ·ï¼Œé»˜è®¤æŒ‰è½¬è´¦æ”¯å‡ºè®°è´¦å¹¶æ‰£å‡ä½™é¢ï¼›å¦‚æ˜¯è‡ªå·±è´¦æˆ·äº’è½¬ï¼Œå¯æ”¹ä¸ºå†…éƒ¨è½¬è´¦ã€‚"
+                else "æ²¡æœ‰åŒ¹é…åˆ°ä½ çš„å¦ä¸€ä¸ªè´¦æˆ·ï¼Œé»˜è®¤æŒ‰è½¬è´¦æ”¶å…¥è®°è´¦ï¼›å¦‚æ˜¯è‡ªå·±è´¦æˆ·äº’è½¬ï¼Œå¯æ”¹ä¸ºå†…éƒ¨è½¬è´¦ã€‚")
+        }
+        Choice("äº¤æ˜“ç±»å‹", kind.name, possibleKinds.map { it.name to it.label }) { next ->
+            val previous = kind
+            kind = Kind.valueOf(next)
+            if (category == defaultCategory(previous)) category = defaultCategory(kind)
+            if (pending?.direction == 1 && previous == Kind.TRANSFER && kind != Kind.TRANSFER && from.isBlank()) from = to
+        }
+        AmountField(amount, "é‡‘é¢") { amount = it }
+        Choice(if (kind == Kind.TRANSFER) "è½¬å‡ºè´¦æˆ·" else "è´¦æˆ·", from, wallets.map { it.id to it.name }) { from = it }
+        if (kind == Kind.TRANSFER) {
+            Choice("è½¬å…¥è´¦æˆ·", to, wallets.filter { it.id != from }.map { it.id to it.name }) { to = it }
+            if (wallets.size < 2) Muted("å†…éƒ¨è½¬è´¦éœ€è¦ä¸¤ä¸ªè´¦æˆ·ã€‚")
+        } else if (kind != Kind.ADJUST) {
+            Choice("åˆ†ç±»", category, (categories + category).filter(String::isNotBlank).distinct().map { it to it }) { category = it }
+        }
+        OutlinedTextField(note, { if (it.length <= 200) note = it }, label = { Text("å¤‡æ³¨") },
+            modifier = Modifier.fillMaxWidth(), maxLines = 3)
+        OutlinedButton(onClick = { datePicker = true }) { Text("æ—¥æœŸ  ${LocalDate.ofEpochDay(day)}") }
+        if (existing != null) ActionRow("åˆ é™¤æ­¤æµæ°´", destructive = true) { delete(existing) }
+    }
+    if (datePicker) {
+        val dateState = rememberDatePickerState(initialSelectedDateMillis = day * 86_400_000,
+            yearRange = 1900..today().year, selectableDates = object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis / 86_400_000 <= today().toEpochDay()
+            })
+        DatePickerDialog(onDismissRequest = { datePicker = false },
+            confirmButton = { TextButton(onClick = {
+                dateState.selectedDateMillis?.let { day = it / 86_400_000 }
+                datePicker = false
+            }) { Text("ç¡®å®š") } },
+            dismissButton = { TextButton(onClick = { datePicker = false }) { Text("å–æ¶ˆ") } }) {
+            DatePicker(dateState, showModeToggle = false)
+        }
+    }
+}
+
+private fun defaultCategory(kind: Kind) = when (kind) {
+    Kind.REFUND -> "é€€æ¬¾"
+    Kind.INTEREST -> "åˆ©æ¯"
+    Kind.TRANSFER -> "è½¬è´¦"
+    else -> "å…¶ä»–"
+}
+
+private fun pendingNote(item: InboxItem?, paired: InboxItem?): String {
+    if (item == null) return ""
+    val source = BankSource.valueOf(item.source).label
+    if (paired != null) return "å†…éƒ¨è½¬è´¦ Â· $source / ${BankSource.valueOf(paired.source).label}"
+    val party = item.counterparty.takeIf(String::isNotBlank) ?: return source
+    val description = when {
+        item.kind == Kind.TRANSFER.name && item.direction < 0 -> "è½¬ç»™ï¼š$party"
+        item.kind == Kind.TRANSFER.name -> "æ¥è‡ªï¼š$party"
+        item.direction < 0 -> "å•†æˆ·ï¼š$party"
+        else -> "å¯¹æ–¹ï¼š$party"
+    }
+    return "$description Â· $source".take(200)
+}
+
+@Composable
+fun SettingsPage(
+    model: LedgerViewModel, wallets: List<Wallet>, rules: List<SourceRule>, access: Boolean,
+    requestNotifications: () -> Unit, lockEnabled: Boolean, changeLock: (Boolean) -> Unit,
+    backup: (Boolean, BackupFormat, CharArray) -> Unit
+) {
+    val ruleMap = rules.associateBy(SourceRule::source)
+    var sourceEditor by remember { mutableStateOf<BankSource?>(null) }
+    var format by rememberSaveable { mutableStateOf(BackupFormat.ENCRYPTED) }
+    var pendingChoice by remember { mutableStateOf<Boolean?>(null) }
+    var restore by remember { mutableStateOf(false) }
+    var restorePrevious by remember { mutableStateOf(false) }
+
+    fun pick(importing: Boolean) {
+        if (format == BackupFormat.ENCRYPTED) pendingChoice = importing
+        else backup(importing, format, charArrayOf())
+    }
+
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 22.dp, end = 22.dp, bottom = 24.dp)) {
+        Section("é€šçŸ¥è®°è´¦")
+        Muted("é€šçŸ¥åªåœ¨è®¾å¤‡ä¸Šè§£æã€‚MAEã€TNGã€Ryt çš„çœŸå®é€šçŸ¥æ ¼å¼ä»éœ€åœ¨æ‰‹æœºä¸ŠéªŒè¯ã€‚")
+        ActionRow(if (access) "ç³»ç»Ÿé€šçŸ¥æƒé™ Â· å·²å¼€å¯" else "æˆäºˆç³»ç»Ÿé€šçŸ¥æƒé™", click = requestNotifications)
+        HorizontalDivider()
+        BankSource.entries.forEach { source ->
+            val rule = ruleMap[source.name]
+            Row(Modifier.fillMaxWidth().clickable { sourceEditor = source }.padding(vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                Column(Modifier.weight(1f)) {
+                    Text(source.label, style = MaterialTheme.typography.titleSmall)
+                    wallets.firstOrNull { it.id == rule?.walletId }?.let { Muted(it.name) }
+                }
+                Muted(if (rule?.enabled != true) "æœªå¯ç”¨" else if (rule.automatic) "è‡ªåŠ¨å…¥è´¦" else "æ‰‹åŠ¨ç¡®è®¤")
+            }
+            HorizontalDivider()
+        }
+        Section("éšç§ä¸å¤‡ä»½")
+        Toggle("ç”Ÿç‰©è¯†åˆ«åº”ç”¨é”", "ä¹Ÿå¯ä½¿ç”¨ç³»ç»Ÿå±å¹•é”è§£é”ã€‚", lockEnabled, changeLock)
+        Choice("å¤‡ä»½æ ¼å¼", format.name, BackupFormat.entries.map { it.name to it.label }) { format = BackupFormat.valueOf(it) }
+        if (format != BackupFormat.ENCRYPTED) Muted("JSON å’Œ CSV æ˜¯æ˜æ–‡æ–‡ä»¶ã€‚è¯·é€‰æ‹©ä½ ä¿¡ä»»çš„ä¿å­˜ä½ç½®ã€‚")
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 10.dp)) {
+            Button(onClick = { pick(false) }, enabled = !model.busy) { Text("å¯¼å‡ºå¤‡ä»½") }
+            OutlinedButton(onClick = { restore = true }, enabled = !model.busy) { Text("æ¢å¤å¤‡ä»½") }
+        }
+        if (model.backups.hasPrevious()) {
+            TextButton(onClick = { restorePrevious = true }, enabled = !model.busy) { Text("æ¢å¤å¯¼å…¥å‰çš„è´¦æœ¬") }
+        }
+        if (model.busy) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 14.dp))
+    }
+
+    if (restore) Confirm("æ¢å¤å¤‡ä»½ï¼Ÿ", "æ¢å¤å°†æ›¿æ¢ç°æœ‰è´¦æˆ·å’Œæµæ°´ï¼Œå¹¶ä¿ç•™ä¸€ä¸ªåŠ å¯†çš„æœ¬æœºå›é€€å‰¯æœ¬ã€‚",
+        "é€‰æ‹©æ–‡ä»¶", model.busy, { restore = false }) { restore = false; pick(true) }
+    if (restorePrevious) Confirm("æ¢å¤å¯¼å…¥å‰çš„è´¦æœ¬ï¼Ÿ", "å½“å‰è´¦æœ¬ä¼šæˆä¸ºæ–°çš„å›é€€å‰¯æœ¬ã€‚",
+        "æ¢å¤", model.busy, { restorePrevious = false }) {
+        model.run("å·²æ¢å¤å¯¼å…¥å‰çš„è´¦æœ¬", { restorePrevious = false }) { model.backups.restorePrevious() }
+    }
+    pendingChoice?.let { importing ->
+        var draftPassword by remember { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { pendingChoice = null },
+            title = { Text(if (pendingChoice == true) "è¾“å…¥å¤‡ä»½å¯†ç " else "è®¾ç½®å¤‡ä»½å¯†ç ") },
+            text = {
+                OutlinedTextField(draftPassword, { if (it.length <= 128) draftPassword = it }, label = { Text("å¯†ç  Â· è‡³å°‘ 8 ä¸ªå­—ç¬¦") },
+                    visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    singleLine = true, modifier = Modifier.fillMaxWidth())
+            },
+            confirmButton = {
+                Button(onClick = {
+                    val secret = draftPassword.toCharArray()
+                    draftPassword = ""
+                    pendingChoice = null
+                    backup(importing, BackupFormat.ENCRYPTED, secret)
+                }, enabled = draftPassword.length >= 8) { Text("ç»§ç»­") }
+            },
+            dismissButton = { TextButton(onClick = { pendingChoice = null }) { Text("å–æ¶ˆ") } }
+        )
+    }
+    sourceEditor?.let { source ->
+        RuleEditor(source, ruleMap[source.name], wallets, model.busy, { sourceEditor = null }) {
+            model.save(it) { sourceEditor = null }
+        }
+    }
+}
+
+@Composable
+private fun Toggle(title: String, body: String, checked: Boolean, change: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).toggleable(checked, role = Role.Switch, onValueChange = change)
+        .padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.weight(1f)) { Text(title); Muted(body) }
+        Switch(checked = checked, onCheckedChange = null)
+    }
+}
+
+@Composable
+private fun RuleEditor(source: BankSource, rule: SourceRule?, wallets: List<Wallet>, busy: Boolean, close: () -> Unit, save: (SourceRule) -> Unit) {
+    var enabled by rememberSaveable { mutableStateOf(rule?.enabled ?: false) }
+    var wallet by rememberSaveable { mutableStateOf(rule?.walletId.orEmpty()) }
+    var automatic by rememberSaveable { mutableStateOf(rule?.automatic ?: false) }
+    var required by rememberSaveable { mutableStateOf(rule?.requiredText.orEmpty()) }
+    var expense by rememberSaveable { mutableStateOf(rule?.expenseText.orEmpty()) }
+    var income by rememberSaveable { mutableStateOf(rule?.incomeText.orEmpty()) }
+    Editor(source.label, true, busy, close, {
+        save(SourceRule(source.name, enabled, wallet.ifBlank { null }, enabled && wallet.isNotEmpty() && automatic,
+            required.trim(), expense.trim(), income.trim()))
+    }) {
+        Toggle("å¤„ç†äº¤æ˜“é€šçŸ¥", "åªå¤„ç†è¿™ä¸ª App çš„å€™é€‰äº¤æ˜“ã€‚", enabled, { enabled = it })
+        Choice("å¯¹åº”è´¦æˆ·", wallet, listOf("" to "å…¥è´¦æ—¶é€‰æ‹©") + wallets.map { it.id to it.name }) {
+            wallet = it
+            if (wallet.isBlank()) automatic = false
+        }
+        if (enabled && wallet.isNotBlank()) {
+            Toggle("è‡ªåŠ¨å…¥è´¦", "æ–¹å‘æ˜ç¡®ä¸”æœ‰äº¤æ˜“ç¼–å·çš„éè½¬è´¦è®°å½•ä¼šå†™å…¥è¯¥è´¦æˆ·ã€‚å¦‚æœä¸€ä¸ª App å¯¹åº”å¤šä¸ªè´¦æˆ·ï¼Œè¯·å…ˆç¡®è®¤ã€‚",
+                automatic, { automatic = it })
+        }
+        if (enabled) {
+            Muted("å…³é”®è¯æŒ‰åŸæ–‡åŒ¹é…ï¼Œç•™ç©ºå¯ä½¿ç”¨å†…ç½®è§„åˆ™ã€‚")
+            Keyword("é€šçŸ¥å¿…é¡»åŒ…å«", required) { required = it }
+            Keyword("é¢å¤–çš„æ”¯å‡ºå…³é”®è¯", expense) { expense = it }
+            Keyword("é¢å¤–çš„æ”¶å…¥å…³é”®è¯", income) { income = it }
+        }
+    }
+}
+
+@Composable
+private fun Keyword(label: String, value: String, set: (String) -> Unit) {
+    OutlinedTextField(value, { if (it.length <= 80) set(it) }, label = { Text(label) },
+        singleLine = true, modifier = Modifier.fillMaxWidth())
+}

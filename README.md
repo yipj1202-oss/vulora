@@ -4,10 +4,10 @@
 
 ## 开始使用
 
-1. 在概览添加账户。内置 Maybank Savings、MAE Wallet、MAE Tabung、Ryt Bank、Ryt Save Pocket、TNG eWallet、TNG GO+ 和 Cash 模板，也可自定义账户。
+1. 在概览添加账户。内置 Maybank Savings、Public Bank 学费账户、MAE Wallet、MAE Tabung、Ryt Bank、Ryt Save Pocket、TNG eWallet、TNG GO+ 和 Cash 模板，也可自定义账户。Public Bank 可先手动记账；目前未接入其通知自动识别。
 2. 点「记一笔」添加支出、收入、退款、利息或内部转账。两边都属于你的转账只填一次。实际余额有差额时，从账户菜单选择「校准余额」。
 3. 在流水页按账户、月份或关键词查询。收支报告汇总筛选结果，内部转账和余额校准不计入收入与支出。
-4. 在设置授权通知后，单独启用 MAE、TNG 或 Ryt 并选择对应账户。默认先人工确认。有明确方向、明确账户及交易编号的非转账通知可以选择自动入账。两条方向相反、金额相同、不同账户且接近的候选通知允许人工合并成内部转账。
+4. 在设置授权通知后，单独启用 MAE、TNG 或 Ryt 并选择对应账户。默认先人工确认。有明确方向、明确账户及交易编号的非转账通知可以选择自动入账。两条方向相反、金额相同、不同账户且接近的候选通知允许人工合并成内部转账。没有匹配到另一自有账户的转账，默认按外部转账支出或收入计入余额和收支统计，并保留通知识别到的交易对象；确认时仍可手动改成内部转账。
 
 首页显示本地账面余额。MAE、TNG、Ryt 目前使用通用识别规则，已用合成通知测试。实际通知格式、哪些字段可读、ColorOS 后台行为都需要在用户的 OPPO 手机验证。银行余额、历史交易、股票和 EPF 不接外部接口。
 
@@ -39,6 +39,7 @@
 
 - 参照 Google 的 Compose 单 Activity、Room 数据层和 ViewModel 状态边界。依赖直接使用 AndroidX。此处的个人账本只需一个应用模块，无需照搬示例的远端仓库和依赖注入框架。[Android Architecture Samples](https://github.com/android/architecture-samples) · [Now in Android 的 Apache 2.0 许可证](https://github.com/android/nowinandroid/blob/main/LICENSE)
 - 查阅了 Paisa 的版本记录、依赖和 MIT 许可证。参考其「通知先进候选列表、确认后改余额」与「备份先验证再恢复」的做法。其数据层使用 Isar，应用主体是 Flutter/Dart，因此采用其流程，原生实现留在 Kotlin 与 Room 里。Paisa 的公开 issue 检索未找到可核实的 MAE、TNG 或 Ryt 格式证据。[Paisa](https://github.com/iamtgiri/paisa) · [依赖](https://github.com/iamtgiri/paisa/blob/main/pubspec.yaml) · [版本记录](https://github.com/iamtgiri/paisa/blob/main/CHANGELOG.md) · [许可证](https://github.com/iamtgiri/paisa/blob/main/LICENSE)
+- 转账识别继续采用 Paisa 的通知候选与人工确认路线；该项目 2026-09 的维护提交还专门修复了交易参考号和借贷方向分类。为避免误把给他人的转账记为内部互转，本版加入交易对象提取、配对失败时按外部收支记账的规则。仅采用经过说明的产品思路，不复制其 Flutter/Isar 实现或引入依赖；公开 issue 检索没有发现与该行为直接相关的未解决问题。[Paisa 最近维护提交](https://github.com/iamtgiri/paisa/commit/a9707f37c80b217804446902d9b7612ee03bfbd5) · [MIT 许可证](https://github.com/iamtgiri/paisa/blob/main/LICENSE)
 - 查阅通知回调重复路径的报告，过滤通知组摘要，优先使用交易编号作为去重依据，并限制自动入账条件。启用系统通知访问后仍可能收到删减过的通知。[通知监听重复路径 issue](https://github.com/openclaw/openclaw/issues/48516) · [Android 对敏感通知的限制](https://developer.android.com/about/versions/15/behavior-changes-all#otp-redaction)
 - Windows 上已有 Room 处理器与 KAPT 组合的缓存。KSP issue 也记录过 Windows 重跑文件锁问题，本版使用现有匹配的工具链。[KSP issue #2774](https://github.com/google/ksp/issues/2774)
 - 参考 Apache Commons CSV 的标准引号行为，离线依赖缓存中没有该库。本版的 CSV 读取器限于 vulora 的固定交换格式，并测试双引号、换行、中文与公式前缀的往返。加密使用 Android 与 JCA 提供的接口，未引入其他密码库。[Commons CSV](https://github.com/apache/commons-csv) · [Android Keystore](https://developer.android.com/privacy-and-security/keystore)

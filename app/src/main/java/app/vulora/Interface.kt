@@ -1,2 +1,497 @@
-YªçŠx-®éÜj×¢ëiºÚ+Š§j[h‘éÜ¢éíó®vN‹Z–‹­¦ëeŠw¬ÕÁ…­…”…ÁÀ¹ÙÕ±½É„()¥µÁ½ÉÐ…¹‘É½¥‘à¹…Ñ¥Ù¥Ñä¹½µÁ½Í”¹	…­!…¹‘±•È)¥µÁ½ÉÐ…¹‘É½¥‘à¹½µÁ½Í”¹™½Õ¹‘…Ñ¥½¸¹…¹Ù…Ì)¥µÁ½ÉÐ…¹‘É½¥‘à¹½µÁ½Í”¹™½Õ¹‘…Ñ¥½¸¹%µ…”)¥µÁ½ÉÐ…¹‘É½¥‘à¹½µÁ½Í”¹™½Õ¹‘…Ñ¥½¸¹‰…­É½Õ¹)¥µÁ½ÉÐ…¹‘É½¥‘à¹½µÁ½Í”¹™½Õ¹‘…Ñ¥½¸¹±¥­…‰±”)¥µÁ½ÉÐ…¹‘É½¥‘à¹½µÁ½Í”¹™½Õ¹‘…Ñ¥½¸¹¥ÍMåÍÑ•µ%¹…É­Q¡•µ”)¥µÁ½ÉÐ…¹‘É½¥‘à¹½µÁ½Í”¹™½Õ¹‘…Ñ¥½¸¹±…å½ÕÐ¸¨)¥µÁ½ÉÐ…¹‘É½¥‘à¹½µÁ½Í”¹™½Õ¹‘…Ñ¥½¸¹±…éä¹1…éå½±Õµ¸)¥µÁ½ÉÐ…¹‘É½¥‘à¹½µÁ½Í”¹™½Õ¹‘…Ñ¥½¸¹±…éä¹¥Ñ•µÌ)¥µÁ½ÉÐ…¹‘É½¥‘à¹½µÁ½Í”¹™½Õ¹‘…Ñ¥½¸¹Í¡…Á”¹I½Õ¹‘•‘½É¹•ÉM¡…Á”)¥µÁ½ÉÐ…¹‘É½¥‘à¹½µÁ½Í”¹µ…Ñ•É¥…°¹¥½¹Ì¹%½¹Ì)¥µÁ½ÉÐ…¹‘É½¥‘à¹½µÁ½Í”¹µ…Ñ•É¥…°¹¥½¹Ì¹…ÕÑ½µ¥ÉÉ½É•¹™¥±±•¹1¥ÍÐ)¥µÁ½ÉÐ…¹‘É½¥‘à¹½µÁ½Í”¹µ…Ñ•É¥…°¹¥½¹Ì¹™¥±±•¹‘)¥µÁ½ÉÐ…¹‘É½¥‘à¹½µÁ½Í”¹µ…Ñ•É¥…°¹¥½¹Ì¹™¥±±•¹!½µ”)¥µÁ½ÉÐ…¹‘É½¥‘à¹½µÁ½Í”¹µ…Ñ•É¥…°¹¥½¹Ì¹™¥±±•¹9½Ñ¥™¥…Ñ¥½¹Ì)¥µÁ½ÉÐ…¹‘É½¥‘à¹½µÁ½Í”¹µ…Ñ•É¥…°¹¥½¹Ì¹™¥±±•¹M•ÑÑ¥¹Ì)¥µÁ½ÉÐ…¹‘É½¥‘à¹½µÁ½Í”¹µ…Ñ•É¥…°Ì¸¨)¥µÁ½ÉÐ…¹‘É½¥‘à¹½µÁ½Í”¹ÉÕ¹Ñ¥µ”¸¨)¥µÁ½ÉÐ…¹‘É½¥‘à¹½µÁ½Í”¹ÉÕ¹Ñ¥µ”¹Í…Ù•…‰±”¹É•µ•µ‰•ÉM…Ù•…‰±”)¥µÁ½ÉÐ…¹‘É½¥‘à¹½µÁ½Í”¹Õ¤¹±¥¹µ•¹Ð)¥µÁ½ÉÐ…¹‘É½¥‘à¹½µÁ½Í”¹Õ¤¹5½‘¥™¥•È)¥µÁ½ÉÐ…¹‘É½¥‘à¹½µÁ½Í”¹Õ¤¹•½µ•ÑÉä¹=™™Í•Ð)¥µÁ½ÉÐ…¹‘É½¥‘à¹½µÁ½Í”¹Õ¤¹É…Á¡¥Ì¹½±½È)¥µÁ½ÉÐ…¹‘É½¥‘à¹½µÁ½Í”¹Õ¤¹É…Á¡¥Ì¹A…Ñ )¥µÁ½ÉÐ…¹‘É½¥‘à¹½µÁ½Í”¹Õ¤¹É…Á¡¥Ì¹MÑÉ½­•…À)¥µÁ½ÉÐ…¹‘É½¥‘à¹½µÁ½Í”¹Õ¤¹É…Á¡¥Ì¹‘É…ÝÍ½Á”¹MÑÉ½­”)¥µÁ½ÉÐ…¹‘É½¥‘à¹½µÁ½Í”¹Õ¤¹É…Á¡¥Ì¹Ù•Ñ½È¹%µ…•Y•Ñ½È)¥µÁ½ÉÐ…¹‘É½¥‘à¹½µÁ½Í”¹Õ¤¹É•Ì¹Á…¥¹Ñ•ÉI•Í½ÕÉ”)¥µÁ½ÉÐ…¹‘É½¥‘à¹½µÁ½Í”¹Õ¤¹Ñ•áÐ¹™½¹Ð¹½¹Ñ]•¥¡Ð)¥µÁ½ÉÐ…¹‘É½¥‘à¹½µÁ½Í”¹Õ¤¹Ñ•áÐ¹ÍÑå±”¹Q•áÑ=Ù•É™±½Ü)¥µÁ½ÉÐ…¹‘É½¥‘à¹½µÁ½Í”¹Õ¤¹Õ¹¥Ð¹‘À)¥µÁ½ÉÐ©…Ù„¹Ñ¥µ”¹1½…±…Ñ”)¥µÁ½ÉÐ©…Ù„¹Ñ¥µ”¹e•…É5½¹Ñ ()ÁÉ¥Ù…Ñ”Ù…°Á…Á•È€ô½±½È ÁáÙ¤)ÁÉ¥Ù…Ñ”Ù…°¥¹¬€ô½±½È ÁáÉÈÄÅ¤)ÁÉ¥Ù…Ñ”Ù…°½™™•”€ô½±½È ÁáÌàÈÜÅ¤)ÁÉ¥Ù…Ñ”Ù…°Á•… €ô½±½È Áá	àÈ¤)ÁÉ¥Ù…Ñ”Ù…°É•…´€ô½±½È Áá	¤)ÁÉ¥Ù…Ñ”Ù…°…±µ½¹€ô½±½È ÁáÁÐ¤)ÁÉ¥Ù…Ñ”Ù…°‰É½Ý¸€ô½±½È ÁááÐÄÅ¤)ÁÉ¥Ù…Ñ”Ù…°±¥¡Ð€ô±¥¡Ñ½±½ÉM¡•µ” (€€€ÁÉ¥µ…Éä€ô‰É½Ý¸°½¹AÉ¥µ…Éä€ô½±½È¹]¡¥Ñ”°ÁÉ¥µ…Éå½¹Ñ…¥¹•È€ôÉ•…´°½¹AÉ¥µ…Éå½¹Ñ…¥¹•È€ô½™™•”°(€€€Í•½¹‘…Éå½¹Ñ…¥¹•È€ô…±µ½¹°½¹M•½¹‘…Éå½¹Ñ…¥¹•È€ô¥¹¬°(€€€ÍÕÉ™…”€ôÁ…Á•È°‰…­É½Õ¹€ôÁ…Á•È°½¹	…­É½Õ¹€ô¥¹¬°½¹MÕÉ™…”€ô¥¹¬°(€€€ÍÕÉ™…•Y…É¥…¹Ð€ô…±µ½¹°½¹MÕÉ™…•Y…É¥…¹Ð€ô½±½È ÁáØÔÔÔÑ¤°½ÕÑ±¥¹”€ô½±½È ÁáàÔÜÄØØ¤(¤)ÁÉ¥Ù…Ñ”Ù…°‘…É¬€ô‘…É­½±½ÉM¡•µ” (€€€ÁÉ¥µ…Éä€ôÁ•… °½¹AÉ¥µ…Éä€ô½±½È ÁáÑÈÐÄÄ¤°ÁÉ¥µ…Éå½¹Ñ…¥¹•È€ô½±½È ÁáØÐÌØÄÜ¤°(€€€½¹AÉ¥µ…Éå½¹Ñ…¥¹•È€ôÉ•…´°‰…­É½Õ¹€ô½±½È ÁáÈÀÅÄÜ¤°ÍÕÉ™…”€ô½±½È ÁáÈÀÅÄÜ¤°(€€€½¹MÕÉ™…”€ôÉ•…´°½¹	…­É½Õ¹€ôÉ•…´°ÍÕÉ™…•Y…É¥…¹Ð€ô½±½È ÁáÐäÍÌÈ¤°(€€€½¹MÕÉ™…•Y…É¥…¹Ð€ô½±½È Áá	ÕÐ¤°Í•½¹‘…Éå½¹Ñ…¥¹•È€ô½±½È ÁáÑÌäÉ¤°(€€€½¹M•½¹‘…Éå½¹Ñ…¥¹•È€ôÉ•…´°½ÕÑ±¥¹”€ô½±½È ÁáäÄàÄ¤(¤()½µÁ½Í…‰±”)™Õ¸YÕ±½É…Q¡•µ”¡½¹Ñ•¹Ðè½µÁ½Í…‰±”€ ¤€´øU¹¥Ð¤ì(€€€5…Ñ•É¥…±Q¡•µ”¡½±½ÉM¡•µ”€ô¥˜€¡¥ÍMåÍÑ•µ%¹…É­Q¡•µ” ¤¤‘…É¬•±Í”±¥¡Ð°½¹Ñ•¹Ð€ô½¹Ñ•¹Ð¤)ô()ÁÉ¥Ù…Ñ”•¹Õ´±…ÍÌA…”¡Ù…°Ñ¥Ñ±”èMÑÉ¥¹œ°Ù…°¥½¸è%µ…•Y•Ñ½È¤ì(€€€!=5 ‹šš¢ž ˆ°%½¹Ì¹¥±±•¹!½µ”¤°9QI%L ‹šÖšÂÐˆ°%½¹Ì¹ÕÑ½5¥ÉÉ½É•¹¥±±•¹1¥ÍÐ¤°(€€€%9	=` ‹–úž†»¢ºˆ°%½¹Ì¹¥±±•¹9½Ñ¥™¥…Ñ¥½¹Ì¤°MQQ%9L ‹¢ºûžö¸ˆ°%½¹Ì¹¥±±•¹M•ÑÑ¥¹Ì¤)ô()ÁÉ¥Ù…Ñ”‘…Ñ„±…ÍÌ¹ÑÉåÉ…™Ð¡Ù…°•á¥ÍÑ¥¹œè¹ÑÉäü€ô¹Õ±°°Ù…°Á•¹‘¥¹œè%¹‰½á%Ñ•´ü€ô¹Õ±°°Ù…°Á…¥É•è%¹‰½á%Ñ•´ü€ô¹Õ±°¤()½µÁ½Í…‰±”)™Õ¸YÕ±½É…ÁÀ (€€€µ½‘•°è1•‘•ÉY¥•Ý5½‘•°°(€€€¹½Ñ¥™¥…Ñ¥½¹•ÍÌè	½½±•…¸°(€€€É•ÅÕ•ÍÑ9½Ñ¥™¥…Ñ¥½¹Ìè€ ¤€´øU¹¥Ð°(€€€±½­¹…‰±•è	½½±•…¸°(€€€‰…­ÕÀè€¡	½½±•…¸°	…­ÕÁ½Éµ…Ð°¡…ÉÉÉ…ä¤€´øU¹¥Ð°(€€€¡…¹•1½¬è€¡	½½±•…¸¤€´øU¹¥Ð(¤ì(€€€Ù…°Ý…±±•ÑÌ‰äµ½‘•°¹Ý…±±•ÑÌ¹½±±•ÑÍMÑ…Ñ”¡•µÁÑå1¥ÍÐ ¤¤(€€€Ù…°•¹ÑÉ¥•Ì‰äµ½‘•°¹•¹ÑÉ¥•Ì¹½±±•ÑÍMÑ…Ñ”¡•µÁÑå1¥ÍÐ ¤¤(€€€Ù…°¥¹‰½à‰äµ½‘•°¹¥¹‰½à¹½±±•ÑÍMÑ…Ñ”¡•µÁÑå1¥ÍÐ ¤¤(€€€Ù…°ÉÕ±•Ì‰äµ½‘•°¹ÉÕ±•Ì¹½±±•ÑÍMÑ…Ñ”¡•µÁÑå1¥ÍÐ ¤¤(€€€Ù…°Í¹…ÁÍ¡½Ð€ôÉ•µ•µ‰•È¡Ý…±±•ÑÌ°•¹ÑÉ¥•Ì¤ì1•‘•ÉM¹…ÁÍ¡½Ð¡Ý…±±•ÑÌ°•¹ÑÉ¥•Ì¤ô(€€€Ù…ÈÁ…”‰äÉ•µ•µ‰•ÉM…Ù•…‰±”ìµÕÑ…‰±•MÑ…Ñ•=˜¡A…”¹!=5¤ô(€€€Ù…ÈÝ…±±•Ñ¥±Ñ•È‰äÉ•µ•µ‰•ÉM…Ù•…‰±”ìµÕÑ…‰±•MÑ…Ñ•=˜ñMÑÉ¥¹œüø¡¹Õ±°¤ô(€€€Ù…È‘É…™Ð‰äÉ•µ•µ‰•ÈìµÕÑ…‰±•MÑ…Ñ•=˜ñ¹ÑÉåÉ…™Ðüø¡¹Õ±°¤ô(€€€Ù…ÈÝ…±±•Ñ5•¹Ô‰äÉ•µ•µ‰•ÈìµÕÑ…‰±•MÑ…Ñ•=˜ñ]…±±•Ðüø¡¹Õ±°¤ô(€€€Ù…ÈÝ…±±•Ñ‘¥Ð‰äÉ•µ•µ‰•ÈìµÕÑ…‰±•MÑ…Ñ•=˜ñ]…±±•Ðüø¡¹Õ±°¤ô(€€€Ù…È…½Õ¹Ñ‘¥Ñ½È‰äÉ•µ•µ‰•ÈìµÕÑ…‰±•MÑ…Ñ•=˜¡™…±Í”¤ô(€€€Ù…È…±¥‰É…Ñ¥½¸‰äÉ•µ•µ‰•ÈìµÕÑ…‰±•MÑ…Ñ•=˜ñ]…±±•Ðüø¡¹Õ±°¤ô(€€€Ù…È‘•±•Ñ•¹ÑÉä‰äÉ•µ•µ‰•ÈìµÕÑ…‰±•MÑ…Ñ•=˜ñ¹ÑÉäüø¡¹Õ±°¤ô(€€€Ù…È‘•±•Ñ•]…±±•Ð‰äÉ•µ•µ‰•ÈìµÕÑ…‰±•MÑ…Ñ•=˜ñ]…±±•Ðüø¡¹Õ±°¤ô(€€€Ù…°Í¹…­‰…È€ôÉ•µ•µ‰•ÈìM¹…­‰…É!½ÍÑMÑ…Ñ” ¤ô((€€€1…Õ¹¡•‘™™•Ð¡µ½‘•°¤ìµ½‘•°¹µ•ÍÍ…•Ì¹½±±•ÐìÍ¹…­‰…È¹Í¡½ÝM¹…­‰…È¡¥Ð¤ôô(€€€	…­!…¹‘±•È¡Á…”€„ôA…”¹!=5€˜˜‘É…™Ð€ôô¹Õ±°€˜˜€……½Õ¹Ñ‘¥Ñ½È¤ìÁ…”€ôA…”¹!=5ô((€€€™Õ¸½Á•¹9•Ý¹ÑÉä ¤ì(€€€€€€€¥˜€¡Ý…±±•ÑÌ¹¥ÍµÁÑä ¤¤ì(€€€€€€€€€€€Ý…±±•Ñ‘¥Ð€ô¹Õ±°(€€€€€€€€€€€…½Õ¹Ñ‘¥Ñ½È€ôÑÉÕ”(€€€€€€€ô•±Í”‘É…™Ð€ô¹ÑÉåÉ…™Ð ¤(€€€ô(€€€™Õ¸Í•±•ÑA…”¡¹•áÐèA…”¤ì(€€€€€€€¥˜€¡¹•áÐ€ôôA…”¹9QI%L€˜˜Á…”€„ôA…”¹9QI%L¤Ý…±±•Ñ¥±Ñ•È€ô¹Õ±°(€€€€€€€Á…”€ô¹•áÐ(€€€ô((€€€	½á]¥Ñ¡½¹ÍÑÉ…¥¹ÑÌ¡5½‘¥™¥•È¹™¥±±5…áM¥é” ¤¤ì(€€€€€€€Ù…°•áÁ…¹‘•€ôµ…á]¥‘Ñ €øô€ÜÈÀ¹‘À(€€€€€€€I½Ü¡5½‘¥™¥•È¹™¥±±5…áM¥é” ¤¤ì(€€€€€€€€€€€¥˜€¡•áÁ…¹‘•¤9…Ù¥…Ñ¥½¹I…¥°ì(€€€€€€€€€€€€€€€A…”¹•¹ÑÉ¥•Ì¹™½É… ì¥Ñ•´€´ø(€€€€€€€€€€€€€€€€€€€9…Ù¥…Ñ¥½¹I…¥±%Ñ•´¡Í•±•Ñ•€ô¥Ñ•´€ôôÁ…”°½¹±¥¬€ôìÍ•±•ÑA…”¡¥Ñ•´¤ô°(€€€€€€€€€€€€€€€€€€€€€€€¥½¸€ôì•ÍÑ¥¹…Ñ¥½¹%½¸¡¥Ñ•´°¥¹‰½à¹Í¥é”¤ô°±…‰•°€ôìQ•áÐ¡¥Ñ•´¹Ñ¥Ñ±”¤ô¤(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€ô(€€€€€€€€€€€M…™™½± (€€€€€€€€€€€€€€€µ½‘¥™¥•È€ô5½‘¥™¥•È¹Ý•¥¡Ð Å˜¤°(€€€€€€€€€€€€€€€½¹Ñ…¥¹•É½±½È€ô5…Ñ•É¥…±Q¡•µ”¹½±½ÉM¡•µ”¹ÍÕÉ™…”°(€€€€€€€€€€€€€€€Í¹…­‰…É!½ÍÐ€ôìM¹…­‰…É!½ÍÐ¡Í¹…­‰…È¤ô°(€€€€€€€€€€€€€€€‰½ÑÑ½µ	…È€ôì(€€€€€€€€€€€€€€€€€€€¥˜€ …•áÁ…¹‘•¤9…Ù¥…Ñ¥½¹	…È¡½¹Ñ…¥¹•É½±½È€ô5…Ñ•É¥…±Q¡•µ”¹½±½ÉM¡•µ”¹ÍÕÉ™…”¤ì(€€€€€€€€€€€€€€€€€€€€€€€A…”¹•¹ÑÉ¥•Ì¹™½É… ì¥Ñ•´€´ø(€€€€€€€€€€€€€€€€€€€€€€€€€€€9…Ù¥…Ñ¥½¹	…É%Ñ•´¡Í•±•Ñ•€ô¥Ñ•´€ôôÁ…”°½¹±¥¬€ôìÍ•±•ÑA…”¡¥Ñ•´¤ô°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€¥½¸€ôì•ÍÑ¥¹…Ñ¥½¹%½¸¡¥Ñ•´°¥¹‰½à¹Í¥é”¤ô°±…‰•°€ôìQ•áÐ¡¥Ñ•´¹Ñ¥Ñ±”¤ô¤(€€€€€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€ô°(€€€€€€€€€€€€€€€™±½…Ñ¥¹Ñ¥½¹	ÕÑÑ½¸€ôì(€€€€€€€€€€€€€€€€€€€¥˜€¡Á…”€ôôA…”¹!=5ñðÁ…”€ôôA…”¹9QI%L¤ì(€€€€€€€€€€€€€€€€€€€€€€€áÑ•¹‘•‘±½…Ñ¥¹Ñ¥½¹	ÕÑÑ½¸ (€€€€€€€€€€€€€€€€€€€€€€€€€€€½¹±¥¬€ô€èé½Á•¹9•Ý¹ÑÉä°(€€€€€€€€€€€€€€€€€€€€€€€€€€€¥½¸€ôì%½¸¡%½¹Ì¹•™…Õ±Ð¹‘°¹Õ±°¤ô°(€€€€€€€€€€€€€€€€€€€€€€€€€€€Ñ•áÐ€ôìQ•áÐ ‹¢ºÃ’âž²Pˆ¤ô°(€€€€€€€€€€€€€€€€€€€€€€€€€€€½¹Ñ…¥¹•É½±½È€ô5…Ñ•É¥…±Q¡•µ”¹½±½ÉM¡•µ”¹ÁÉ¥µ…Éä°(€€€€€€€€€€€€€€€€€€€€€€€€€€€½¹Ñ•¹Ñ½±½È€ô5…Ñ•É¥…±Q¡•µ”¹½±½ÉM¡•µ”¹½¹AÉ¥µ…Éä(€€€€€€€€€€€€€€€€€€€€€€€€¤(€€€€€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€€€€ô(€€€€€€€€€€€€¤ìÁ…‘‘¥¹œ€´ø(€€€€€€€€€€€€€€€	½à¡5½‘¥™¥•È¹™¥±±5…áM¥é” ¤¹Á…‘‘¥¹œ¡Á…‘‘¥¹œ¤°½¹Ñ•¹Ñ±¥¹µ•¹Ð€ô±¥¹µ•¹Ð¹Q½Á•¹Ñ•È¤ì(€€€€€€€€€€€€€€€€€€€½±Õµ¸¡5½‘¥™¥•È¹Ý¥‘Ñ¡%¸¡µ…à€ô€ÜÈÀ¹‘À¤¹™¥±±5…á]¥‘Ñ  ¤¤ì(€€€€€€€€€€€€€€€€€€€€€€€!•…‘•È¡Á…”¤(€€€€€€€€€€€€€€€€€€€€€€€Ý¡•¸€¡Á…”¤ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€A…”¹!=5€´ø=Ù•ÉÙ¥•Ü¡Í¹…ÁÍ¡½Ð°¥¹‰½à¹Í¥é”°ìÁ…”€ôA…”¹%9	=`ô°ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Ý…±±•Ñ‘¥Ð€ô¹Õ±°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€…½Õ¹Ñ‘¥Ñ½È€ôÑÉÕ”(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô°ìÝ…±±•Ñ5•¹Ô€ô¥Ðô°ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Ý…±±•Ñ¥±Ñ•È€ô¹Õ±°(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€Á…”€ôA…”¹9QI%L(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô°ì‘É…™Ð€ô¹ÑÉåÉ…™Ð¡•á¥ÍÑ¥¹œ€ô¥Ð¤ô¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€A…”¹9QI%L€´ø¹ÑÉ¥•ÍA…”¡Í¹…ÁÍ¡½Ð°Ý…±±•Ñ¥±Ñ•È°ìÝ…±±•Ñ¥±Ñ•È€ô¥Ðô°ì(€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€‘É…™Ð€ô¹ÑÉåÉ…™Ð¡•á¥ÍÑ¥¹œ€ô¥Ð¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€ô¤(€€€€€€€€€€€€€€€€€€€€€€€€€€€A…”¹%9	=`€´ø%¹‰½áA…”¡¥¹‰½à°ß~¹ÚÚ$z{-®éÜj×B‚.Kˆ¾iÈ‚"’Ð¢Ð¢&÷r††÷&—¦öçFÄ'&ævVÖVçBÒ'&ævVÖVçBç76VD'’ƒ‚æG’ÂÖöF–f–W"ÒÖöF–f–W"çFF–ær†&÷GFöÒÒbæG’’°¢f–ÇFW$6†—‡6VÆV7FVBÒÆÄÖöçF‡2Âöä6Æ–6²Ò²ÆÄÖöçF‡2ÒÆÄÖöçF‡2ÒÂÆ&VÂÒ²FW‡B‚.XZŽ˜:ŽiÈŽK»Ò"’Ò¢f–ÇFW$6†—‡6VÆV7FVBÒ6†÷u&W÷'BÂöä6Æ–6²Ò²6†÷u&W÷'BÒ6†÷u&W÷'BÒÂÆ&VÂÒ²FW‡B‚.iKniJþhª^Y¢"’Ò¢Ð¢–b‡6†÷u&W÷'B’&W÷'B†f–ÇFW&VB¢–b†f–ÇFW&VBæ—4V×G’‚’’V×G”&Æö6²‚.k*iÈžzÊnYŽiÚK»ny¨NkXkB"Â.XúþKº^i»NiKžzÙ¾˜žiÚK»nûÈÎh‰nk{¾XªKˆzÉNKªNi‰>8""¢Ð¢—FV×2†f–ÇFW&VBÂ¶W’Ò²—Bæ–BÒ’²VçG'•&÷r†—BÂ6æ6†÷BçvÆÆWG2ÂVF—B’Ð¢Ð§Ð ¤6ö×÷6&ÆP§&—fFRgVâ&W÷'B†VçG&–W3¢Æ—7CÄVçG'“â’°¢fÂW‡Vç6W2ÒVçG&–W2æf–ÇFW"²—Bæ¶–æBÓÒ¶–æBäU…Tå4RææÖRÐ¢fÂ7VæF–ærÒW‡Vç6W2ç7VÔöb„VçG'“£¦Ö÷VçB¢fÂ–æ6öÖRÒVçG&–W2æf–ÇFW"„VçG'“£¦—4–æ6öÖR’ç7VÔöb„VçG'“£¦Ö÷VçB¢6öÇVÖâ„ÖöF–f–W"æf–ÆÄÖ…v–GF‚‚’çFF–ær‡fW'F–6ÂÒæG’ÂfW'F–6Ä'&ævVÖVçBÒ'&ævVÖVçBç76VD'’ƒræG’’°¢FW‡B‚.iKnXZRG¶ÖöæW’†–æ6öÖR—ÒiJþX{¢G¶ÖöæW’‡7VæF–ær—Ò"Â7G–ÆRÒÖFW&–ÅF†VÖRçG—öw&‡’çF—FÆU6ÖÆÂ¢fÂF÷FÇ2ÒW‡Vç6W2æw&÷W'’²—Bæ6FVv÷'’æ–d&Ææ²².X[nK¹b"ÒÒæÖfÇVW2²…òÂw&÷W’Óâw&÷Wç7VÔöb„VçG'“£¦Ö÷VçB’Ð¢F÷FÇ2æVçG&–W2ç6÷'FVD'”FW66VæF–ær²—BçfÇVRÒæf÷$V6‚²†6FVv÷'’ÂÖ÷VçB’Óà¢&÷r„ÖöF–f–W"æf–ÆÄÖ…v–GF‚‚’Â†÷&—¦öçFÄ'&ævVÖVçBÒ'&ævVÖVçBå76T&WGvVVâ’²×WFVB†6FVv÷'’“²×WFVB†ÖöæW’†Ö÷VçB’’Ð¢Æ–æV%&öw&W74–æF–6F÷"‡&öw&W72Ò²†Ö÷VçBçFôF÷V&ÆR‚’ò7VæF–ær’çFôfÆöB‚’ÒÂÖöF–f–W"ÒÖöF–f–W"æf–ÆÄÖ…v–GF‚‚’¢Ð¢†÷&—¦öçFÄF—f–FW"„ÖöF–f–W"çFF–ær‡F÷Ò‚æG’¢Ð§Ð ¤6ö×÷6&ÆP§&—fFRgVâVçG'•&÷r†VçG'“¢VçG'’ÂvÆÆWG3¢Æ—7CÅvÆÆWCâÂVF—C¢„VçG'’’ÓâVæ—B’°¢fÂ¶–æBÒ¶–æBçfÇVTöb†VçG'’æ¶–æB¢fÂæÖRÒvÆÆWG2æf—'7D÷$çVÆÂ²—Bæ–BÓÒVçG'’çvÆÆWD–BÓòææÖRæ÷$V×G’‚¢fÂFòÒvÆÆWG2æf—'7D÷$çVÆÂ²—Bæ–BÓÒVçG'’çFô–BÓòææÖP¢fÂFFRÒÆö6ÄFFRæödWö6„F’†VçG'’æF’¢&÷r„ÖöF–f–W"æf–ÆÄÖ…v–GF‚‚’æ6Æ–6¶&ÆR²VF—B†VçG'’’ÒçFF–ær‡fW'F–6ÂÒ"æG’À¢fW'F–6ÄÆ–væÖVçBÒÆ–væÖVçBä6VçFW%fW'F–6ÆÇ’Â†÷&—¦öçFÄ'&ævVÖVçBÒ'&ævVÖVçBç76VD'’ƒ"æG’’°¢Ööæöw&Ò†¶–æBæÆ&VÂçF¶Rƒ’¢6öÇVÖâ„ÖöF–f–W"çvV–v‡Bƒb’’°¢FW‡B†VçG'’ææ÷FRæ–d&Ææ²²VçG'’æ6FVv÷'’æ–d&Ææ²²¶–æBæÆ&VÂÒÒÂ7G–ÆRÒÖFW&–ÅF†VÖRçG—öw&‡’çF—FÆU6ÖÆÂÀ¢Ö„Æ–æW2Ò"Â÷fW&fÆ÷rÒFW‡D÷fW&fÆ÷räVÆÆ—6—2¢×WFVB†Æ—7Dödæ÷DçVÆÂ‚"G¶FFRæÖöçF…fÇVWÒòG¶FFRæF”ödÖöçF‡Ò"ÂæÖRçF¶T–b…7G&–æs£¦—4æ÷DV×G’’ÂFóòæÆWB².ˆ{2F—B"Ò’æ¦ö–åFõ7G&–ær‚"+r"’¢Ð¢fÂÖ÷VçBÒv†Vâ°¢¶–æBÓÒ¶–æBåE$å4dU"ÓâÖöæW’†VçG'’æÖ÷VçB¢¶–æBÓÒ¶–æBäU…Tå4RÓâÖöæW’‚ÖVçG'’æÖ÷VçB¢VçG'’æÖ÷VçBâÓâ"²G¶ÖöæW’†VçG'’æÖ÷VçB—Ò ¢VÇ6RÓâÖöæW’†VçG'’æÖ÷VçB¢Ð¢FW‡B†Ö÷VçBÂ7G–ÆRÒÖFW&–ÅF†VÖRçG—öw&‡’æ&öG”ÖVF—VÒÂföçEvV–v‡BÒföçEvV–v‡Bå6VÖ”&öÆB¢Ð¢†÷&—¦öçFÄF—f–FW"†6öÆ÷"ÒÖFW&–ÅF†VÖRæ6öÆ÷%66†VÖRæ÷WFÆ–æUf&–çB§Ð ¤6ö×÷6&ÆP§&—fFRgVâ–æ&÷…vR€¢—FV×3¢Æ—7CÄ–æ&÷„—FVÓâÂvÆÆWG3¢Æ—7CÅvÆÆWCâÂ†466W73¢&ööÆVâÂ6WGF–æw3¢‚’ÓâVæ—BÀ¢6öæf—&Ó¢„–æ&÷„—FVÒÂ–æ&÷„—FVÓò’ÓâVæ—BÂ–væ÷&S¢„–æ&÷„—FVÒ’ÓâVæ—@¢’°¢Æ§”6öÇVÖâ†6öçFVçEFF–ærÒFF–æufÇVW2††÷&—¦öçFÂÒ#"æGÂfW'F–6ÂÒ"æG’’°¢–b‚†466W72’—FVÒ°¢V×G”&Æö6²‚.˜	®yú^iØ>™™iÊ®[ÈY
-ò"Â.KÚXúþKº^K¸îŠëî{ÚîhèŽiØ>ûÈÎ[›n˜žhºžŠhZHNyny¨N˜y‰èÒ8""¢FW‡D'WGFöâ†öä6Æ–6²Ò6WGF–æw2’²FW‡B‚.X˜Þ[èŠëî{Úâ"’Ð¢Ð¢–b†—FV×2æ—4V×G’‚’’—FVÒ²V×G”&Æö6²‚.i¨.iz[è^zîŠêNKªNi‰2"Â.ŠønXŠ¾X‹y¨NKªNi‰>˜	®yú^KÉ®i‹îzK®YÊŽ‹ùž˜xÎ8""’Ð¢—FV×2†—FV×2Â¶W’Ò²—Bæ–BÒ’²—FVÒÓà¢fÂ6÷W&6RÒ&æµ6÷W&6RçfÇVTöb†—FVÒç6÷W&6R¢fÂ—"Ò7VvvW7FVEG&ç6fW"†—FVÒÂ—FV×2¢6öÇVÖâ„ÖöF–f–W"æf–ÆÄÖ…v–GF‚‚’çFF–ær‡fW'F–6ÂÒ"æG’’°¢&÷r††÷&—¦öçFÄ'&ævVÖVçBÒ'&ævVÖVçBå76T&WGvVVâÂÖöF–f–W"ÒÖöF–f–W"æf–ÆÄÖ…v–GF‚‚’’°¢FW‡B‡6÷W&6RæÆ&VÂÂ7G–ÆRÒÖFW&–ÅF†VÖRçG—öw&‡’çF—FÆTÖVF—VÒ¢FW‡B†ÖöæW’†—FVÒæÖ÷VçB’ÂföçEvV–v‡BÒföçEvV–v‡Bå6VÖ”&öÆB¢Ð¢fÂvÆÆWBÒvÆÆWG2æf—'7D÷$çVÆÂ²—Bæ–BÓÒ—FVÒçvÆÆWD†–çBÓòææÖP¢×WFVB†Æ—7Dödæ÷DçVÆÂ„¶–æBçfÇVTöb†—FVÒæ¶–æB’æÆ&VÂÂFFTB†—FVÒç&V6V—fVB’çFõ7G&–ær‚’ÂvÆÆWB’æ¦ö–åFõ7G&–ær‚"+r"’¢–b‡—"ÒçVÆÂ’×WFVB‚.Xùxëy»ŽYÎ˜yš)Þy¨NXøÞY	˜	®yú^ûÈÎXúþYŽ[›nh‰KˆzÉNXh^˜:Ž‹ÚÎ‹Jn8""¢&÷r††÷&—¦öçFÄ'&ævVÖVçBÒ'&ævVÖVçBç76VD'’ƒ‚æG’’°¢'WGFöâ†öä6Æ–6²Ò²6öæf—&Ò†—FVÒÂ—"’ÒÂVæ&ÆVBÒvÆÆWG2æ—4æ÷DV×G’‚’’°¢FW‡B†–b‡—"ÓÒçVÆÂ’.iú^yÈ¾[›nXZ^‹Jb"VÇ6R.YŽ[›n[›nXZ^‹Jb"¢Ð¢FW‡D'WGFöâ†öä6Æ–6²Ò²–væ÷&R†—FVÒ’Ò’²FW‡B‚.[ûÞyZR"’Ð¢Ð¢–b‡vÆÆWG2æ—4V×G’‚’’×WFVB‚.Šû~XXŽYÊŽjh.ŠxŽk{¾Xª‹Jnh‹~8""¢Ð¢†÷&—¦öçFÄF—f–FW"‚¢Ð¢Ð§Ð ¤6ö×÷6&ÆP¦gVâÆö6¶VEvR†'W7“¢&ööÆVâÂW'&÷#¢7G&–ærÂVæÆö6³¢‚’ÓâVæ—B’°¢7W&f6R„ÖöF–f–W"æf–ÆÄÖ…6—¦R‚’’°¢6öÇVÖâ„ÖöF–f–W"æf–ÆÄÖ…6—¦R‚’ç6fTG&v–æuFF–ær‚’çFF–ærƒ#‚æG’À¢fW'F–6Ä'&ævVÖVçBÒ'&ævVÖVçBä6VçFW"Â†÷&—¦öçFÄÆ–væÖVçBÒÆ–væÖVçBä6VçFW$†÷&—¦öçFÆÇ’’°¢–ÖvR‡–çFW%&W6÷W&6R…"æG&v&ÆRæf÷…öÆövò’ÂçVÆÂÂÖöF–f–W"ç6—¦RƒƒæG’¢FW‡B‚'gVÆ÷&"Â7G–ÆRÒÖFW&–ÅF†VÖRçG—öw&‡’æ†VFÆ–æTÆ&vRÂÖöF–f–W"ÒÖöF–f–W"çFF–ær‡F÷ÒBæG’¢FW‡B‚.‹JniÊÎ[{.™HZé¢"Â7G–ÆRÒÖFW&–ÅF†VÖRçG—öw&‡’æ&öG”Æ&vRÂÖöF–f–W"ÒÖöF–f–W"çFF–ær†&÷GFöÒÒ#æG’¢'WGFöâ†öä6Æ–6²ÒVæÆö6²ÂVæ&ÆVBÒ'W7’’²FW‡B‚.Šz>™H‹JniÊÂ"’Ð¢–b†W'&÷"æ—4æ÷D&Ææ²‚’’×WFVB†W'&÷"¢Ð¢Ð§Ð ¤6ö×÷6&ÆP¦gVâ×WFVB‡fÇVS¢7G&–ær’°¢FW‡B‡fÇVRÂ7G–ÆRÒÖFW&–ÅF†VÖRçG—öw&‡’æ&öG•6ÖÆÂÂ6öÆ÷"ÒÖFW&–ÅF†VÖRæ6öÆ÷%66†VÖRæöå7W&f6Uf&–çB§Ð ¤6ö×÷6&ÆP¦gVâ6V7F–öâ‡F—FÆS¢7G&–ærÂ7F–öã¢7G&–æsòÒçVÆÂÂöä7F–öã¢‚’ÓâVæ—BÒ·Ò’°¢&÷r„ÖöF–f–W"æf–ÆÄÖ…v–GF‚‚’çFF–ær‡F÷Ò‚æGÂ&÷GFöÒÒ2æG’æ†V–v‡D–â†Ö–âÒC‚æG’À¢fW'F–6ÄÆ–væÖVçBÒÆ–væÖVçBä6VçFW%fW'F–6ÆÇ’Â†÷&—¦öçFÄ'&ævVÖVçBÒ'&ævVÖVçBå76T&WGvVVâ’°¢FW‡B‡F—FÆRÂ7G–ÆRÒÖFW&–ÅF†VÖRçG—öw&‡’çF—FÆTÆ&vRÂföçEvV–v‡BÒföçEvV–v‡Bå6VÖ”&öÆBÂÖöF–f–W"ÒÖöF–f–W"çvV–v‡Bƒb’¢–b†7F–öâÒçVÆÂ’FW‡D'WGFöâ†öä6Æ–6²Òöä7F–öâ’²FW‡B†7F–öâ’Ð¢Ð§Ð ¤6ö×÷6&ÆP¦gVâV×G”&Æö6²‡F—FÆS¢7G&–ærÂ&öG“¢7G&–ær’°¢6öÇVÖâ„ÖöF–f–W"æf–ÆÄÖ…v–GF‚‚’çFF–ær‡fW'F–6ÂÒæG’’°¢FW‡B‡F—FÆRÂ7G–ÆRÒÖFW&–ÅF†VÖRçG—öw&‡’çF—FÆU6ÖÆÂÂÖöF–f–W"ÒÖöF–f–W"çFF–ær†&÷GFöÒÒBæG’¢×WFVB†&öG’¢Ð§Ð ¤6ö×÷6&ÆP§&—fFRgVâÖöæöw&Ò‡fÇVS¢7G&–ær’°¢&÷‚„ÖöF–f–W"ç6—¦RƒC"æG’æ&6¶w&÷VæB„ÖFW&–ÅF†VÖRæ6öÆ÷%66†VÖRç6V6öæF'”6öçF–æW"Â&÷VæFVD6÷&æW%6†Rƒ"æG’’À¢6öçFVçDÆ–væÖVçBÒÆ–væÖVçBä6VçFW"’°¢FW‡B‡fÇVRÂ7G–ÆRÒÖFW&–ÅF†VÖRçG—öw&‡’æÆ&VÄÆ&vRÂ6öÆ÷"ÒÖFW&–ÅF†VÖRæ6öÆ÷%66†VÖRæöå6V6öæF'”6öçF–æW"¢Ð§Ð ¤6ö×÷6&ÆP¦gVâ7F–öå&÷r‡FW‡C¢7G&–ærÂFW7G'V7F—fS¢&ööÆVâÒfÇ6RÂ6Æ–6³¢‚’ÓâVæ—B’°¢&÷‚„ÖöF–f–W"æf–ÆÄÖ…v–GF‚‚’æ†V–v‡D–â†Ö–âÒSæG’æ6Æ–6¶&ÆR†öä6Æ–6²Ò6Æ–6²’çFF–ær‡fW'F–6ÂÒ"æG’À¢6öçFVçDÆ–væÖVçBÒÆ–væÖVçBä6VçFW%7F'B’°¢FW‡B‡FW‡BÂ6öÆ÷"Ò–b†FW7G'V7F—fR’ÖFW&–ÅF†VÖRæ6öÆ÷%66†VÖRæW'&÷"VÇ6RÖFW&–ÅF†VÖRæ6öÆ÷%66†VÖRæöå7W&f6R¢Ð§Ð
+package app.vulora
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import java.time.LocalDate
+import java.time.YearMonth
+
+private val paper = Color(0xFFFAF6EE)
+private val ink = Color(0xFF2A211C)
+private val coffee = Color(0xFF38271F)
+private val peach = Color(0xFFFFBD82)
+private val cream = Color(0xFFFFEBDB)
+private val almond = Color(0xFFEDE0D4)
+private val brown = Color(0xFF8B411E)
+private val light = lightColorScheme(
+    primary = brown, onPrimary = Color.White, primaryContainer = cream, onPrimaryContainer = coffee,
+    secondaryContainer = almond, onSecondaryContainer = ink,
+    surface = paper, background = paper, onBackground = ink, onSurface = ink,
+    surfaceVariant = almond, onSurfaceVariant = Color(0xFF65554A), outline = Color(0xFF857166)
+)
+private val dark = darkColorScheme(
+    primary = peach, onPrimary = Color(0xFF4A2411), primaryContainer = Color(0xFF643617),
+    onPrimaryContainer = cream, background = Color(0xFF201A17), surface = Color(0xFF201A17),
+    onSurface = cream, onBackground = cream, surfaceVariant = Color(0xFF493A32),
+    onSurfaceVariant = Color(0xFFDBC5B4), secondaryContainer = Color(0xFF4C392D),
+    onSecondaryContainer = cream, outline = Color(0xFFAA9181)
+)
+
+@Composable
+fun VuloraTheme(content: @Composable () -> Unit) {
+    MaterialTheme(colorScheme = if (isSystemInDarkTheme()) dark else light, content = content)
+}
+
+private enum class Page(val title: String, val icon: ImageVector) {
+    HOME("æ¦‚è§ˆ", Icons.Filled.Home), ENTRIES("æµæ°´", Icons.AutoMirrored.Filled.List),
+    INBOX("å¾…ç¡®è®¤", Icons.Filled.Notifications), SETTINGS("è®¾ç½®", Icons.Filled.Settings)
+}
+
+private data class EntryDraft(val existing: Entry? = null, val pending: InboxItem? = null, val paired: InboxItem? = null)
+
+@Composable
+fun VuloraApp(
+    model: LedgerViewModel,
+    notificationAccess: Boolean,
+    requestNotifications: () -> Unit,
+    lockEnabled: Boolean,
+    backup: (Boolean, BackupFormat, CharArray) -> Unit,
+    changeLock: (Boolean) -> Unit
+) {
+    val wallets by model.wallets.collectAsState(emptyList())
+    val entries by model.entries.collectAsState(emptyList())
+    val inbox by model.inbox.collectAsState(emptyList())
+    val rules by model.rules.collectAsState(emptyList())
+    val snapshot = remember(wallets, entries) { LedgerSnapshot(wallets, entries) }
+    var page by rememberSaveable { mutableStateOf(Page.HOME) }
+    var walletFilter by rememberSaveable { mutableStateOf<String?>(null) }
+    var draft by remember { mutableStateOf<EntryDraft?>(null) }
+    var walletMenu by remember { mutableStateOf<Wallet?>(null) }
+    var walletEdit by remember { mutableStateOf<Wallet?>(null) }
+    var accountEditor by remember { mutableStateOf(false) }
+    var calibration by remember { mutableStateOf<Wallet?>(null) }
+    var deleteEntry by remember { mutableStateOf<Entry?>(null) }
+    var deleteWallet by remember { mutableStateOf<Wallet?>(null) }
+    val snackbar = remember { SnackbarHostState() }
+
+    LaunchedEffect(model) { model.messages.collect { snackbar.showSnackbar(it) } }
+    BackHandler(page != Page.HOME && draft == null && !accountEditor) { page = Page.HOME }
+
+    fun openNewEntry() {
+        if (wallets.isEmpty()) {
+            walletEdit = null
+            accountEditor = true
+        } else draft = EntryDraft()
+    }
+    fun selectPage(next: Page) {
+        if (next == Page.ENTRIES && page != Page.ENTRIES) walletFilter = null
+        page = next
+    }
+
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val expanded = maxWidth >= 720.dp
+        Row(Modifier.fillMaxSize()) {
+            if (expanded) NavigationRail {
+                Page.entries.forEach { item ->
+                    NavigationRailItem(selected = item == page, onClick = { selectPage(item) },
+                        icon = { DestinationIcon(item, inbox.size) }, label = { Text(item.title) })
+                }
+            }
+            Scaffold(
+                modifier = Modifier.weight(1f),
+                containerColor = MaterialTheme.colorScheme.surface,
+                snackbarHost = { SnackbarHost(snackbar) },
+                bottomBar = {
+                    if (!expanded) NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                        Page.entries.forEach { item ->
+                            NavigationBarItem(selected = item == page, onClick = { selectPage(item) },
+                                icon = { DestinationIcon(item, inbox.size) }, label = { Text(item.title) })
+                        }
+                    }
+                },
+                floatingActionButton = {
+                    if (page == Page.HOME || page == Page.ENTRIES) {
+                        ExtendedFloatingActionButton(
+                            onClick = ::openNewEntry,
+                            icon = { Icon(Icons.Default.Add, null) },
+                            text = { Text("è®°ä¸€ç¬”") },
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        )
+                    }
+                }
+            ) { padding ->
+                Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
+                    Column(Modifier.widthIn(max = 720.dp).fillMaxWidth()) {
+                        Header(page)
+                        when (page) {
+                            Page.HOME -> Overview(snapshot, inbox.size, { page = Page.INBOX }, {
+                                walletEdit = null
+                                accountEditor = true
+                            }, { walletMenu = it }, {
+                                walletFilter = null
+                                page = Page.ENTRIES
+                            }, { draft = EntryDraft(existing = it) })
+                            Page.ENTRIES -> EntriesPage(snapshot, walletFilter, { walletFilter = it }, {
+                                draft = EntryDraft(existing = it)
+                            })
+                            Page.INBOX -> InboxPage(inbox, wallets, notificationAccess, { page = Page.SETTINGS },
+                                { item, pair -> draft = EntryDraft(pending = item, paired = pair) },
+                                { model.ignore(it) })
+                            Page.SETTINGS -> SettingsPage(model, wallets, rules, notificationAccess, requestNotifications, lockEnabled, changeLock, backup)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (accountEditor) AccountEditor(walletEdit, model.busy, { accountEditor = false }) {
+        model.save(it) { accountEditor = false }
+    }
+    draft?.let { current ->
+        EntryEditor(current.existing, current.pending, current.paired, wallets, model.busy, { draft = null }, {
+            draft = null
+            deleteEntry = it
+        }) { entry ->
+            model.save(entry, listOfNotNull(current.pending?.id, current.paired?.id)) { draft = null }
+        }
+    }
+    walletMenu?.let { wallet ->
+        AlertDialog(onDismissRequest = { walletMenu = null }, title = { Text(wallet.name) },
+            text = {
+                Column {
+                    ActionRow("æŸ¥çœ‹æ­¤è´¦æˆ·çš„æµæ°´") {
+                        walletMenu = null
+                        walletFilter = wallet.id
+                        page = Page.ENTRIES
+                    }
+                    ActionRow("ç¼–è¾‘è´¦æˆ·") {
+                        walletMenu = null
+                        walletEdit = wallet
+                        accountEditor = true
+                    }
+                    ActionRow("æ ¡å‡†ä½™é¢") { walletMenu = null; calibration = wallet }
+                    ActionRow("åˆ é™¤è´¦æˆ·", destructive = true) { walletMenu = null; deleteWallet = wallet }
+                }
+            }, confirmButton = { TextButton(onClick = { walletMenu = null }) { Text("å…³é—­") } })
+    }
+    calibration?.let { wallet ->
+        CalibrationEditor(wallet, snapshot.balance(wallet), model.busy, { calibration = null }) {
+            model.calibrate(wallet, it) { calibration = null }
+        }
+    }
+    deleteEntry?.let { entry ->
+        Confirm("åˆ é™¤è¿™ç¬”æµæ°´ï¼Ÿ", "è´¦æˆ·ä½™é¢ä¼šæ ¹æ®å‰©ä½™æµæ°´é‡æ–°è®¡ç®—ã€‚", "åˆ é™¤", model.busy, { deleteEntry = null }) {
+            model.delete(entry) { deleteEntry = null }
+        }
+    }
+    deleteWallet?.let { wallet ->
+        Confirm("åˆ é™¤ ${wallet.name}ï¼Ÿ", "ä»æœ‰æµæ°´è®°å½•çš„è´¦æˆ·æ— æ³•åˆ é™¤ã€‚", "åˆ é™¤", model.busy, { deleteWallet = null }) {
+            model.delete(wallet) { deleteWallet = null }
+        }
+    }
+    model.error?.let { error ->
+        AlertDialog(onDismissRequest = model::clearError, title = { Text("æ“ä½œæœªå®Œæˆ") },
+            text = { Text(error) }, confirmButton = { TextButton(onClick = model::clearError) { Text("çŸ¥é“äº†") } })
+    }
+}
+
+@Composable
+private fun DestinationIcon(page: Page, pending: Int) {
+    BadgedBox(badge = {
+        if (page == Page.INBOX && pending > 0) Badge { Text(if (pending > 99) "99+" else pending.toString()) }
+    }) { Icon(page.icon, contentDescription = null) }
+}
+
+@Composable
+private fun Header(page: Page) {
+    Row(Modifier.fillMaxWidth().padding(start = 22.dp, end = 22.dp, top = 10.dp, bottom = 14.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (page == Page.HOME) {
+            Image(painterResource(R.drawable.fox_logo), null, Modifier.size(38.dp))
+            Text("vulora", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        } else {
+            Text(page.title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
+        }
+    }
+}
+
+@Composable
+private fun Overview(
+    snapshot: LedgerSnapshot, pending: Int, showInbox: () -> Unit, addWallet: () -> Unit,
+    openWallet: (Wallet) -> Unit, more: () -> Unit, edit: (Entry) -> Unit
+) {
+    val month = YearMonth.from(today())
+    val monthly = remember(snapshot, month) { snapshot.monthly(month) }
+    val trend = remember(snapshot, month) { snapshot.trend(month) }
+    LazyColumn(contentPadding = PaddingValues(start = 22.dp, end = 22.dp, bottom = 100.dp)) {
+        item { BalancePanel(snapshot.total(), trend, monthly, month) }
+        if (pending > 0) item {
+            Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.padding(top = 14.dp).fillMaxWidth().clickable(onClick = showInbox)) {
+                Row(Modifier.padding(15.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.Notifications, null, Modifier.size(20.dp))
+                    Text("æœ‰ ${pending} ç¬”é€šçŸ¥å¾…ç¡®è®¤", style = MaterialTheme.typography.titleSmall)
+                }
+            }
+        }
+        item { Section("æˆ‘çš„è´¦æˆ·", "æ·»åŠ è´¦æˆ·", addWallet) }
+        if (snapshot.wallets.isEmpty()) item {
+            EmptyBlock("è¿˜æ²¡æœ‰è´¦æˆ·", "æ·»åŠ ä¸€ä¸ªé“¶è¡Œè´¦æˆ·æˆ–ç”µå­é’±åŒ…ï¼Œå³å¯å¼€å§‹è®°å½•ä½™é¢å’Œæµæ°´ã€‚")
+        }
+        items(snapshot.wallets, key = { it.id }) { wallet ->
+            Row(Modifier.fillMaxWidth().clickable { openWallet(wallet) }.padding(vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                val type = WalletType.valueOf(wallet.type)
+                val token = when (type) {
+                    WalletType.BANK -> "é“¶"
+                    WalletType.WALLET -> "åŒ…"
+                    WalletType.CASH -> "çŽ°"
+                    WalletType.INVESTMENT -> "æŠ•"
+                }
+                Monogram(token)
+                Column(Modifier.weight(1f)) {
+                    Text(wallet.name, style = MaterialTheme.typography.titleSmall)
+                    Muted(type.label)
+                }
+                Text(money(snapshot.balance(wallet)), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        }
+        item { Section("æœ€è¿‘æµæ°´", if (snapshot.entries.isEmpty()) null else "å…¨éƒ¨æµæ°´", more) }
+        if (snapshot.entries.isEmpty()) item { EmptyBlock("è¿˜æ²¡æœ‰æµæ°´", "æ”¯å‡ºã€æ”¶å…¥å’Œå†…éƒ¨è½¬è´¦ä¼šæ˜¾ç¤ºåœ¨è¿™é‡Œã€‚") }
+        items(snapshot.entries.take(5), key = { it.id }) { entry -> EntryRow(entry, snapshot.wallets, edit) }
+    }
+}
+
+@Composable
+private fun BalancePanel(value: Long, trend: List<Long>, monthly: List<Entry>, month: YearMonth) {
+    Surface(color = coffee, contentColor = Color.White, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(20.dp)) {
+            Text("è´¦é¢æ€»èµ„äº§", style = MaterialTheme.typography.labelLarge, color = cream)
+            Text(money(value), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(top = 4.dp))
+            Spacer(Modifier.height(16.dp))
+            if (trend.size > 1 && trend.any { it != trend.first() }) {
+                TrendLine(trend)
+                Spacer(Modifier.height(6.dp))
+            }
+            Text("${month.monthValue} æœˆæ”¶æ”¯", color = cream, style = MaterialTheme.typography.labelMedium)
+            Spacer(Modifier.height(9.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.weight(1f)) {
+                    Text("æ”¶å…¥", color = cream, style = MaterialTheme.typography.bodySmall)
+                    Text(money(monthly.filter(Entry::isIncome).sumOf(Entry::amount)), style = MaterialTheme.typography.titleMedium)
+                }
+                Column(Modifier.weight(1f)) {
+                    Text("æ”¯å‡º", color = cream, style = MaterialTheme.typography.bodySmall)
+                    Text(money(monthly.filter { it.kind == Kind.EXPENSE.name }.sumOf(Entry::amount)),
+                        style = MaterialTheme.typography.titleMedium)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TrendLine(values: List<Long>) {
+    Canvas(Modifier.fillMaxWidth().height(48.dp)) {
+        val min = values.min()
+        val range = (values.max() - min).coerceAtLeast(1).toFloat()
+        drawLine(cream.copy(alpha = 0.22f), Offset(0f, size.height - 3.dp.toPx()), Offset(size.width, size.height - 3.dp.toPx()))
+        val path = Path()
+        values.forEachIndexed { index, value ->
+            val x = index * size.width / (values.size - 1).coerceAtLeast(1)
+            val y = 3.dp.toPx() + (size.height - 6.dp.toPx()) * (1f - (value - min) / range)
+            if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
+        }
+        drawPath(path, peach, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round))
+    }
+}
+
+@Composable
+private fun EntriesPage(snapshot: LedgerSnapshot, selected: String?, select: (String?) -> Unit, edit: (Entry) -> Unit) {
+    var query by rememberSaveable { mutableStateOf("") }
+    var monthOffset by rememberSaveable { mutableStateOf(0) }
+    var showReport by rememberSaveable { mutableStateOf(false) }
+    var allMonths by rememberSaveable { mutableStateOf(false) }
+    val month = YearMonth.from(today()).plusMonths(monthOffset.toLong())
+    val wallets = snapshot.wallets.associateBy(Wallet::id)
+    val rows = if (allMonths) snapshot.entries else snapshot.monthly(month)
+    val filtered = rows.filter { entry ->
+        val accountMatch = selected == null || entry.walletId == selected || entry.toId == selected
+        val haystack = listOf(entry.category, entry.note, wallets[entry.walletId]?.name.orEmpty(),
+            wallets[entry.toId]?.name.orEmpty(), Kind.valueOf(entry.kind).label, amountText(entry.amount))
+        accountMatch && haystack.any { it.contains(query.trim(), ignoreCase = true) }
+    }
+    LazyColumn(contentPadding = PaddingValues(start = 22.dp, end = 22.dp, bottom = 100.dp)) {
+        item {
+            OutlinedTextField(query, { query = it }, label = { Text("æœç´¢å¤‡æ³¨ã€åˆ†ç±»ã€è´¦æˆ·æˆ–é‡‘é¢") },
+                singleLine = true, modifier = Modifier.fillMaxWidth())
+            Choice("è´¦æˆ·", selected.orEmpty(), listOf("" to "æ‰€æœ‰è´¦æˆ·") + snapshot.wallets.map { it.id to it.name }) {
+                select(it.ifEmpty { null })
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                Text(if (allMonths) "å…¨éƒ¨æœˆä»½" else "${month.year} å¹´ ${month.monthValue} æœˆ",
+                    style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                TextButton(onClick = { allMonths = false; monthOffset-- }, enabled = month.year > 1900) { Text("ä¸Šæœˆ") }
+                TextButton(onClick = { allMonths = false; monthOffset++ }, enabled = !allMonths && monthOffset < 0) { Text("ä¸‹æœˆ") }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 6.dp)) {
+                FilterChip(selected = allMonths, onClick = { allMonths = !allMonths }, label = { Text("å…¨éƒ¨æœˆä»½") })
+                FilterChip(selected = showReport, onClick = { showReport = !showReport }, label = { Text("æ”¶æ”¯æŠ¥å‘Š") })
+            }
+            if (showReport) Report(filtered)
+            if (filtered.isEmpty()) EmptyBlock("æ²¡æœ‰ç¬¦åˆæ¡ä»¶çš„æµæ°´", "å¯ä»¥æ›´æ”¹ç­›é€‰æ¡ä»¶ï¼Œæˆ–æ·»åŠ ä¸€ç¬”äº¤æ˜“ã€‚")
+        }
+        items(filtered, key = { it.id }) { EntryRow(it, snapshot.wallets, edit) }
+    }
+}
+
+@Composable
+private fun Report(entries: List<Entry>) {
+    val expenses = entries.filter { it.kind == Kind.EXPENSE.name }
+    val spending = expenses.sumOf(Entry::amount)
+    val income = entries.filter(Entry::isIncome).sumOf(Entry::amount)
+    Column(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+        Text("æ”¶å…¥ ${money(income)}     æ”¯å‡º ${money(spending)}", style = MaterialTheme.typography.titleSmall)
+        val totals = expenses.groupBy { it.category.ifBlank { "å…¶ä»–" } }.mapValues { (_, group) -> group.sumOf(Entry::amount) }
+        totals.entries.sortedByDescending { it.value }.forEach { (category, amount) ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Muted(category); Muted(money(amount)) }
+            LinearProgressIndicator(progress = { (amount.toDouble() / spending).toFloat() }, modifier = Modifier.fillMaxWidth())
+        }
+        HorizontalDivider(Modifier.padding(top = 8.dp))
+    }
+}
+
+@Composable
+private fun EntryRow(entry: Entry, wallets: List<Wallet>, edit: (Entry) -> Unit) {
+    val kind = Kind.valueOf(entry.kind)
+    val name = wallets.firstOrNull { it.id == entry.walletId }?.name.orEmpty()
+    val to = wallets.firstOrNull { it.id == entry.toId }?.name
+    val date = LocalDate.ofEpochDay(entry.day)
+    Row(Modifier.fillMaxWidth().clickable { edit(entry) }.padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Monogram(kind.label.take(1))
+        Column(Modifier.weight(1f)) {
+            Text(entry.note.ifBlank { entry.category.ifBlank { kind.label } }, style = MaterialTheme.typography.titleSmall,
+                maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Muted(listOfNotNull("${date.monthValue}/${date.dayOfMonth}", name.takeIf(String::isNotEmpty), to?.let { "è‡³ $it" }).joinToString(" Â· "))
+        }
+        val amount = when {
+            kind == Kind.TRANSFER -> money(entry.amount)
+            kind == Kind.EXPENSE -> money(-entry.amount)
+            entry.amount > 0 -> "+${money(entry.amount)}"
+            else -> money(entry.amount)
+        }
+        Text(amount, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+    }
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+}
+
+@Composable
+private fun InboxPage(
+    items: List<InboxItem>, wallets: List<Wallet>, hasAccess: Boolean, settings: () -> Unit,
+    confirm: (InboxItem, InboxItem?) -> Unit, ignore: (InboxItem) -> Unit
+) {
+    LazyColumn(contentPadding = PaddingValues(horizontal = 22.dp, vertical = 2.dp)) {
+        if (!hasAccess) item {
+            EmptyBlock("é€šçŸ¥æƒé™æœªå¼€å¯", "ä½ å¯ä»¥ä»Žè®¾ç½®æŽˆæƒï¼Œå¹¶é€‰æ‹©è¦å¤„ç†çš„é‡‘èž Appã€‚")
+            TextButton(onClick = settings) { Text("å‰å¾€è®¾ç½®") }
+        }
+        if (items.isEmpty()) item { EmptyBlock("æš‚æ— å¾…ç¡®è®¤äº¤æ˜“", "è¯†åˆ«åˆ°çš„äº¤æ˜“é€šçŸ¥ä¼šæ˜¾ç¤ºåœ¨è¿™é‡Œã€‚") }
+        items(items, key = { it.id }) { item ->
+            val source = BankSource.valueOf(item.source)
+            val pair = suggestedTransfer(item, items)
+            Column(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
+                Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                    Text(source.label, style = MaterialTheme.typography.titleMedium)
+                    Text(money(item.amount), fontWeight = FontWeight.SemiBold)
+                }
+                val wallet = wallets.firstOrNull { it.id == item.walletHint }?.name
+                Muted(listOfNotNull(Kind.valueOf(item.kind).label, dateAt(item.received).toString(), wallet).joinToString(" Â· "))
+                if (item.counterparty.isNotBlank()) Muted("äº¤æ˜“å¯¹è±¡ï¼š${item.counterparty}")
+                if (pair != null) Muted("å‘çŽ°ç›¸åŒé‡‘é¢çš„åå‘é€šçŸ¥ï¼Œå¯åˆå¹¶æˆä¸€ç¬”å†…éƒ¨è½¬è´¦ã€‚")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = { confirm(item, pair) }, enabled = wallets.isNotEmpty()) {
+                        Text(if (pair == null) "æŸ¥çœ‹å¹¶å…¥è´¦" else "åˆå¹¶å¹¶å…¥è´¦")
+                    }
+                    TextButton(onClick = { ignore(item) }) { Text("å¿½ç•¥") }
+                }
+                if (wallets.isEmpty()) Muted("è¯·å…ˆåœ¨æ¦‚è§ˆæ·»åŠ è´¦æˆ·ã€‚")
+            }
+            HorizontalDivider()
+        }
+    }
+}
+
+@Composable
+fun LockedPage(busy: Boolean, error: String, unlock: () -> Unit) {
+    Surface(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().safeDrawingPadding().padding(28.dp),
+            verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+            Image(painterResource(R.drawable.fox_logo), null, Modifier.size(80.dp))
+            Text("vulora", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.padding(top = 14.dp))
+            Text("è´¦æœ¬å·²é”å®š", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(bottom = 20.dp))
+            Button(onClick = unlock, enabled = !busy) { Text("è§£é”è´¦æœ¬") }
+            if (error.isNotBlank()) Muted(error)
+        }
+    }
+}
+
+@Composable
+fun Muted(value: String) {
+    Text(value, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+@Composable
+fun Section(title: String, action: String? = null, onAction: () -> Unit = {}) {
+    Row(Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 3.dp).heightIn(min = 48.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+        if (action != null) TextButton(onClick = onAction) { Text(action) }
+    }
+}
+
+@Composable
+fun EmptyBlock(title: String, body: String) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
+        Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(bottom = 4.dp))
+        Muted(body)
+    }
+}
+
+@Composable
+private fun Monogram(value: String) {
+    Box(Modifier.size(42.dp).background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(12.dp)),
+        contentAlignment = Alignment.Center) {
+        Text(value, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSecondaryContainer)
+    }
+}
+
+@Composable
+fun ActionRow(text: String, destructive: Boolean = false, click: () -> Unit) {
+    Box(Modifier.fillMaxWidth().heightIn(min = 50.dp).clickable(onClick = click).padding(vertical = 12.dp),
+        contentAlignment = Alignment.CenterStart) {
+        Text(text, color = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
+    }
+}

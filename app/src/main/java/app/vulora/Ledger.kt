@@ -2,6 +2,8 @@ package app.vulora
 
 import android.app.Application
 import androidx.room.*
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 import java.math.BigDecimal
 import java.text.DecimalFormat
@@ -37,7 +39,7 @@ enum class WalletType(val label: String) { BANK("银行"), WALLET("电子钱包"
 enum class Kind(val label: String) {
     EXPENSE("支出"), INCOME("收入"), TRANSFER("内部转账"), INTEREST("利息"), REFUND("退款"), ADJUST("余额校准")
 }
-val categories = listOf("餐饮", "购物", "交通", "账单", "娱乐", "医疗", "教育", "薪资", "利息", "退款", "其他")
+val categories = listOf("餐饮", "购物", "交通", "账单", "娱乐", "医疗", "教育", "薪资", "利息", "退款", "转账", "其他")
 
 @Entity(tableName = "wallets", indices = [Index(value = ["name"], unique = true)])
 data class Wallet(
@@ -81,7 +83,8 @@ data class InboxItem(
     val direction: Int,
     val received: Long,
     val walletHint: String?,
-    val handled: Boolean = false
+    val handled: Boolean = false,
+    @ColumnInfo(defaultValue = "''") val counterparty: String = ""
 )
 
 @Entity(tableName = "rules")
@@ -151,9 +154,15 @@ interface LedgerDao {
     @Query("DELETE FROM wallets") suspend fun deleteWallets()
 }
 
-@Database(entities = [Wallet::class, Entry::class, InboxItem::class, SourceRule::class], version = 1)
+@Database(entities = [Wallet::class, Entry::class, InboxItem::class, SourceRule::class], version = 2)
 abstract class VuloraDb : RoomDatabase() {
     abstract fun dao(): LedgerDao
+}
+
+val MIGRATION_1_2 = object : Migration(1, 2) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE inbox ADD COLUMN counterparty TEXT NOT NULL DEFAULT ''")
+    }
 }
 
 class Ledger(private val db: VuloraDb) {
@@ -209,7 +218,8 @@ class Ledger(private val db: VuloraDb) {
         val wallet = rule.walletId
         val auto = rule.automatic && wallet != null && parsed.certain && parsed.kind != Kind.TRANSFER && parsed.reference != null
         val observation = InboxItem(
-            fingerprint, source.name, parsed.amount, parsed.kind.name, parsed.direction, posted, wallet, auto
+            fingerprint, source.name, parsed.amount, parsed.kind.name, parsed.direction, posted, wallet, auto,
+            parsed.counterparty.orEmpty()
         )
         if (dao.insertInbox(observation) == -1L) return@withTransaction
         if (auto && wallet != null) {
@@ -218,7 +228,8 @@ class Ledger(private val db: VuloraDb) {
                 Kind.REFUND -> "退款"
                 else -> "其他"
             }
-            dao.saveEntry(Entry(id(), parsed.kind.name, parsed.amount, wallet, null, dateAt(posted).toEpochDay(), category, source.label))
+            val note = parsed.counterparty?.takeIf(String::isNotBlank)?.let { "商户：$it · ${source.label}" } ?: source.label
+            dao.saveEntry(Entry(id(), parsed.kind.name, parsed.amount, wallet, null, dateAt(posted).toEpochDay(), category, note))
         }
     }
 
@@ -266,5 +277,9 @@ fun validateSnapshot(snapshot: LedgerSnapshot) {
 }
 
 class VuloraApplication : Application() {
-    val ledger by lazy { Ledger(Room.databaseBuilder(this, VuloraDb::class.java, "vulora.db").build()) }
+    val ledger by lazy {
+        Ledger(Room.databaseBuilder(this, VuloraDb::class.java, "vulora.db")
+            .addMigrations(MIGRATION_1_2)
+            .build())
+    }
 }

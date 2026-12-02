@@ -18,7 +18,10 @@ enum class BankSource(val packageName: String, val label: String) {
     RYT("my.rytbank.app", "Ryt Bank")
 }
 
-data class BankMatch(val amount: Long, val kind: Kind, val direction: Int, val certain: Boolean, val reference: String?)
+data class BankMatch(
+    val amount: Long, val kind: Kind, val direction: Int, val certain: Boolean,
+    val reference: String?, val counterparty: String? = null
+)
 
 private val credential = Regex(
     """\b(?:otp|tac|passcode|password|verif(?:y|ication)\s+code|security\s+code|secure2u|pin|do\s+not\s+share|kod\s+pengesahan|kata\s+laluan)\b|验证码|交易密码|一次性密码""",
@@ -36,6 +39,18 @@ private val incomingTransfer = Regex("""\b(?:transfer received|incoming transfer
 private val outgoingTransfer = Regex("""\b(?:transfer(?:red)? (?:to|successful)|outgoing transfer|sent to|pindahan berjaya)\b|转出|转账成功""")
 private val spent = Regex("""\b(?:payment successful|paid to|purchase at|payment to|debited|bayaran berjaya|pembayaran berjaya)\b|付款成功|支付成功|消费成功|已支付|已付款|支付给|付款给""")
 private val received = Regex("""\b(?:deposit successful|money received|credited|wang diterima|dikreditkan)\b|收款成功|入账成功""")
+private val counterpartyPattern = Regex(
+    """\b(?:transfer(?:red)? to|sent to|paid to|payment to|received from|credited from)\s+([^\r\n,;]+)|(?:转账给|转给|汇给|支付给|付款给|收款人[：:]?|付款方[：:]?|收到来自|来自于|来自|给)\s*([^\r\n，,。；;]+)""",
+    RegexOption.IGNORE_CASE
+)
+private val counterpartyTail = Regex("""(?:支付给|付款给|点击|查看|详情|\s+(?:and|tap|click|view|on|at|ref(?:erence)?|transaction)\b)[\s\S]*$""", RegexOption.IGNORE_CASE)
+
+private fun extractCounterparty(text: String): String? {
+    val match = counterpartyPattern.find(text) ?: return null
+    val candidate = match.groupValues.drop(1).firstOrNull(String::isNotBlank) ?: return null
+    return candidate.replace(counterpartyTail, "").trim().trimEnd('.', ':', '-', '—')
+        .take(100).takeIf(String::isNotBlank)
+}
 
 fun parseBankText(raw: String, rule: SourceRule): BankMatch? {
     val text = raw.lowercase(Locale.ROOT)
@@ -44,6 +59,7 @@ fun parseBankText(raw: String, rule: SourceRule): BankMatch? {
     val amounts = amountPattern.findAll(text).mapNotNull { parseSen(it.groupValues[1]) }.distinct().toList()
     val amount = amounts.singleOrNull()?.takeIf { it > 0 } ?: return null
     val reference = referencePattern.find(text)?.groupValues?.get(1)
+    val counterparty = extractCounterparty(raw)
     val isOut = spent.containsMatchIn(text) || rule.expenseText.isNotBlank() && text.contains(rule.expenseText.trim().lowercase(Locale.ROOT))
     val isIn = received.containsMatchIn(text) || rule.incomeText.isNotBlank() && text.contains(rule.incomeText.trim().lowercase(Locale.ROOT))
     val transferIn = incomingTransfer.containsMatchIn(text)
@@ -51,13 +67,13 @@ fun parseBankText(raw: String, rule: SourceRule): BankMatch? {
     val incomeInterest = interest.containsMatchIn(text)
     val incomeRefund = refund.containsMatchIn(text)
     return when {
-        transferIn && transferOut -> BankMatch(amount, Kind.TRANSFER, 0, false, reference)
-        transferIn -> BankMatch(amount, Kind.TRANSFER, 1, false, reference)
-        transferOut -> BankMatch(amount, Kind.TRANSFER, -1, false, reference)
-        incomeInterest && !incomeRefund && !isOut -> BankMatch(amount, Kind.INTEREST, 1, true, reference)
-        incomeRefund && !incomeInterest && !isOut -> BankMatch(amount, Kind.REFUND, 1, true, reference)
-        isOut && !isIn && !incomeInterest && !incomeRefund -> BankMatch(amount, Kind.EXPENSE, -1, true, reference)
-        isIn && !isOut && !incomeInterest && !incomeRefund -> BankMatch(amount, Kind.INCOME, 1, true, reference)
+        transferIn && transferOut -> BankMatch(amount, Kind.TRANSFER, 0, false, reference, counterparty)
+        transferIn -> BankMatch(amount, Kind.TRANSFER, 1, false, reference, counterparty)
+        transferOut -> BankMatch(amount, Kind.TRANSFER, -1, false, reference, counterparty)
+        incomeInterest && !incomeRefund && !isOut -> BankMatch(amount, Kind.INTEREST, 1, true, reference, counterparty)
+        incomeRefund && !incomeInterest && !isOut -> BankMatch(amount, Kind.REFUND, 1, true, reference, counterparty)
+        isOut && !isIn && !incomeInterest && !incomeRefund -> BankMatch(amount, Kind.EXPENSE, -1, true, reference, counterparty)
+        isIn && !isOut && !incomeInterest && !incomeRefund -> BankMatch(amount, Kind.INCOME, 1, true, reference, counterparty)
         else -> null
     }
 }
