@@ -14,7 +14,7 @@
 
 ### 通知措辞来源
 
-- **TNG eWallet**：中文「汇款成功」「已成功汇款到」来自脱敏后的真机样式，英文的动词与金额、收款人顺序来自 [Duitful 的 TNG 修复记录](https://www.duitful.app/changelog/)。[TNG 官方帮助](https://support.tngdigital.com.my/hc/en-my/articles/41434005775769-Will-I-receive-a-notification-if-someone-transfers-money-to-my-account)确认收款会发通知。
+- **TNG eWallet**：中文「汇款成功」「已成功汇款到」和「已收到 RM … 来自 … 用于资金转账」来自脱敏后的真机样式，英文的动词与金额、收款人顺序来自 [Duitful 的 TNG 修复记录](https://www.duitful.app/changelog/)。[TNG 官方帮助](https://support.tngdigital.com.my/hc/en-my/articles/41434005775769-Will-I-receive-a-notification-if-someone-transfers-money-to-my-account)确认收款会发通知。
 - **Maybank / MAE**：[Maybank 的交易提醒说明](https://www.maybank2u.com.my/iwov-resources/pdf/personal/announcement/2021/sms-alert-termination_faq.pdf)确认银行卡交易提醒。[Secure2u 说明](https://www.maybank2u.com.my/maybank2u/malaysia/en/personal/announcements/2022/october/secure2u-enforcement.page)确认转账授权会单独推送，这类授权提示会过滤。尚未找到已完成转账的完整公开通知样例。
 - **Ryt Bank**：[DuitNow 条款](https://rytbank.my/duitnow-terms-and-conditions/)确认成功、失败和拒绝状态可能通过推送发送。[Ryt Groups 的说明](https://support.rytbank.my/articles/60146195503513)指出仅标记为已付款也可能通知，所以英文的这类提示会过滤。尚未找到普通转账的完整公开通知样例。
 

@@ -97,6 +97,30 @@ class LedgerTest {
         assertNull(parseBankText("Bill marked as paid\nRM 10.00 sent to DEMO RECIPIENT", rule.copy(source = "RYT")))
     }
 
+    @Test fun recognizesIncomingMoneyWithAmountBeforePayer() {
+        val tng = requireNotNull(parseBankText(
+            "收款提醒\n您已收到RM 0.01 来自 SAMPLE PAYER 用于 资金转账。", rule
+        ))
+        assertEquals(1L, tng.amount)
+        assertEquals(Kind.TRANSFER, tng.kind)
+        assertEquals(1, tng.direction)
+        assertEquals("SAMPLE PAYER", tng.counterparty)
+        assertNull(directEntryKind(rule.copy(automatic = true), tng))
+        assertEquals(Kind.INCOME, directEntryKind(rule.copy(automatic = true, automaticTransfers = true), tng))
+
+        val english = parseBankText("You received a transfer of RM 15.00 from SAMPLE PAYER.", rule.copy(source = "MAE"))
+        assertEquals(1, english?.direction)
+        assertEquals("SAMPLE PAYER", english?.counterparty)
+        val malay = parseBankText("Anda telah menerima RM 20.00 daripada SAMPLE PAYER.", rule.copy(source = "RYT"))
+        assertEquals(1, malay?.direction)
+        assertEquals("SAMPLE PAYER", malay?.counterparty)
+
+        assertEquals(Kind.REFUND, parseBankText("Refund received RM 12.00 from SAMPLE SHOP.", rule)?.kind)
+        assertNull(parseBankText("您已收到RM 10.00 来自 SAMPLE SHOP 的优惠券。", rule))
+        assertNull(parseBankText("汇款处理中\n您已收到RM 0.01 来自 SAMPLE PAYER。", rule))
+        assertNull(parseBankText("您将收到RM 0.01 来自 SAMPLE PAYER。", rule))
+    }
+
     @Test fun directPostingRequiresAnAssignedWalletAndExplicitTransferOptIn() {
         val direct = rule.copy(automatic = true)
         val spend = requireNotNull(parseBankText("Payment successful RM12.50", rule))
