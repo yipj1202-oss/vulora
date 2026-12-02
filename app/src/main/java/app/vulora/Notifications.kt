@@ -34,7 +34,7 @@ private val interest = Regex("""\b(?:interest credited|interest received|faedah 
 private val refund = Regex("""\b(?:refund credited|refund received|refund successful|bayaran balik)\b|退款成功|退款到账""")
 private val incomingTransfer = Regex("""\b(?:transfer received|incoming transfer|pindahan diterima|received from|credited from)\b|转入|转账到账""")
 private val outgoingTransfer = Regex("""\b(?:transfer(?:red)? (?:to|successful)|outgoing transfer|sent to|pindahan berjaya)\b|转出|转账成功""")
-private val spent = Regex("""\b(?:payment successful|paid to|purchase at|payment to|debited|bayaran berjaya|pembayaran berjaya)\b|付款成功|支付成功|消费成功""")
+private val spent = Regex("""\b(?:payment successful|paid to|purchase at|payment to|debited|bayaran berjaya|pembayaran berjaya)\b|付款成功|支付成功|消费成功|已支付|已付款|支付给|付款给""")
 private val received = Regex("""\b(?:deposit successful|money received|credited|wang diterima|dikreditkan)\b|收款成功|入账成功""")
 
 fun parseBankText(raw: String, rule: SourceRule): BankMatch? {
