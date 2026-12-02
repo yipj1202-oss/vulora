@@ -1,12 +1,17 @@
 package app.vulora
 
 import android.app.Notification
+import android.content.ComponentName
+import android.content.Context
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.security.MessageDigest
 import java.util.Locale
@@ -43,6 +48,7 @@ private val nonTransaction = Regex(
 )
 private const val myrAmount = """(?<![a-z0-9_])(?:myr|rm)\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?)(?!\d|[.,]\d)"""
 private val amountPattern = Regex(myrAmount, RegexOption.IGNORE_CASE)
+fun containsMyrAmount(text: String) = amountPattern.containsMatchIn(text)
 private val futureReceipt = Regex("""\b(?:you (?:will|may) receive|anda akan menerima)\s+$myrAmount|[将將]收到\s*$myrAmount""")
 private val referencePattern = Regex("""\b(?:transaction id|reference(?: no\.?)?|rujukan)\s*[:#]\s*([a-z0-9-]{6,60})\b""", RegexOption.IGNORE_CASE)
 private val interest = Regex("""\b(?:interest credited|interest received|faedah dikreditkan)\b|利息入账""")
@@ -146,40 +152,130 @@ fun suggestedTransfer(item: InboxItem, all: List<InboxItem>): InboxItem? {
     return match.takeIf { counterpart(it)?.id == item.id }
 }
 
+enum class CaptureStatus(val label: String) {
+    DISABLED("来源未启用"), NO_AMOUNT("通知中未读到 RM 金额"), UNMATCHED("未识别为已完成交易"),
+    DUPLICATE("已处理过"), PENDING("已放入待确认"), POSTED("已直接入账"), FAILED("读取或记账失败")
+}
+
+data class CaptureResult(val status: CaptureStatus, val item: InboxItem? = null)
+data class SourceNotificationStatus(val posted: Long, val status: CaptureStatus)
+data class NotificationMonitorState(
+    val connected: Boolean = false,
+    val scanRunning: Boolean = false,
+    val scanMessage: String? = null,
+    val sources: Map<BankSource, SourceNotificationStatus> = emptyMap()
+)
+
 class BankNotificationService : NotificationListenerService() {
-    private val worker = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val worker = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
-    override fun onListenerConnected() {
-        val now = System.currentTimeMillis()
-        activeNotifications.orEmpty()
-            .filter { now - it.postTime in 0..86_400_000L }
-            .forEach { capture(it, allowAutomatic = false) }
-    }
+    companion object {
+        private val monitor = MutableStateFlow(NotificationMonitorState())
+        val state = monitor.asStateFlow()
+        private var connectedService: BankNotificationService? = null
 
-    override fun onNotificationPosted(item: StatusBarNotification) = capture(item, allowAutomatic = true)
+        // Entry points are called on the main thread, like the Android listener callbacks.
+        fun reconnect(context: Context) {
+            if (connectedService != null) return
+            runCatching { NotificationListenerService.requestRebind(ComponentName(context, BankNotificationService::class.java)) }
+        }
 
-    private fun capture(item: StatusBarNotification, allowAutomatic: Boolean) {
-        val source = BankSource.entries.firstOrNull { it.packageName == item.packageName } ?: return
-        if (item.notification.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
-        worker.launch {
-            // Malformed or redacted messages must never stop the service or expose their content in logs.
-            runCatching {
-                val captured = (application as VuloraApplication).ledger.capture(source, item.key, item.postTime, allowAutomatic) {
-                    val extras = item.notification.extras
-                    val body = extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.takeIf { it.isNotBlank() }
-                        ?: extras.getCharSequence(Notification.EXTRA_TEXT)?.takeIf { it.isNotBlank() }
-                        ?: extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)?.joinToString("\n")
-                    listOfNotNull(
-                        extras.getCharSequence(Notification.EXTRA_TITLE)?.toString(),
-                        body?.toString()
-                    ).distinct().joinToString("\n")
-                }
-                if (allowAutomatic && captured != null) showTransactionAlert(this@BankNotificationService, source, captured)
+        fun scanOrReconnect(context: Context) {
+            val service = connectedService
+            if (service != null) {
+                service.scanActive(showResult = true)
+            } else {
+                monitor.value = monitor.value.copy(scanMessage = "正在请求连接。连接成功后会补读最近通知。")
+                reconnect(context)
             }
         }
     }
 
+    override fun onListenerConnected() {
+        val showResult = !monitor.value.connected && monitor.value.scanMessage != null
+        connectedService = this
+        monitor.value = monitor.value.copy(connected = true, scanRunning = false, scanMessage = null)
+        scanActive(showResult)
+    }
+
+    override fun onListenerDisconnected() {
+        clearConnection()
+    }
+
+    override fun onNotificationPosted(item: StatusBarNotification) {
+        val source = sourceFor(item) ?: return
+        worker.launch {
+            val result = capture(source, item, allowAutomatic = true)
+            result.item?.let { captured -> runCatching { showTransactionAlert(this@BankNotificationService, source, captured) } }
+        }
+    }
+
+    private fun scanActive(showResult: Boolean) {
+        if (monitor.value.scanRunning) return
+        monitor.value = monitor.value.copy(scanRunning = true, scanMessage = null)
+        val now = System.currentTimeMillis()
+        val active = runCatching { activeNotifications.orEmpty() }.getOrNull()
+        if (active == null) {
+            monitor.value = monitor.value.copy(scanRunning = false, scanMessage = "暂时读不到通知栏，可稍后重试。")
+            return
+        }
+        worker.launch {
+            var seen = 0
+            var added = 0
+            for (item in active) {
+                if (connectedService !== this@BankNotificationService) break
+                val source = sourceFor(item) ?: continue
+                if (now - item.postTime !in 0..86_400_000L) continue
+                seen++
+                if (capture(source, item, allowAutomatic = false).status == CaptureStatus.PENDING) added++
+            }
+            if (connectedService === this@BankNotificationService) {
+                val message = if (showResult) "读到 $seen 条受支持 App 的通知，新增 $added 笔待确认。" else null
+                monitor.value = monitor.value.copy(scanRunning = false, scanMessage = message)
+            }
+        }
+    }
+
+    private fun sourceFor(item: StatusBarNotification): BankSource? =
+        BankSource.entries.firstOrNull { it.packageName == item.packageName }
+            ?.takeUnless { item.notification.flags and Notification.FLAG_GROUP_SUMMARY != 0 }
+
+    private suspend fun capture(source: BankSource, item: StatusBarNotification, allowAutomatic: Boolean): CaptureResult {
+        val result = try {
+            (application as VuloraApplication).ledger.capture(source, item.key, item.postTime, allowAutomatic) {
+                val extras = item.notification.extras
+                val body = extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.takeIf { it.isNotBlank() }
+                    ?: extras.getCharSequence(Notification.EXTRA_TEXT)?.takeIf { it.isNotBlank() }
+                    ?: extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)?.joinToString("\n")
+                listOfNotNull(extras.getCharSequence(Notification.EXTRA_TITLE)?.toString(), body?.toString())
+                    .distinct().joinToString("\n")
+            }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            CaptureResult(CaptureStatus.FAILED)
+        }
+        // The report contains a source, time and outcome, without retaining any notification text.
+        val statuses = monitor.value.sources
+        val previous = statuses[source]
+        val replace = previous == null || item.postTime > previous.posted ||
+            (item.postTime == previous.posted && result.status != CaptureStatus.DUPLICATE)
+        if (replace) {
+            val newest = SourceNotificationStatus(item.postTime, result.status)
+            monitor.value = monitor.value.copy(sources = statuses + (source to newest))
+        }
+        return result
+    }
+
+    private fun clearConnection() {
+        if (connectedService === this) {
+            connectedService = null
+            monitor.value = monitor.value.copy(connected = false, scanRunning = false, scanMessage = null)
+        }
+    }
+
     override fun onDestroy() {
+        clearConnection()
         worker.cancel()
         super.onDestroy()
     }

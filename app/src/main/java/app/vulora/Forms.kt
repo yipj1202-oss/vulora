@@ -11,6 +11,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
@@ -19,7 +20,10 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogWindowProvider
 import java.time.LocalDate
+import java.time.Instant
+import java.time.format.DateTimeFormatter
 
+private val notificationTime = DateTimeFormatter.ofPattern("MM-dd HH:mm").withZone(malaysia)
 private val presets = listOf(
     "Maybank Savings" to WalletType.BANK, "Public Bank 学费账户" to WalletType.BANK,
     "MAE Wallet" to WalletType.WALLET, "MAE Tabung" to WalletType.BANK,
@@ -264,6 +268,8 @@ fun SettingsPage(
 ) {
     val ruleMap = rules.associateBy(SourceRule::source)
     val uriHandler = LocalUriHandler.current
+    val context = LocalContext.current
+    val monitor by BankNotificationService.state.collectAsState()
     var sourceEditor by remember { mutableStateOf<BankSource?>(null) }
     var format by rememberSaveable { mutableStateOf(BackupFormat.ENCRYPTED) }
     var pendingChoice by remember { mutableStateOf<Boolean?>(null) }
@@ -277,8 +283,22 @@ fun SettingsPage(
 
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 22.dp, end = 22.dp, bottom = 24.dp)) {
         Section("通知记账")
-        Muted("通知只在设备上解析。MAE、TNG、Ryt 的真实通知格式仍需在手机上验证。")
+        Muted("允许读取银行通知后，点下方要记账的 App，开启「处理交易通知」。")
         ActionRow(if (access) "读取银行通知 · 已开启" else "允许读取银行通知", click = requestNotifications)
+        if (access) {
+            Muted(if (monitor.connected) "通知监听 · 已连接" else "通知监听 · 未连接")
+            TextButton(
+                onClick = { BankNotificationService.scanOrReconnect(context) },
+                enabled = !monitor.scanRunning
+            ) {
+                Text(when {
+                    monitor.scanRunning -> "正在读取…"
+                    monitor.connected -> "重读通知栏"
+                    else -> "重新连接通知监听"
+                })
+            }
+            monitor.scanMessage?.let { Muted(it) }
+        }
         HorizontalDivider()
         ActionRow(if (alertsEnabled) "记账提醒 · 已开启" else "开启记账提醒", click = requestAlerts)
         HorizontalDivider()
@@ -289,6 +309,15 @@ fun SettingsPage(
                 Column(Modifier.weight(1f)) {
                     Text(source.label, style = MaterialTheme.typography.titleSmall)
                     wallets.firstOrNull { it.id == rule?.walletId }?.let { Muted(it.name) }
+                    val latest = monitor.sources[source]
+                    if (access && rule?.enabled == true) {
+                        if (latest != null) {
+                            val time = notificationTime.format(Instant.ofEpochMilli(latest.posted))
+                            Muted("$time · ${latest.status.label}")
+                        } else {
+                            Muted("本次运行尚未读到通知")
+                        }
+                    }
                 }
                 Muted(if (rule?.enabled != true) "未启用" else if (rule.automatic) "直接入账" else "手动确认")
             }

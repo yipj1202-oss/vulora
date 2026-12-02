@@ -9,6 +9,7 @@
 3. 在流水页按账户、月份或关键词查询。收支报告汇总筛选结果，内部转账和余额校准不计入收入与支出。
 4. 在「设置 → 通知记账」允许读取银行通知，按 App 启用并选择对应账户。确认时优先预选已绑定的账户，未绑定时只预选唯一名称匹配。可开启「直接入账」，也可选择是否把明确的汇款按支出或收入直接入账。常在自己的账户之间转账时，保留汇款待确认，便于把金额相同、方向相反的候选合并成内部转账。
 5. 在「设置 → 通知记账」开启「记账提醒」，系统通知显示来源、金额和处理结果。补读旧通知时，识别结果进待确认且不弹提醒。
+6. 通知没出现时，在「通知记账」检查系统监听是否已连接、对应 App 是否启用了处理。可重读仍在通知栏的最近 24 小时通知。每个来源显示本次运行最近读到的时间和处理结果，诊断信息不保存通知原文。监听尚未连接时可请求 Android 重新连接。
 
 首页显示本地账面余额。通知服务连接时也会补读通知栏里最近 24 小时仍可读取的通知，符合规则的旧通知进入「待确认」。实际通知格式、哪些字段可读、ColorOS 后台行为都需要在用户的 OPPO 手机验证。银行余额、历史交易、股票和 EPF 不接外部接口。
 
@@ -47,6 +48,7 @@ GitHub 发布包通过 `scripts/package-update.ps1` 签名。发布前将 `versi
 ## GitHub 参考与决策
 
 - 记账提醒沿用 Android 提供的通知渠道和权限机制。参考 Apache 2.0 的 [Now in Android](https://github.com/android/nowinandroid) 的通知权限声明，以及 [Android 通知权限说明](https://developer.android.com/develop/ui/compose/notifications/notification-permission)。使用现有 Android API，无需增加依赖。
+- 授权和监听连接是不同状态。根据 [Android 通知监听文档](https://developer.android.com/reference/kotlin/android/service/notification/NotificationListenerService)，补读只在连接后进行，已授权但尚未连接时通过 `requestRebind` 请求重连。
 
 - 底栏换页采用 Compose 的交叉淡入淡出，弹窗沿用 Material 3 和 Android 窗口动画。参考 [Google Compose Samples](https://github.com/android/compose-samples) 的 Compose 动画、依赖和近期发布记录（Apache 2.0），保留项目现有 Compose 版本。上游 [预测性返回变更](https://github.com/android/compose-samples/pull/1598) 涉及导航栈，本项目保留现有返回行为。
 

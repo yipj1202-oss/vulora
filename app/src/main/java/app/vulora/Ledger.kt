@@ -225,11 +225,13 @@ class Ledger(private val db: VuloraDb) {
         posted: Long,
         allowAutomatic: Boolean,
         readText: () -> String
-    ): InboxItem? = db.withTransaction {
-        val rule = dao.rule(source.name)?.takeIf(SourceRule::enabled) ?: return@withTransaction null
+    ): CaptureResult = db.withTransaction {
+        val rule = dao.rule(source.name)?.takeIf(SourceRule::enabled)
+            ?: return@withTransaction CaptureResult(CaptureStatus.DISABLED)
         val text = readText()
-        if (text.isBlank() || text.length > 2000) return@withTransaction null
-        val parsed = parseBankText(text, rule) ?: return@withTransaction null
+        if (text.length > 2000) return@withTransaction CaptureResult(CaptureStatus.UNMATCHED)
+        if (!containsMyrAmount(text)) return@withTransaction CaptureResult(CaptureStatus.NO_AMOUNT)
+        val parsed = parseBankText(text, rule) ?: return@withTransaction CaptureResult(CaptureStatus.UNMATCHED)
         val fingerprint = notificationId(source, key, posted, parsed)
         val wallet = rule.walletId
         val candidate = InboxItem(
@@ -242,7 +244,7 @@ class Ledger(private val db: VuloraDb) {
             if (recent.any { possibleTransferPair(candidate, it) }) directKind = null
         }
         val observation = candidate.copy(handled = directKind != null)
-        if (dao.insertInbox(observation) == -1L) return@withTransaction null
+        if (dao.insertInbox(observation) == -1L) return@withTransaction CaptureResult(CaptureStatus.DUPLICATE)
         if (directKind != null && wallet != null) {
             val category = when {
                 parsed.kind == Kind.TRANSFER -> "转账"
@@ -258,7 +260,7 @@ class Ledger(private val db: VuloraDb) {
             val note = parsed.counterparty?.let { "$partyLabel：$it · ${source.label}" } ?: source.label
             dao.saveEntry(Entry(id(), directKind.name, parsed.amount, wallet, null, dateAt(posted).toEpochDay(), category, note))
         }
-        observation
+        CaptureResult(if (observation.handled) CaptureStatus.POSTED else CaptureStatus.PENDING, observation)
     }
 
     suspend fun restore(snapshot: LedgerSnapshot, savePrevious: (LedgerSnapshot) -> Unit) = db.withTransaction {

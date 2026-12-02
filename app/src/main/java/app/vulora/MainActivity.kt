@@ -160,6 +160,7 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         val manager = getSystemService(NotificationManager::class.java)
         notificationAccess = manager.isNotificationListenerAccessGranted(ComponentName(this, BankNotificationService::class.java))
+        if (notificationAccess) BankNotificationService.reconnect(this)
         refreshAlerts()
     }
 
