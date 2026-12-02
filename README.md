@@ -6,26 +6,27 @@
 
 1. 在概览添加账户。内置 Maybank Savings、Public Bank 学费账户、MAE Wallet、MAE Tabung、Ryt Bank、Ryt Save Pocket、TNG eWallet、TNG GO+ 和 Cash 模板，也可自定义账户。Public Bank 可先手动记账；目前未接入其通知自动识别。
 2. 点「记一笔」添加支出、收入、退款、利息或内部转账。两边都属于你的转账只填一次。实际余额有差额时，从账户菜单选择「校准余额」。
-3. 在流水页按账户、月份或关键词查询。收支报告汇总筛选结果，内部转账和余额校准不计入收入与支出。
+3. 在流水页按账户、日期范围、分类和关键词查询。学费可选「教育」或 Public Bank 学费账户，账单可选「账单」。收付款方可按备注搜索。收支报告汇总筛选结果。
 4. 在「设置 → 通知记账」允许读取银行通知，按 App 启用并选择对应账户。确认时优先预选已绑定的账户，未绑定时只预选唯一名称匹配。可开启「直接入账」，也可选择是否把明确的汇款按支出或收入直接入账。常在自己的账户之间转账时，保留汇款待确认，便于把金额相同、方向相反的候选合并成内部转账。
-5. 在「设置 → 通知记账」开启「记账提醒」，系统通知显示来源、金额和处理结果。补读旧通知时，识别结果进待确认且不弹提醒。
+5. 在「设置 → 通知记账」开启「记账提醒」，系统通知显示来源、金额和处理结果。补读旧通知时，识别结果进待确认且不弹提醒。v0.3.0 起新自动入账的流水可从编辑弹窗撤销，撤销后回到待确认。检测到疑似自有账户互转时，可以查看转出和转入账户后合并，也可以单独入账。
 6. 通知没出现时，在「通知记账」检查系统监听是否已连接、对应 App 是否启用了处理。可重读仍在通知栏的最近 24 小时通知。每个来源显示本次运行最近读到的时间和处理结果，诊断信息不保存通知原文。监听尚未连接时可请求 Android 重新连接。
+7. 在概览点账户 →「每日利息」，设定年利率、生效日和 1–365 天。每天按账面余额估算，按当年 365 或 366 天折算，未来日期沿用最后已知余额。估算仅供对照，记入「利息」流水的金额才会计入余额。Ryt 和 Tabung 可以分账户设置，本人账户之间使用「内部转账」登记，以同步扣减原账户余额。TNG GO+ 可查看手动登记的实际收益。
 
 首页显示本地账面余额。通知服务连接时也会补读通知栏里最近 24 小时仍可读取的通知，符合规则的旧通知进入「待确认」。实际通知格式、哪些字段可读、ColorOS 后台行为都需要在用户的 OPPO 手机验证。银行余额、历史交易、股票和 EPF 不接外部接口。
 
 ### 通知措辞来源
 
-- **TNG eWallet**：中文「汇款成功」「已成功汇款到」和「已收到 RM … 来自 … 用于资金转账」来自脱敏后的真机样式，英文的动词与金额、收款人顺序来自 [Duitful 的 TNG 修复记录](https://www.duitful.app/changelog/)。[TNG 官方帮助](https://support.tngdigital.com.my/hc/en-my/articles/41434005775769-Will-I-receive-a-notification-if-someone-transfers-money-to-my-account)确认收款会发通知。
+- **TNG eWallet**：中文「汇款成功」「已成功汇款到」和「已收到 RM … 来自 … 用于资金转账」来自脱敏后的真机样式。英文转出通知参照 [Duitful 的 TNG 修复记录](https://www.duitful.app/changelog/)，英文收款的付款方在金额前的写法来自 [TNG 官方薪资入账手册第 11 页](https://www.tngdigital.com.my/assets/images/foreign-worker-salary-account-guide.pdf#page=11)。回归测试使用替换后的金额和名称。
 - **Maybank / MAE**：[Maybank 的交易提醒说明](https://www.maybank2u.com.my/iwov-resources/pdf/personal/announcement/2021/sms-alert-termination_faq.pdf)确认银行卡交易提醒。[Secure2u 说明](https://www.maybank2u.com.my/maybank2u/malaysia/en/personal/announcements/2022/october/secure2u-enforcement.page)确认转账授权会单独推送，这类授权提示会过滤。尚未找到已完成转账的完整公开通知样例。
 - **Ryt Bank**：[DuitNow 条款](https://rytbank.my/duitnow-terms-and-conditions/)确认成功、失败和拒绝状态可能通过推送发送。[Ryt Groups 的说明](https://support.rytbank.my/articles/60146195503513)指出仅标记为已付款也可能通知，所以英文的这类提示会过滤。尚未找到普通转账的完整公开通知样例。
 
 ## 备份与隐私
 
-- 应用无需联网权限，无后台服务器。只处理用户启用的来源，忽略常见验证码与批准请求关键字。通知原文只用于即时解析。
+- 账本和通知识别在本机运行。联网用于检查和下载公开的 GitHub Releases。只处理用户启用的通知来源，忽略常见验证码与批准请求关键字。通知原文只用于即时解析。
 - 默认导出密码加密备份。也可导入、导出本应用格式的 CSV 或 JSON。两种明文格式均包含账户与流水。CSV 首行字段为版本标识和固定列，金额使用整数 sen。
 - 导入会检查格式、账户引用和交易字段，再原子替换账户与流水。导入前的账本用 Android Keystore 管理的密钥加密，保留一个本机回退副本。
 - 可选生物识别应用锁并允许通过系统屏幕锁解锁。账本数据库使用应用私有存储。可移机的加密备份使用标准库提供的 AES-GCM 和 PBKDF2-HMAC-SHA256。
-- 从「设置 → 应用更新」打开 GitHub，下载 Releases 内的 APK 并直接覆盖安装。正式发布的 APK 延续同一应用 ID 和签名历史，升级时保留设备上的账户、流水和设置。
+- 打开应用会限频检查新版，也可从「设置 → 应用更新」手动检查，或打开 GitHub 下载。应用内下载会核对发布摘要、应用 ID、版本和签名，再打开 Android 的安装确认。正式发布的 APK 延续同一应用 ID 和签名历史，升级时保留设备上的账户、流水和设置。
 
 ## 构建
 
@@ -46,6 +47,9 @@ GitHub 发布包通过 `scripts/package-update.ps1` 签名。发布前将 `versi
 - 待在 OPPO 上验证三家金融 App 的通知内容、ColorOS 后台表现和生物识别。
 
 ## GitHub 参考与决策
+
+- 更新机制参考 GPL-3.0、基于 Flutter 的 [Obtainium](https://github.com/ImranR98/Obtainium) 及其 [发行记录](https://github.com/ImranR98/Obtainium/releases)。该项目的 [安装确认讨论](https://github.com/ImranR98/Obtainium/discussions/3493)记录了不同安装来源触发系统确认的差异。vulora 仅使用 [GitHub Releases API](https://docs.github.com/en/rest/releases/releases#get-the-latest-release) 和 Android 公开 API 实现单仓库下载及完整性校验。
+- 查阅 MIT 许可的 [Actual Budget](https://github.com/actualbudget/actual) 和其[转账日期修复记录](https://actualbudget.org/docs/releases/)。vulora 沿用本地 Room 的单笔双账户转账，避免配对后一边被修改。利息估算直接使用现有流水和整数余额，未增加计算库。
 
 - 记账提醒沿用 Android 提供的通知渠道和权限机制。参考 Apache 2.0 的 [Now in Android](https://github.com/android/nowinandroid) 的通知权限声明，以及 [Android 通知权限说明](https://developer.android.com/develop/ui/compose/notifications/notification-permission)。使用现有 Android API，无需增加依赖。
 - 授权和监听连接是不同状态。根据 [Android 通知监听文档](https://developer.android.com/reference/kotlin/android/service/notification/NotificationListenerService)，补读只在连接后进行，已授权但尚未连接时通过 `requestRebind` 请求重连。

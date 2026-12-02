@@ -57,7 +57,7 @@ private const val transferTo = """(?:[汇匯]款|[转轉][账帳賬])\s*(?:到|�
 private const val outgoingPartyMarker =
     """(?:\b(?:transfer(?:red)?|sent|remitted)(?:\s+$myrAmount)?\s+to\b)|(?:\b(?:dipindahkan|dihantar)(?:\s+$myrAmount)?\s+kepada\b)|(?:$transferTo)"""
 private const val incomingPartyMarker =
-    """(?:\b(?:received|credited)(?:\s+(?:a (?:transfer|payment) of\s+)?$myrAmount)?\s+from\b)|(?:\b(?:diterima|menerima)(?:\s+$myrAmount)?\s+daripada\b)|(?:收到|已收)\s*(?:$myrAmount\s*)?[来來]自"""
+    """(?:\b(?:received|credited)(?:\s+payment|\s+(?:a (?:transfer|payment) of\s+)?$myrAmount)?\s+from\b)|(?:\b(?:diterima|menerima)(?:\s+$myrAmount)?\s+daripada\b)|(?:收到|已收)\s*(?:$myrAmount\s*)?[来來]自"""
 private val incomingTransfer = Regex(
     """$incomingPartyMarker|\b(?:transfer received|incoming transfer|(?:pindahan|pemindahan) diterima)\b|[转轉]入|(?:[转轉][账帳賬]|[汇匯]款)到[账帳賬]|收到(?:[汇匯]款|[转轉][账帳賬])"""
 )
@@ -74,7 +74,7 @@ private val counterpartyPattern = Regex(
     RegexOption.IGNORE_CASE
 )
 private val counterpartyTail = Regex(
-    """(?:支付[给給]|付款[给給]|[点點][击擊]|查看|[详詳]情|用[于於]\s*(?:[资資]金\s*)?[转轉][账帳賬]|\s+(?:tap|click|view|ref(?:erence)?|transaction id)\b|\s+on\s+\d|\s*\([+*\d][+*\d -]{3,}\))[\s\S]*$""",
+    """(?:\s*[:：]\s*$myrAmount|支付[给給]|付款[给給]|[点點][击擊]|查看|[详詳]情|用[于於]\s*(?:[资資]金\s*)?[转轉][账帳賬]|\s+(?:tap|click|view|ref(?:erence)?|transaction id)\b|\s+on\s+\d|\s*\([+*\d][+*\d -]{3,}\))[\s\S]*$""",
     RegexOption.IGNORE_CASE
 )
 

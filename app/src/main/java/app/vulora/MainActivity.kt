@@ -10,6 +10,7 @@ import android.hardware.biometrics.BiometricPrompt
 import android.os.Build
 import android.os.Bundle
 import android.os.CancellationSignal
+import android.net.Uri
 import android.provider.Settings
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -17,9 +18,16 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.Button
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
@@ -34,13 +42,78 @@ class LedgerViewModel(app: Application) : AndroidViewModel(app) {
     val wallets = ledger.dao.wallets()
     val entries = ledger.dao.entries()
     val inbox = ledger.dao.inbox()
+    val reversibleEntries = ledger.dao.reversibleEntries()
     val rules = ledger.dao.rules()
     val backups = Backups(app, ledger)
+    private val appUpdates = AppUpdates(app)
+    private val updatePrefs = app.getSharedPreferences("update_check", Application.MODE_PRIVATE)
     val messages = MutableSharedFlow<String>(extraBufferCapacity = 4)
     var busy by mutableStateOf(false)
         private set
     var error by mutableStateOf<String?>(null)
         private set
+    var release by mutableStateOf<AppRelease?>(null)
+        private set
+    var checkingUpdate by mutableStateOf(false)
+        private set
+    var downloadingUpdate by mutableStateOf(false)
+        private set
+    var updateMessage by mutableStateOf<String?>(null)
+        private set
+
+    fun checkUpdate(manual: Boolean) {
+        if (checkingUpdate || downloadingUpdate || (!manual && release != null)) return
+        val now = System.currentTimeMillis()
+        val lastAttempt = updatePrefs.getLong("last_attempt", 0)
+        if (!manual && now - lastAttempt in 0 until 6L * 60 * 60 * 1000) return
+        updatePrefs.edit().putLong("last_attempt", now).apply()
+        checkingUpdate = true
+        updateMessage = null
+        viewModelScope.launch {
+            try {
+                release = withContext(Dispatchers.IO) { appUpdates.check() }
+                if (manual && release == null) message("已是最新版本")
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                if (manual) message(updateFailure(error, "检查更新失败，请稍后再试。"))
+            } finally {
+                checkingUpdate = false
+            }
+        }
+    }
+
+    fun dismissUpdate() {
+        if (!downloadingUpdate) {
+            release = null
+            updateMessage = null
+        }
+    }
+
+    fun updateNotice(value: String) { updateMessage = value }
+
+    fun downloadUpdate(launchInstaller: (Intent) -> Unit) {
+        val selected = release ?: return
+        if (downloadingUpdate) return
+        downloadingUpdate = true
+        updateMessage = null
+        viewModelScope.launch {
+            try {
+                val installer = withContext(Dispatchers.IO) { appUpdates.prepareInstall(selected) }
+                launchInstaller(installer)
+                release = null
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                updateMessage = updateFailure(error, "无法打开安装程序，请重试或前往 GitHub 下载。")
+            } finally {
+                downloadingUpdate = false
+            }
+        }
+    }
+
+    private fun updateFailure(error: Exception, fallback: String) =
+        error.message?.takeIf { message -> message.any { it in '\u4e00'..'\u9fff' } } ?: fallback
 
     fun clearError() { error = null }
     fun message(value: String) { messages.tryEmit(value) }
@@ -50,6 +123,8 @@ class LedgerViewModel(app: Application) : AndroidViewModel(app) {
         run("流水已保存", done) { ledger.post(entry, pending) }
     fun delete(wallet: Wallet, done: () -> Unit) = run("账户已删除", done) { ledger.deleteWallet(wallet) }
     fun delete(entry: Entry, done: () -> Unit) = run("流水已删除", done) { ledger.dao.deleteEntry(entry.id) }
+    fun undoAutomatic(entry: Entry, done: () -> Unit) =
+        run("已撤销入账，通知已回到待确认", done) { ledger.undoAutomatic(entry.id) }
     fun ignore(item: InboxItem) = run("通知已忽略") { ledger.dao.handle(item.id) }
     fun save(rule: SourceRule, done: () -> Unit) = run("通知规则已保存", done) { ledger.saveRule(rule) }
     fun calibrate(wallet: Wallet, target: Long, done: () -> Unit) =
@@ -91,6 +166,12 @@ class MainActivity : ComponentActivity() {
     private var alertsEnabled by mutableStateOf(false)
     private val alertPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
         refreshAlerts()
+    }
+    private val installPermission = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (packageManager.canRequestPackageInstalls()) {
+            if (!lockEnabled) model.downloadUpdate(::startActivity)
+            else model.updateNotice("安装权限已开启。解锁后可继续下载安装。")
+        } else model.updateNotice("开启系统的「允许来自此来源」后，即可安装新版。")
     }
     private var authenticating by mutableStateOf(false)
     private var authError by mutableStateOf("")
@@ -146,6 +227,29 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                     )
+                    model.release?.let { update ->
+                        VuloraDialog(
+                            onDismissRequest = model::dismissUpdate,
+                            title = "vulora ${update.version} 可更新",
+                            text = {
+                                Column {
+                                    Text("系统会提示覆盖安装，现有账户和记账记录会保留。")
+                                    model.updateMessage?.let { Muted(it) }
+                                    if (model.downloadingUpdate) LinearProgressIndicator(Modifier.fillMaxWidth())
+                                }
+                            },
+                            confirmButton = {
+                                Button(onClick = ::requestUpdate, enabled = !model.downloadingUpdate) {
+                                    Text(if (model.downloadingUpdate) "正在下载…" else "下载并安装")
+                                }
+                            },
+                            dismissButton = {
+                                TextButton(onClick = model::dismissUpdate, enabled = !model.downloadingUpdate) {
+                                    Text("稍后")
+                                }
+                            }
+                        )
+                    }
                 }
             }
         }
@@ -158,10 +262,21 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        model.checkUpdate(manual = false)
         val manager = getSystemService(NotificationManager::class.java)
         notificationAccess = manager.isNotificationListenerAccessGranted(ComponentName(this, BankNotificationService::class.java))
         if (notificationAccess) BankNotificationService.reconnect(this)
         refreshAlerts()
+    }
+
+    private fun requestUpdate() {
+        if (packageManager.canRequestPackageInstalls()) {
+            model.downloadUpdate(::startActivity)
+        } else {
+            val settings = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))
+            runCatching { installPermission.launch(settings) }
+                .onFailure { model.updateNotice("无法打开安装权限设置，可在 GitHub 下载。") }
+        }
     }
 
     private fun refreshAlerts() {

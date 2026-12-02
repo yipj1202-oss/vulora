@@ -85,6 +85,7 @@ fun VuloraApp(
     val wallets by model.wallets.collectAsState(emptyList())
     val entries by model.entries.collectAsState(emptyList())
     val inbox by model.inbox.collectAsState(emptyList())
+    val reversibleEntries by model.reversibleEntries.collectAsState(emptyList())
     val rules by model.rules.collectAsState(emptyList())
     val snapshot = remember(wallets, entries) { LedgerSnapshot(wallets, entries) }
     val reviewItems = remember(inbox, wallets, rules) {
@@ -100,7 +101,10 @@ fun VuloraApp(
     var walletEdit by remember { mutableStateOf<Wallet?>(null) }
     var accountEditor by remember { mutableStateOf(false) }
     var calibration by remember { mutableStateOf<Wallet?>(null) }
+    var interestWallet by remember { mutableStateOf<Wallet?>(null) }
+    var interestEditor by remember { mutableStateOf<Wallet?>(null) }
     var deleteEntry by remember { mutableStateOf<Entry?>(null) }
+    var undoEntry by remember { mutableStateOf<Entry?>(null) }
     var deleteWallet by remember { mutableStateOf<Wallet?>(null) }
     val snackbar = remember { SnackbarHostState() }
     val pageState = rememberSaveableStateHolder()
@@ -196,8 +200,16 @@ fun VuloraApp(
         EntryEditor(current.existing, current.pending, current.paired, wallets, model.busy, { draft = null }, {
             draft = null
             deleteEntry = it
-        }) { entry ->
+        }, undo = if (current.existing?.id in reversibleEntries) {
+            { entry -> draft = null; undoEntry = entry }
+        } else null) { entry ->
             model.save(entry, listOfNotNull(current.pending?.id, current.paired?.id)) { draft = null }
+        }
+    }
+    undoEntry?.let { entry ->
+        Confirm("撤销自动入账？", "这笔流水会移除，账户余额会恢复，通知会回到待确认。", "撤销入账",
+            model.busy, { undoEntry = null }) {
+            model.undoAutomatic(entry) { undoEntry = null; page = Page.INBOX }
         }
     }
     walletMenu?.let { wallet ->
@@ -215,6 +227,7 @@ fun VuloraApp(
                         accountEditor = true
                     }
                     ActionRow("校准余额") { walletMenu = null; calibration = wallet }
+                    ActionRow("每日利息") { walletMenu = null; interestWallet = wallet }
                     ActionRow("删除账户", destructive = true) { walletMenu = null; deleteWallet = wallet }
                 }
             }, confirmButton = { TextButton(onClick = { walletMenu = null }) { Text("关闭") } })
@@ -222,6 +235,18 @@ fun VuloraApp(
     calibration?.let { wallet ->
         CalibrationEditor(wallet, snapshot.balance(wallet), model.busy, { calibration = null }) {
             model.calibrate(wallet, it) { calibration = null }
+        }
+    }
+    interestWallet?.let { wallet ->
+        val days = remember(snapshot, wallet) { snapshot.interestDays(wallet) }
+        InterestStatement(wallet, days, { interestWallet = null }) {
+            interestWallet = null
+            interestEditor = wallet
+        }
+    }
+    interestEditor?.let { wallet ->
+        InterestEditor(wallet, model.busy, { interestEditor = null }) { updated ->
+            model.save(updated) { interestEditor = null; interestWallet = updated }
         }
     }
     deleteEntry?.let { entry ->
@@ -265,7 +290,8 @@ private fun Overview(
     snapshot: LedgerSnapshot, pending: Int, showInbox: () -> Unit, addWallet: () -> Unit,
     openWallet: (Wallet) -> Unit, more: () -> Unit, edit: (Entry) -> Unit
 ) {
-    val month = YearMonth.from(today())
+    val day = today()
+    val month = YearMonth.from(day)
     val monthly = remember(snapshot, month) { snapshot.monthly(month) }
     val trend = remember(snapshot, month) { snapshot.trend(month) }
     LazyColumn(contentPadding = PaddingValues(start = 22.dp, end = 22.dp, bottom = 100.dp)) {
@@ -297,6 +323,11 @@ private fun Overview(
                 Column(Modifier.weight(1f)) {
                     Text(wallet.name, style = MaterialTheme.typography.titleSmall)
                     Muted(type.label)
+                    val interest = remember(snapshot, wallet, day) { snapshot.interestDays(wallet, day).firstOrNull { it.day == day } }
+                    val credited = interest?.creditedSen
+                    val estimate = interest?.estimateSen
+                    if (credited != null) Muted("今日利息已入账 ${money(credited)}")
+                    else if (estimate != null) Muted("今日利息估算 ${money(estimate)}")
                 }
                 Text(money(snapshot.balance(wallet)), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
             }
@@ -356,39 +387,71 @@ private fun TrendLine(values: List<Long>) {
 @Composable
 private fun EntriesPage(snapshot: LedgerSnapshot, selected: String?, select: (String?) -> Unit, edit: (Entry) -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
+    var category by rememberSaveable { mutableStateOf("") }
     var monthOffset by rememberSaveable { mutableStateOf(0) }
     var showReport by rememberSaveable { mutableStateOf(false) }
     var allMonths by rememberSaveable { mutableStateOf(false) }
+    var rangeStart by rememberSaveable { mutableStateOf<Long?>(null) }
+    var rangeEnd by rememberSaveable { mutableStateOf<Long?>(null) }
+    var choosingRange by rememberSaveable { mutableStateOf(false) }
     val month = YearMonth.from(today()).plusMonths(monthOffset.toLong())
     val wallets = snapshot.wallets.associateBy(Wallet::id)
-    val rows = if (allMonths) snapshot.entries else snapshot.monthly(month)
+    val range = rangeStart?.let { start -> rangeEnd?.let { end -> start..end } }
+    val rows = when {
+        range != null -> snapshot.entries.filter { it.day in range }
+        allMonths -> snapshot.entries
+        else -> snapshot.monthly(month)
+    }
     val filtered = rows.filter { entry ->
         val accountMatch = selected == null || entry.walletId == selected || entry.toId == selected
         val haystack = listOf(entry.category, entry.note, wallets[entry.walletId]?.name.orEmpty(),
             wallets[entry.toId]?.name.orEmpty(), Kind.valueOf(entry.kind).label, amountText(entry.amount))
-        accountMatch && haystack.any { it.contains(query.trim(), ignoreCase = true) }
+        accountMatch && (category.isEmpty() || entry.category == category) &&
+            haystack.any { it.contains(query.trim(), ignoreCase = true) }
     }
     LazyColumn(contentPadding = PaddingValues(start = 22.dp, end = 22.dp, bottom = 100.dp)) {
         item {
-            OutlinedTextField(query, { query = it }, label = { Text("搜索备注、分类、账户或金额") },
+            OutlinedTextField(query, { query = it }, label = { Text("搜索收付款方、备注或金额") },
                 singleLine = true, modifier = Modifier.fillMaxWidth())
             Choice("账户", selected.orEmpty(), listOf("" to "所有账户") + snapshot.wallets.map { it.id to it.name }) {
                 select(it.ifEmpty { null })
             }
+            val choices = (categories + snapshot.entries.map(Entry::category)).filter(String::isNotBlank).distinct()
+            Choice("分类", category, listOf("" to "所有分类") + choices.map { it to it }) { category = it }
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Text(if (allMonths) "全部月份" else "${month.year} 年 ${month.monthValue} 月",
-                    style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                TextButton(onClick = { allMonths = false; monthOffset-- }, enabled = month.year > 1900) { Text("上月") }
-                TextButton(onClick = { allMonths = false; monthOffset++ }, enabled = !allMonths && monthOffset < 0) { Text("下月") }
+                if (range != null) {
+                    Text("${LocalDate.ofEpochDay(range.first)} 至 ${LocalDate.ofEpochDay(range.last)}",
+                        style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                    TextButton(onClick = { rangeStart = null; rangeEnd = null }) { Text("清除") }
+                } else {
+                    Text(if (allMonths) "全部月份" else "${month.year} 年 ${month.monthValue} 月",
+                        style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    TextButton(onClick = { allMonths = false; monthOffset-- }, enabled = month.year > 1900) { Text("上月") }
+                    TextButton(onClick = { monthOffset++ }, enabled = !allMonths && monthOffset < 0) { Text("下月") }
+                }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 6.dp)) {
-                FilterChip(selected = allMonths, onClick = { allMonths = !allMonths }, label = { Text("全部月份") })
+                FilterChip(selected = range == null && allMonths, onClick = {
+                    allMonths = range != null || !allMonths
+                    rangeStart = null
+                    rangeEnd = null
+                }, label = { Text("全部月份") })
+                FilterChip(selected = range != null, onClick = { choosingRange = true }, label = { Text("日期范围") })
                 FilterChip(selected = showReport, onClick = { showReport = !showReport }, label = { Text("收支报告") })
             }
             if (showReport) Report(filtered)
             if (filtered.isEmpty()) EmptyBlock("没有符合条件的流水", "可以更改筛选条件，或添加一笔交易。")
         }
         items(filtered, key = { it.id }) { EntryRow(it, snapshot.wallets, edit) }
+    }
+    if (choosingRange) LedgerDateRange(
+        start = range?.first ?: month.atDay(1).toEpochDay(),
+        end = range?.last ?: minOf(month.atEndOfMonth(), today()).toEpochDay(),
+        close = { choosingRange = false }
+    ) { start, end ->
+        rangeStart = start
+        rangeEnd = end
+        choosingRange = false
     }
 }
 
@@ -455,17 +518,21 @@ private fun InboxPage(
                 val wallet = wallets.firstOrNull { it.id == item.walletHint }?.name
                 val kindLabel = when {
                     item.kind != Kind.TRANSFER.name -> Kind.valueOf(item.kind).label
-                    pair != null -> Kind.TRANSFER.label
                     item.direction < 0 -> "转出"
                     item.direction > 0 -> "转入"
                     else -> "转账"
                 }
                 Muted(listOfNotNull(kindLabel, dateAt(item.received).toString(), wallet).joinToString(" · "))
                 if (item.counterparty.isNotBlank()) Muted("交易对象：${item.counterparty}")
-                if (pair != null) Muted("发现相同金额的反向通知，可合并成一笔内部转账。")
+                if (pair != null) {
+                    val other = wallets.firstOrNull { it.id == pair.walletHint }?.name.orEmpty()
+                    val path = if (item.direction < 0) "$wallet → $other" else "$other → $wallet"
+                    Muted("可能是账户互转 · $path")
+                    TextButton(onClick = { confirm(item, pair) }) { Text("核对并合并") }
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { confirm(item, pair) }, enabled = wallets.isNotEmpty()) {
-                        Text(if (pair == null) "查看并入账" else "合并并入账")
+                    Button(onClick = { confirm(item, null) }, enabled = wallets.isNotEmpty()) {
+                        Text(if (pair == null) "查看并入账" else "单独入账")
                     }
                     TextButton(onClick = { ignore(item) }) { Text("忽略") }
                 }

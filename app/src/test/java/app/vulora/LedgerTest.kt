@@ -2,6 +2,7 @@ package app.vulora
 
 import org.junit.Assert.*
 import org.junit.Test
+import java.time.LocalDate
 import java.time.YearMonth
 import javax.crypto.AEADBadTagException
 
@@ -158,6 +159,38 @@ class LedgerTest {
         assertTrue(csv.contains("'=餐饮"))
         assertEquals(snapshot, decodeCsv(csv))
         assertThrows(IllegalArgumentException::class.java) { decodeCsv(csv + "\"unterminated") }
+    }
+
+    @Test fun recognizesTngOfficialEnglishPaymentPattern() {
+        val rule = SourceRule("TNG", true, wallet.id, true, "", "", "", true)
+        val match = parseBankText("You have received payment from Example Sdn Bhd : RM1,234.56", rule)
+        assertEquals(123_456L, match?.amount)
+        assertEquals(Kind.TRANSFER, match?.kind)
+        assertEquals("Example Sdn Bhd", match?.counterparty)
+        assertEquals(Kind.INCOME, match?.let { directEntryKind(rule, it) })
+    }
+
+    @Test fun interestUsesDatedWalletBalancesAndDoesNotPostEstimates() {
+        val account = bank.copy(opening = 100_000, interestBasisPoints = 365, interestStart = day, interestDays = 3)
+        val savings = wallet.copy(opening = 0)
+        val transfer = Entry("move", "TRANSFER", 40_000, bank.id, wallet.id, day + 1, "", "")
+        val credit = Entry("credit", "INTEREST", 10, bank.id, null, day, "利息", "")
+        val snapshot = LedgerSnapshot(listOf(account, savings), listOf(transfer, credit))
+        val projection = snapshot.interestDays(account, LocalDate.ofEpochDay(day + 1)).associateBy { it.day.toEpochDay() }
+        assertEquals(10L, projection[day]?.estimateSen)
+        assertEquals(10L, projection[day]?.creditedSen)
+        assertEquals(6L, projection[day + 1]?.estimateSen)
+        assertEquals(6L, projection[day + 2]?.estimateSen)
+        assertEquals(100_010L, snapshot.total())
+        assertEquals(snapshot, decodeCsv(encodeCsv(snapshot)))
+        assertNull(snapshot.interestDays(account.copy(name = "TNG GO+")).single().estimateSen)
+    }
+
+    @Test fun updateComparisonIsNumericAndExcludesPrereleases() {
+        assertTrue(newerVersion("0.10.0", "0.3.0"))
+        assertFalse(newerVersion("0.3.0", "0.3.0"))
+        assertFalse(newerVersion("0.2.99", "0.3.0"))
+        assertFalse(newerVersion("0.4.0-beta", "0.3.0"))
     }
 
     @Test fun encryptedBackupAuthenticatesHeaderAndContents() {

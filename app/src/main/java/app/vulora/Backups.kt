@@ -145,7 +145,9 @@ private fun InputStream.readBounded(): ByteArray {
 private fun encodeJson(snapshot: LedgerSnapshot): ByteArray {
     val wallets = JSONArray()
     snapshot.wallets.forEach {
-        wallets.put(JSONObject().put("id", it.id).put("name", it.name).put("type", it.type).put("openingSen", it.opening))
+        wallets.put(JSONObject().put("id", it.id).put("name", it.name).put("type", it.type).put("openingSen", it.opening)
+            .put("interestBasisPoints", it.interestBasisPoints).put("interestStart", it.interestStart)
+            .put("interestDays", it.interestDays))
     }
     val entries = JSONArray()
     snapshot.entries.forEach {
@@ -167,7 +169,8 @@ private fun decodeJson(data: ByteArray): LedgerSnapshot {
     return LedgerSnapshot(
         List(wallets.length()) { i ->
             val item = wallets.getJSONObject(i)
-            Wallet(item.getString("id"), item.getString("name"), item.getString("type"), item.get("openingSen").toString().toLong())
+            Wallet(item.getString("id"), item.getString("name"), item.getString("type"), item.get("openingSen").toString().toLong(),
+                item.optInt("interestBasisPoints"), item.optLong("interestStart"), item.optInt("interestDays"))
         },
         List(entries.length()) { i ->
             val item = entries.getJSONObject(i)
@@ -179,19 +182,25 @@ private fun decodeJson(data: ByteArray): LedgerSnapshot {
 }
 
 private val csvHeader = listOf("vulora_v1_myr", "id", "name", "type", "opening_sen", "amount_sen", "wallet_id", "to_id", "epoch_day", "category", "note")
+private val csvInterestHeader = listOf("vulora_v2_myr") + csvHeader.drop(1) +
+    listOf("interest_basis_points", "interest_start", "interest_days")
 
 fun encodeCsv(snapshot: LedgerSnapshot): String = buildString {
     fun row(fields: List<String>) {
         append(fields.joinToString(",") { field -> "\"" + field.replace("\"", "\"\"") + "\"" })
         append("\r\n")
     }
-    row(csvHeader)
+    val includesInterest = snapshot.wallets.any { it.interestBasisPoints != 0 }
+    row(if (includesInterest) csvInterestHeader else csvHeader)
     snapshot.wallets.forEach {
-        row(listOf("WALLET", it.id, spreadsheetText(it.name), it.type, it.opening.toString(), "", "", "", "", "", ""))
+        val fields = listOf("WALLET", it.id, spreadsheetText(it.name), it.type, it.opening.toString(), "", "", "", "", "", "")
+        row(if (includesInterest) fields + listOf(it.interestBasisPoints.toString(), it.interestStart.toString(),
+            it.interestDays.toString()) else fields)
     }
     snapshot.entries.forEach {
-        row(listOf(it.kind, it.id, "", "", "", it.amount.toString(), it.walletId, it.toId.orEmpty(),
-            it.day.toString(), spreadsheetText(it.category), spreadsheetText(it.note)))
+        val fields = listOf(it.kind, it.id, "", "", "", it.amount.toString(), it.walletId, it.toId.orEmpty(),
+            it.day.toString(), spreadsheetText(it.category), spreadsheetText(it.note))
+        row(if (includesInterest) fields + listOf("", "", "") else fields)
     }
 }
 
@@ -201,13 +210,17 @@ private fun spreadsheetText(value: String): String =
 
 fun decodeCsv(text: String): LedgerSnapshot {
     val records = csvRows(text.removePrefix("\uFEFF"))
-    require(records.firstOrNull() == csvHeader) { "请选择 vulora 导出的 CSV 文件。" }
+    val header = records.firstOrNull() ?: error("请选择 vulora 导出的 CSV 文件。")
+    require(header == csvHeader || header == csvInterestHeader) { "请选择 vulora 导出的 CSV 文件。" }
+    val includesInterest = header == csvInterestHeader
     val wallets = mutableListOf<Wallet>()
     val entries = mutableListOf<Entry>()
     for (row in records.drop(1)) {
-        require(row.size == csvHeader.size) { "CSV 列数不正确。" }
+        require(row.size == header.size) { "CSV 列数不正确。" }
         if (row[0] == "WALLET") {
-            wallets += Wallet(row[1], row[2].removePrefix("'"), row[3], row[4].toLong())
+            val wallet = Wallet(row[1], row[2].removePrefix("'"), row[3], row[4].toLong())
+            wallets += if (includesInterest) wallet.copy(interestBasisPoints = row[11].toInt(),
+                interestStart = row[12].toLong(), interestDays = row[13].toInt()) else wallet
         } else {
             entries += Entry(row[1], row[0], row[5].toLong(), row[6], row[7].ifEmpty { null },
                 row[8].toLong(), row[9].removePrefix("'"), row[10].removePrefix("'"))

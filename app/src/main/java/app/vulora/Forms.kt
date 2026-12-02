@@ -3,6 +3,8 @@ package app.vulora
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -112,6 +114,31 @@ private fun AmountField(value: String, label: String, change: (String) -> Unit) 
 }
 
 @Composable
+fun LedgerDateRange(start: Long, end: Long, close: () -> Unit, select: (Long, Long) -> Unit) {
+    var first by rememberSaveable { mutableStateOf(LocalDate.ofEpochDay(start).toString()) }
+    var last by rememberSaveable { mutableStateOf(LocalDate.ofEpochDay(end).toString()) }
+    val from = ledgerDate(first)
+    val through = ledgerDate(last)
+    Editor("筛选日期范围", from != null && through != null && from <= through, false, close, {
+        if (from != null && through != null) select(from.toEpochDay(), through.toEpochDay())
+    }) {
+        DateText("开始日期", first) { first = it }
+        DateText("结束日期", last) { last = it }
+    }
+}
+
+private fun ledgerDate(value: String): LocalDate? =
+    runCatching { LocalDate.parse(value) }.getOrNull()?.takeIf {
+        it in LocalDate.of(1900, 1, 1)..today()
+    }
+
+@Composable
+private fun DateText(label: String, value: String, change: (String) -> Unit) {
+    OutlinedTextField(value, { if (it.length <= 10) change(it) }, label = { Text(label) },
+        placeholder = { Text("YYYY-MM-DD") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+}
+
+@Composable
 fun AccountEditor(wallet: Wallet?, busy: Boolean, close: () -> Unit, save: (Wallet) -> Unit) {
     var name by rememberSaveable { mutableStateOf(wallet?.name.orEmpty()) }
     var type by rememberSaveable { mutableStateOf(wallet?.type ?: WalletType.BANK.name) }
@@ -119,7 +146,11 @@ fun AccountEditor(wallet: Wallet?, busy: Boolean, close: () -> Unit, save: (Wall
     var preset by rememberSaveable { mutableStateOf("") }
     val amount = parseSen(opening)
     Editor(if (wallet == null) "添加账户" else "编辑账户", name.isNotBlank() && amount != null, busy, close, {
-        if (amount != null) save(Wallet(wallet?.id ?: id(), name.trim(), type, amount))
+        if (amount != null) {
+            val updated = wallet?.copy(name = name.trim(), type = type, opening = amount)
+                ?: Wallet(id(), name.trim(), type, amount)
+            save(updated)
+        }
     }) {
         if (wallet == null) {
             Choice("账户模板", preset, listOf("" to "自定义") + presets.map { it.first to it.first }) { selected ->
@@ -133,6 +164,58 @@ fun AccountEditor(wallet: Wallet?, busy: Boolean, close: () -> Unit, save: (Wall
         AmountField(opening, "期初余额") { opening = it }
         if (wallet != null) Muted("期初余额是开始记账时的金额。要匹配今天的实际余额，可使用账户里的「校准余额」。")
     }
+}
+
+@Composable
+fun InterestEditor(wallet: Wallet, busy: Boolean, close: () -> Unit, save: (Wallet) -> Unit) {
+    var rate by rememberSaveable { mutableStateOf(wallet.interestBasisPoints.takeIf { it > 0 }?.let { amountText(it.toLong()) }.orEmpty()) }
+    var first by rememberSaveable { mutableStateOf(wallet.interestStart.takeIf { wallet.interestDays > 0 }
+        ?.let(LocalDate::ofEpochDay)?.toString() ?: today().toString()) }
+    var duration by rememberSaveable { mutableStateOf((wallet.interestDays.takeIf { it > 0 } ?: 30).toString()) }
+    val basisPoints = parseSen(rate)?.takeIf { it in 0..10_000 }?.toInt()
+    val start = ledgerDate(first)
+    val days = duration.toIntOrNull()?.takeIf { it in 1..365 }
+    Editor("设置利息估算", basisPoints == 0 || basisPoints != null && start != null && days != null, busy, close, {
+        if (basisPoints == 0) save(wallet.copy(interestBasisPoints = 0, interestStart = 0, interestDays = 0))
+        else if (basisPoints != null && start != null && days != null) {
+            save(wallet.copy(interestBasisPoints = basisPoints, interestStart = start.toEpochDay(), interestDays = days))
+        }
+    }) {
+        OutlinedTextField(rate, { if (it.length <= 6) rate = it }, label = { Text("年利率") }, suffix = { Text("%") },
+            supportingText = { Text("填 0 可关闭估算") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            modifier = Modifier.fillMaxWidth(), singleLine = true)
+        DateText("生效日期", first) { first = it }
+        OutlinedTextField(duration, { if (it.length <= 3) duration = it }, label = { Text("估算天数（1–365）") },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            modifier = Modifier.fillMaxWidth(), singleLine = true)
+        Muted("根据每日账面余额估算。请按银行当期利率填写，实际利息可记为「利息」流水。")
+    }
+}
+
+@Composable
+fun InterestStatement(wallet: Wallet, days: List<DailyInterest>, close: () -> Unit, edit: () -> Unit) {
+    val now = today()
+    val ordered = days.filter { it.day <= now } + days.filter { it.day > now }.asReversed()
+    VuloraDialog(onDismissRequest = close, title = "${wallet.name} · 每日利息", text = {
+        if (days.isEmpty()) {
+            Text(if (wallet.isGoPlus()) "GO+ 收益每天浮动，可通过「记一笔 → 利息」登记已收到的收益。"
+                else "输入年利率可查看每日估算。已记入账本的利息也会显示在这里。")
+        } else LazyColumn(Modifier.fillMaxWidth().heightIn(max = 360.dp)) {
+            items(ordered, key = { it.day.toEpochDay() }) { day ->
+                Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                    Text(day.day.toString(), style = MaterialTheme.typography.titleSmall)
+                    day.estimateSen?.let { Muted("${if (day.day > now) "预估" else "估算"} ${money(it)}") }
+                    day.creditedSen?.let { Muted("已入账 ${money(it)}") }
+                }
+                HorizontalDivider()
+            }
+        }
+    }, confirmButton = {
+        if (wallet.isGoPlus()) TextButton(onClick = close) { Text("关闭") }
+        else Button(onClick = edit) { Text("设置估算") }
+    }, dismissButton = if (wallet.isGoPlus()) null else {
+        { TextButton(onClick = close) { Text("关闭") } }
+    })
 }
 
 @Composable
@@ -150,7 +233,7 @@ fun CalibrationEditor(wallet: Wallet, balance: Long, busy: Boolean, close: () ->
 @Composable
 fun EntryEditor(
     existing: Entry?, pending: InboxItem?, paired: InboxItem?, wallets: List<Wallet>, busy: Boolean,
-    close: () -> Unit, delete: (Entry) -> Unit, save: (Entry) -> Unit
+    close: () -> Unit, delete: (Entry) -> Unit, undo: ((Entry) -> Unit)?, save: (Entry) -> Unit
 ) {
     val incomingTransfer = pending?.kind == Kind.TRANSFER.name && pending.direction == 1
     val fromHint = if (incomingTransfer && paired != null) paired.walletHint else pending?.walletHint
@@ -178,11 +261,6 @@ fun EntryEditor(
     val validAmount = if (kind == Kind.ADJUST) value != null && value != 0L else value != null && value > 0
     val fromValid = wallets.any { it.id == from }
     val toValid = kind != Kind.TRANSFER || from != to && wallets.any { it.id == to }
-    val possibleKinds = when {
-        existing?.kind == Kind.ADJUST.name -> listOf(Kind.ADJUST)
-        paired != null -> listOf(Kind.TRANSFER)
-        else -> Kind.entries.filter { it != Kind.ADJUST }
-    }
 
     Editor(if (existing != null) "编辑流水" else if (pending != null) "确认交易" else "记一笔",
         validAmount && fromValid && toValid, busy, close, {
@@ -197,30 +275,40 @@ fun EntryEditor(
                 else -> "请核对转账方向并选择交易类型。"
             })
         }
-        Choice("交易类型", kind.name, possibleKinds.map { it.name to it.label }) { next ->
-            val previous = kind
-            kind = Kind.valueOf(next)
-            if (category == defaultCategory(previous)) category = defaultCategory(kind)
-            if (incomingTransfer && paired == null) {
-                if (kind == Kind.TRANSFER && from == to) from = ""
-                if (previous == Kind.TRANSFER && kind != Kind.TRANSFER) from = to
+        if (paired != null) {
+            Text(money(paired.amount), style = MaterialTheme.typography.titleLarge)
+            val names = wallets.associateBy(Wallet::id)
+            Text("${names[from]?.name.orEmpty()} → ${names[to]?.name.orEmpty()}")
+        } else {
+            val kinds = if (existing?.kind == Kind.ADJUST.name) listOf(Kind.ADJUST) else Kind.entries.filter { it != Kind.ADJUST }
+            Choice("交易类型", kind.name, kinds.map { it.name to it.label }) { next ->
+                val previous = kind
+                kind = Kind.valueOf(next)
+                if (category == defaultCategory(previous)) category = defaultCategory(kind)
+                if (incomingTransfer) {
+                    if (kind == Kind.TRANSFER && from == to) from = ""
+                    if (previous == Kind.TRANSFER && kind != Kind.TRANSFER) from = to
+                }
             }
-        }
-        AmountField(amount, "金额") { amount = it }
-        Choice(if (kind == Kind.TRANSFER) "转出账户" else "账户", from, wallets.map { it.id to it.name }) { from = it }
-        if (pending != null && from.isBlank() && kind != Kind.TRANSFER) {
-            Muted("有多个可能的账户时，请选择这笔交易对应的账户。")
-        }
-        if (kind == Kind.TRANSFER) {
-            Choice("转入账户", to, wallets.filter { it.id != from }.map { it.id to it.name }) { to = it }
-            if (wallets.size < 2) Muted("内部转账需要两个账户。")
-        } else if (kind != Kind.ADJUST) {
-            Choice("分类", category, (categories + category).filter(String::isNotBlank).distinct().map { it to it }) { category = it }
+            AmountField(amount, "金额") { amount = it }
+            Choice(if (kind == Kind.TRANSFER) "转出账户" else "账户", from, wallets.map { it.id to it.name }) { from = it }
+            if (pending != null && from.isBlank() && kind != Kind.TRANSFER) {
+                Muted("有多个可能的账户时，请选择这笔交易对应的账户。")
+            }
+            if (kind == Kind.TRANSFER) {
+                Choice("转入账户", to, wallets.filter { it.id != from }.map { it.id to it.name }) { to = it }
+                if (wallets.size < 2) Muted("内部转账需要两个账户。")
+            } else if (kind != Kind.ADJUST) {
+                Choice("分类", category, (categories + category).filter(String::isNotBlank).distinct().map { it to it }) { category = it }
+            }
         }
         OutlinedTextField(note, { if (it.length <= 200) note = it }, label = { Text("备注") },
             modifier = Modifier.fillMaxWidth(), maxLines = 3)
         OutlinedButton(onClick = { datePicker = true }) { Text("日期  ${LocalDate.ofEpochDay(day)}") }
-        if (existing != null) ActionRow("删除此流水", destructive = true) { delete(existing) }
+        if (existing != null) {
+            if (undo != null) ActionRow("撤销自动入账", destructive = true) { undo(existing) }
+            else ActionRow("删除此流水", destructive = true) { delete(existing) }
+        }
     }
     if (datePicker) {
         val dateState = rememberDatePickerState(initialSelectedDateMillis = day * 86_400_000,
@@ -337,6 +425,8 @@ fun SettingsPage(
         if (model.busy) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 14.dp))
         Section("应用更新")
         Muted("当前版本 ${BuildConfig.VERSION_NAME}")
+        if (model.checkingUpdate) Muted("正在检查更新…")
+        else ActionRow("检查更新") { model.checkUpdate(manual = true) }
         ActionRow("在 GitHub 查看新版") {
             runCatching { uriHandler.openUri("https://github.com/yipj1202-oss/vulora/releases/latest") }
                 .onFailure { model.message("无法打开 GitHub，请检查手机是否有可用浏览器。") }
