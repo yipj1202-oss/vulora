@@ -1,0 +1,92 @@
+package app.vulora
+
+import org.junit.Assert.*
+import org.junit.Test
+import java.time.YearMonth
+import javax.crypto.AEADBadTagException
+
+class LedgerTest {
+    private val day = today().toEpochDay()
+    private val bank = Wallet("bank", "Maybank Savings", "BANK", 100_000L)
+    private val wallet = Wallet("wallet", "TNG eWallet", "WALLET", 4_000L)
+    private val rule = SourceRule("TNG", true, wallet.id, false, "", "", "")
+
+    @Test fun parsesSenWithoutFloatingPointOrSilentRounding() {
+        assertEquals(123_456L, parseSen("1,234.56"))
+        assertEquals(-1L, parseSen("-0.01"))
+        assertNull(parseSen("0.001"))
+        assertNull(parseSen("12,3"))
+        assertNull(parseSen("1E3"))
+    }
+
+    @Test fun transferChangesBothWalletsWithoutChangingAssetsOrIncome() {
+        val transfer = Entry("move", Kind.TRANSFER.name, 7_000L, bank.id, wallet.id, day, "", "转入钱包")
+        val snapshot = LedgerSnapshot(listOf(bank, wallet), listOf(transfer))
+        assertEquals(93_000L, snapshot.balance(bank))
+        assertEquals(11_000L, snapshot.balance(wallet))
+        assertEquals(104_000L, snapshot.total())
+        assertEquals(104_000L, snapshot.trend(YearMonth.from(today())).last())
+        assertEquals(0L, transfer.net())
+        assertFalse(transfer.isIncome())
+    }
+
+    @Test fun handlesIncomeRefundInterestAndAdjustmentSeparately() {
+        val rows = listOf(
+            Entry("coffee", "EXPENSE", 1_250L, bank.id, null, day, "餐饮", "咖啡"),
+            Entry("salary", "INCOME", 8_000L, bank.id, null, day, "薪资", ""),
+            Entry("interest", "INTEREST", 11L, bank.id, null, day, "利息", ""),
+            Entry("refund", "REFUND", 500L, bank.id, null, day, "退款", ""),
+            Entry("correction", "ADJUST", -1L, bank.id, null, day, "", "")
+        )
+        val snapshot = LedgerSnapshot(listOf(bank), rows)
+        validateSnapshot(snapshot)
+        assertEquals(107_260L, snapshot.total())
+        assertEquals(8_511L, rows.filter(Entry::isIncome).sumOf(Entry::amount))
+    }
+
+    @Test fun notificationRejectsCredentialsAndAmbiguousAmounts() {
+        assertNull(parseBankText("OTP to complete Payment successful RM12.50", rule))
+        assertNull(parseBankText("Payment successful RM12.50. Remaining RM45.00", rule))
+        assertNull(parseBankText("Payment failed RM12.50", rule))
+        assertNull(parseBankText("Payment successful RM12.500", rule))
+        val parsed = parseBankText("Payment successful RM12.50. Reference: A9Z551", rule)!!
+        assertEquals(1_250L, parsed.amount)
+        assertEquals(Kind.EXPENSE, parsed.kind)
+        assertEquals(
+            notificationId(BankSource.TNG, "first", 123L, parsed),
+            notificationId(BankSource.TNG, "updated", 124L, parsed)
+        )
+    }
+
+    @Test fun recognizesDirectionalTransfersAndRequiresAnUnambiguousPair() {
+        val incoming = parseBankText("Transfer received RM20.00", rule)!!
+        val outgoing = parseBankText("Transfer successful RM20.00", rule)!!
+        assertEquals(1, incoming.direction)
+        assertEquals(-1, outgoing.direction)
+        val debit = InboxItem("a", "MAE", 2_000L, "TRANSFER", -1, 100L, bank.id)
+        val credit = InboxItem("b", "TNG", 2_000L, "TRANSFER", 1, 101L, wallet.id)
+        assertEquals(credit, suggestedTransfer(debit, listOf(debit, credit)))
+        assertNull(suggestedTransfer(debit, listOf(debit, credit, credit.copy(id = "c"))))
+        assertNull(suggestedTransfer(credit, listOf(debit, credit, credit.copy(id = "c"))))
+        assertNull(suggestedTransfer(debit, listOf(debit, credit.copy(received = 600_000L))))
+    }
+
+    @Test fun csvRetainsQuotesNewlinesAndNonAsciiText() {
+        val note = "=餐饮, \"午饭\"\n第二行"
+        val entry = Entry("meal", "EXPENSE", 1_250L, bank.id, null, day, "餐饮", note)
+        val snapshot = LedgerSnapshot(listOf(bank, wallet), listOf(entry))
+        val csv = encodeCsv(snapshot)
+        assertTrue(csv.contains("'=餐饮"))
+        assertEquals(snapshot, decodeCsv(csv))
+        assertThrows(IllegalArgumentException::class.java) { decodeCsv(csv + "\"unterminated") }
+    }
+
+    @Test fun encryptedBackupAuthenticatesHeaderAndContents() {
+        val password = "a-portable-vault".toCharArray()
+        val data = "vulora 加密备份".encodeToByteArray()
+        val encrypted = PortableBackup.encrypt(data, password)
+        assertArrayEquals(data, PortableBackup.decrypt(encrypted, password))
+        encrypted[encrypted.lastIndex] = (encrypted.last().toInt() xor 1).toByte()
+        assertThrows(AEADBadTagException::class.java) { PortableBackup.decrypt(encrypted, password) }
+    }
+}
