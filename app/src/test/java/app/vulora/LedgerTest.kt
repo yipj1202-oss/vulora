@@ -59,6 +59,31 @@ class LedgerTest {
         )
     }
 
+    @Test fun recognizesMaeScanAndPayAsAnOutgoingExpense() {
+        val mae = rule.copy(source = "MAE", walletId = bank.id)
+        val alert = "Maybank2u: Scan & Pay\nSuccessful payment of RM 13.45 to SAMPLE SHOP"
+        val match = requireNotNull(parseBankText(alert, mae))
+        assertEquals(1_345L, match.amount)
+        assertEquals(Kind.EXPENSE, match.kind)
+        assertEquals(-1, match.direction)
+        assertEquals("SAMPLE SHOP", match.counterparty)
+        assertNull(directEntryKind(mae, match))
+        assertEquals(Kind.EXPENSE, directEntryKind(mae.copy(automatic = true), match))
+        assertNull(parseBankText(alert, rule))
+        assertNull(parseBankText(alert.replace("Scan & Pay", "Notice"), mae))
+    }
+
+    @Test fun maeScanAndPayDoesNotAcceptNonfinalOrAmbiguousAlerts() {
+        val mae = rule.copy(source = "MAE", walletId = bank.id)
+        val title = "Maybank2u: Scan & Pay\n"
+        val success = "Successful payment of RM 13.45 to SAMPLE SHOP"
+        assertNull(parseBankText(title + "Unsuccessful payment of RM 13.45 to SAMPLE SHOP", mae))
+        assertNull(parseBankText(title + "Pending payment of RM 13.45 to SAMPLE SHOP", mae))
+        assertNull(parseBankText(title + success + "\nPlease approve this transaction via Secure2u", mae))
+        assertNull(parseBankText(title + success + "\nBalance: RM 50.00", mae))
+        assertNull(parseBankText(title + success.replace("13.45", "13.456"), mae))
+    }
+
     @Test fun recognizesDirectionalTransfersAndRequiresAnUnambiguousPair() {
         val incoming = parseBankText("Transfer received RM20.00", rule)!!
         val outgoing = parseBankText("Transfer successful RM20.00", rule)!!

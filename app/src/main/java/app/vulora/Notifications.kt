@@ -73,13 +73,18 @@ private val counterpartyPattern = Regex(
     """(?:$outgoingPartyMarker|$incomingPartyMarker|\b(?:paid(?:\s+$myrAmount)?\s+to|payment to|purchase at|dibayar kepada)\b|支付[给給]|付款[给給]|收款人[：:]|付款方[：:]|$myrAmount\s*[给給])\s*(?<party>[^\r\n，,。；;]+)""",
     RegexOption.IGNORE_CASE
 )
+// MAE Scan & Pay uses the reversed subject "Successful payment of".
+private val maeScanAndPay = Regex(
+    """^maybank2u:[ \t]*scan[ \t]*&[ \t]*pay[ \t]*\r?\n[ \t]*successful\s+payment\s+of\s+$myrAmount\s+to\s+(?<party>[^\r\n，,。；;]+)""",
+    setOf(RegexOption.IGNORE_CASE, RegexOption.MULTILINE)
+)
 private val counterpartyTail = Regex(
     """(?:\s*[:：]\s*$myrAmount|支付[给給]|付款[给給]|[点點][击擊]|查看|[详詳]情|用[于於]\s*(?:[资資]金\s*)?[转轉][账帳賬]|\s+(?:tap|click|view|ref(?:erence)?|transaction id)\b|\s+on\s+\d|\s*\([+*\d][+*\d -]{3,}\))[\s\S]*$""",
     RegexOption.IGNORE_CASE
 )
 
-private fun extractCounterparty(text: String): String? {
-    return counterpartyPattern.findAll(text).mapNotNull { match ->
+private fun extractCounterparty(text: String, pattern: Regex = counterpartyPattern): String? {
+    return pattern.findAll(text).mapNotNull { match ->
         val candidate = match.groups["party"]?.value.orEmpty()
         candidate.replace(counterpartyTail, "").trim().trimEnd('.', '…', ':', '-', '—').trimEnd()
             .take(100).takeIf { it.any(Char::isLetter) && !amountPattern.containsMatchIn(it) }
@@ -93,8 +98,9 @@ fun parseBankText(raw: String, rule: SourceRule): BankMatch? {
     val amounts = amountPattern.findAll(text).mapNotNull { parseSen(it.groupValues[1]) }.distinct().toList()
     val amount = amounts.singleOrNull()?.takeIf { it > 0 } ?: return null
     val reference = referencePattern.find(text)?.groupValues?.get(1)
-    val counterparty = extractCounterparty(raw)
-    val builtInOut = spent.containsMatchIn(text)
+    val isMaeScanAndPay = rule.source == BankSource.MAE.name && maeScanAndPay.containsMatchIn(raw)
+    val counterparty = if (isMaeScanAndPay) extractCounterparty(raw, maeScanAndPay) else extractCounterparty(raw)
+    val builtInOut = isMaeScanAndPay || spent.containsMatchIn(text)
     val builtInIn = received.containsMatchIn(text)
     val isOut = builtInOut || rule.expenseText.isNotBlank() && text.contains(rule.expenseText.trim().lowercase(Locale.ROOT))
     val isIn = builtInIn || rule.incomeText.isNotBlank() && text.contains(rule.incomeText.trim().lowercase(Locale.ROOT))
