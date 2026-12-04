@@ -12,6 +12,52 @@ class LedgerTest {
     private val wallet = Wallet("wallet", "TNG eWallet", "WALLET", 4_000L)
     private val rule = SourceRule("TNG", true, wallet.id, false, "", "", "")
 
+    @Test fun dailySpendingCountsOnlyPostedExpensesOnTheSelectedDay() {
+        val selected = LocalDate.of(2026, 7, 18)
+        val key = selected.toEpochDay()
+        val meal = Entry("meal", Kind.EXPENSE.name, 1400, bank.id, null, key, "餐饮", "")
+        val snapshot = LedgerSnapshot(listOf(bank, wallet), listOf(
+            meal,
+            meal.copy(id = "coffee", walletId = wallet.id, amount = 625),
+            meal.copy(id = "previous", day = key - 1, amount = 200),
+            meal.copy(id = "reload", kind = Kind.TRANSFER.name, toId = wallet.id, amount = 1000),
+            meal.copy(id = "refund", kind = Kind.REFUND.name, amount = 200),
+            meal.copy(id = "income", kind = Kind.INCOME.name, amount = 100),
+            meal.copy(id = "adjust", kind = Kind.ADJUST.name, amount = -35),
+        ))
+        assertEquals(DailySpending(2025, 2), snapshot.dailySpending(selected))
+        assertEquals(DailySpending(200, 1), snapshot.dailySpending(selected.minusDays(1)))
+        assertEquals(DailySpending(0, 0), snapshot.dailySpending(selected.plusDays(1)))
+        val malaysiaMidnight = java.time.Instant.parse("2026-07-17T16:00:00Z").toEpochMilli()
+        assertEquals(selected, dateAt(malaysiaMidnight))
+    }
+
+    @Test fun recognizesTngChineseMerchantDebitOnlyOnMatchingSource() {
+        val text = "付款至：SAMPLE SHOP\nSAMPLE SHOP: RM21.35 已从您的TNG eWallet中扣除。 商家参考编号123ABC"
+        val match = requireNotNull(parseBankText(text, rule))
+        assertEquals(2135L, match.amount)
+        assertEquals(Kind.EXPENSE, match.kind)
+        assertEquals("SAMPLE SHOP", match.counterparty)
+        assertTrue(match.certain)
+        assertNull(parseBankText(text, rule.copy(source = "MAE")))
+        assertNull(parseBankText(text.replace("中扣除", "中扣除失败"), rule))
+        assertNull(parseBankText("You've just earned 25 points! You paid RM21.35.", rule))
+    }
+
+    @Test fun recognizesMaeFundsReceivedButDoesNotAutoPostAnUnlabeledCredit() {
+        val mae = rule.copy(source = "MAE", walletId = bank.id, automatic = true, automaticTransfers = true)
+        val text = "Maybank2u: Funds Received\nYou've just received RM 12.35 in your account ending ***1234. REF: ABC123"
+        val match = requireNotNull(parseBankText(text, mae))
+        assertEquals(1235L, match.amount)
+        assertEquals(Kind.TRANSFER, match.kind)
+        assertEquals(1, match.direction)
+        assertNull(match.counterparty)
+        assertNull(directEntryKind(mae, match))
+        assertNull(parseBankText(text, rule))
+        assertNull(parseBankText(text.replace("You've just received", "You may receive"), mae))
+        assertNull(parseBankText("$text\nBalance: RM55.00", mae))
+    }
+
     @Test fun publicBankCardSmsUsesChargeRatherThanSmsPrefixAndRequiresReview() {
         val smsRule = rule.copy(source = BankSource.PBB_SMS.name, automatic = true)
         val parsed = parseBankText(

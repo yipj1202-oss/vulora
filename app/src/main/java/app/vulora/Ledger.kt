@@ -102,6 +102,14 @@ data class SourceRule(
     @ColumnInfo(defaultValue = "0") val automaticTransfers: Boolean = false
 )
 
+data class DailySpending(val amount: Long, val count: Int)
+
+fun LedgerSnapshot.dailySpending(day: LocalDate): DailySpending {
+    val target = day.toEpochDay()
+    val expenses = entries.filter { it.day == target && it.kind == Kind.EXPENSE.name }
+    return DailySpending(expenses.sumOf(Entry::amount), expenses.size)
+}
+
 data class LedgerSnapshot(val wallets: List<Wallet>, val entries: List<Entry>) {
     fun balance(wallet: Wallet) = wallet.opening + entries.sumOf { it.delta(wallet.id) }
     fun total() = wallets.sumOf { balance(it) }

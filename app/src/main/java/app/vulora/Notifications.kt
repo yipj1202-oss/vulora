@@ -96,6 +96,15 @@ private val maeScanAndPay = Regex(
     """^maybank2u:[ \t]*scan[ \t]*&[ \t]*pay[ \t]*\r?\n[ \t]*successful\s+payment\s+of\s+$myrAmount\s+to\s+(?<party>[^\r\n，,。；;]+)""",
     setOf(RegexOption.IGNORE_CASE, RegexOption.MULTILINE)
 )
+// Completed merchant debits and account credits, not rewards or balance notices.
+private val tngMerchantDebit = Regex(
+    """^(?<party>[^\r\n]{1,120}?)[：:]\s*$myrAmount\s*已[从從]您?的?\s*TNG\s+eWallet\s*中?扣除(?:[。.]|$)""",
+    setOf(RegexOption.IGNORE_CASE, RegexOption.MULTILINE)
+)
+private val maeFundsReceived = Regex(
+    """^maybank2u:\s*funds received[ \t]*\r?\n[ \t]*you['’]ve just received\s+$myrAmount\s+in your account ending\s+[*•x\d]+\b""",
+    setOf(RegexOption.IGNORE_CASE, RegexOption.MULTILINE)
+)
 private val counterpartyTail = Regex(
     """(?:\s*[:：]\s*$myrAmount|支付[给給]|付款[给給]|[点點][击擊]|查看|[详詳]情|用[于於]\s*(?:[资資]金\s*)?[转轉][账帳賬]|\s+(?:tap|click|view|ref(?:erence)?|transaction id)\b|\s+on\s+\d|\s*\([+*\d][+*\d -]{3,}\))[\s\S]*$""",
     RegexOption.IGNORE_CASE
@@ -118,8 +127,11 @@ fun parseBankText(raw: String, rule: SourceRule): BankMatch? {
     val amount = amounts.singleOrNull()?.takeIf { it > 0 } ?: return null
     val reference = referencePattern.find(text)?.groupValues?.get(1)
     val isMaeScanAndPay = rule.source == BankSource.MAE.name && maeScanAndPay.containsMatchIn(raw)
-    val counterparty = if (isMaeScanAndPay) extractCounterparty(raw, maeScanAndPay) else extractCounterparty(raw)
-    val builtInOut = isMaeScanAndPay || spent.containsMatchIn(text)
+    val isMaeFundsReceived = rule.source == BankSource.MAE.name && maeFundsReceived.containsMatchIn(raw)
+    val tngMerchant = if (rule.source == BankSource.TNG.name) extractCounterparty(raw, tngMerchantDebit) else null
+    val counterparty = if (isMaeScanAndPay) extractCounterparty(raw, maeScanAndPay)
+        else tngMerchant ?: extractCounterparty(raw)
+    val builtInOut = isMaeScanAndPay || tngMerchant != null || spent.containsMatchIn(text)
     val builtInIn = received.containsMatchIn(text)
     val isOut = builtInOut || rule.expenseText.isNotBlank() && text.contains(rule.expenseText.trim().lowercase(Locale.ROOT))
     val isIn = builtInIn || rule.incomeText.isNotBlank() && text.contains(rule.incomeText.trim().lowercase(Locale.ROOT))
@@ -137,6 +149,8 @@ fun parseBankText(raw: String, rule: SourceRule): BankMatch? {
         transferOut -> BankMatch(amount, Kind.TRANSFER, -1, false, reference, counterparty,
             completedTransfer = counterparty != null && successfulTransfer && !isIn)
         successfulTransfer && !isIn -> BankMatch(amount, Kind.TRANSFER, -1, false, reference, counterparty)
+        // An unlabeled credit could be an internal move. Do not post it as income automatically.
+        isMaeFundsReceived && !isOut -> BankMatch(amount, Kind.TRANSFER, 1, false, reference)
         isOut && !isIn && !incomeInterest && !incomeRefund -> BankMatch(amount, Kind.EXPENSE, -1, builtInOut || reference != null, reference, counterparty)
         isIn && !isOut && !incomeInterest && !incomeRefund -> BankMatch(amount, Kind.INCOME, 1, builtInIn || reference != null, reference, counterparty)
         else -> null

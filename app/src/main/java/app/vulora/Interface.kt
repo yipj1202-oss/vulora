@@ -296,6 +296,7 @@ private fun Overview(
     val trend = remember(snapshot, month) { snapshot.trend(month) }
     LazyColumn(contentPadding = PaddingValues(start = 22.dp, end = 22.dp, bottom = 100.dp)) {
         item { BalancePanel(snapshot.total(), trend, monthly, month) }
+        item { DailySpendingPanel(snapshot, day) }
         if (pending > 0) item {
             Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(14.dp),
                 modifier = Modifier.padding(top = 14.dp).fillMaxWidth().clickable(onClick = showInbox)) {
@@ -336,6 +337,29 @@ private fun Overview(
         item { Section("最近流水", if (snapshot.entries.isEmpty()) null else "全部流水", more) }
         if (snapshot.entries.isEmpty()) item { EmptyBlock("还没有流水", "支出、收入和内部转账会显示在这里。") }
         items(snapshot.entries.take(5), key = { it.id }) { entry -> EntryRow(entry, snapshot.wallets, edit) }
+    }
+}
+
+@Composable
+private fun DailySpendingPanel(snapshot: LedgerSnapshot, today: LocalDate) {
+    var daysBack by rememberSaveable { mutableStateOf(0) }
+    val day = today.minusDays(daysBack.toLong())
+    val spending = remember(snapshot, day) { snapshot.dailySpending(day) }
+    Surface(shape = RoundedCornerShape(14.dp), tonalElevation = 2.dp,
+        modifier = Modifier.fillMaxWidth().padding(top = 14.dp)) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+            Text("每日消费", style = MaterialTheme.typography.titleSmall)
+            Text(money(spending.amount), style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.SemiBold)
+            Muted("${spending.count} 笔已入账支出 · 不含内部转账及待确认")
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = { daysBack++ }, enabled = day > LocalDate.of(1900, 1, 1)) { Text("前一天") }
+                Text(if (daysBack == 0) "今天" else day.toString(), modifier = Modifier.weight(1f),
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    style = MaterialTheme.typography.bodyMedium)
+                TextButton(onClick = { daysBack-- }, enabled = daysBack > 0) { Text("后一天") }
+            }
+        }
     }
 }
 
