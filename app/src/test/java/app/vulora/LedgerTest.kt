@@ -12,6 +12,31 @@ class LedgerTest {
     private val wallet = Wallet("wallet", "TNG eWallet", "WALLET", 4_000L)
     private val rule = SourceRule("TNG", true, wallet.id, false, "", "", "")
 
+    @Test fun publicBankCardSmsUsesChargeRatherThanSmsPrefixAndRequiresReview() {
+        val smsRule = rule.copy(source = BankSource.PBB_SMS.name, automatic = true)
+        val parsed = parseBankText(
+            "RM0 PBB/PIBB:TQ for using your card ending 1234 at SAMPLE CAFE-MY KUALA LUMPUR RM47.80 05/02/26 17:05:24. For enquiry, pls call Public Bank.",
+            smsRule
+        )!!
+        assertEquals(4780L, parsed.amount)
+        assertEquals(Kind.EXPENSE, parsed.kind)
+        assertEquals("SAMPLE CAFE-MY KUALA LUMPUR", parsed.counterparty)
+        assertEquals(-1, parsed.direction)
+        assertNull(directEntryKind(smsRule, parsed.copy(certain = true)))
+    }
+
+    @Test fun publicBankCardSmsRejectsTruncatedNonTransactionAndAmbiguousMessages() {
+        val smsRule = rule.copy(source = BankSource.PBB_SMS.name)
+        val complete = "RM0 PBB/PIBB:TQ for using your card ending 1234 at SAMPLE CAFE RM1,234.56 05/02/26 17:05:24."
+        assertEquals(123456L, parseBankText(complete, smsRule)?.amount)
+        assertNull(parseBankText(complete.substringBefore("17:05"), smsRule))
+        assertNull(parseBankText(complete.replace("SAMPLE CAFE", "SAMPLE CAFE RM20"), smsRule))
+        assertNull(parseBankText("RM0 PBB/PIBB:Your OTP is 112233 for RM47.80.", smsRule))
+        assertNull(parseBankText("Forwarded: " + complete, smsRule))
+        assertNull(parseBankText(complete.replace("RM1,234.56", "RM0.00"), smsRule))
+        assertNull(parseBankText(complete, rule))
+    }
+
     @Test fun parsesSenWithoutFloatingPointOrSilentRounding() {
         assertEquals(123_456L, parseSen("1,234.56"))
         assertEquals(-1L, parseSen("-0.01"))

@@ -3,6 +3,7 @@ package app.vulora
 import android.app.Notification
 import android.content.ComponentName
 import android.content.Context
+import android.provider.Telephony
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import kotlinx.coroutines.CoroutineScope
@@ -17,10 +18,11 @@ import java.security.MessageDigest
 import java.util.Locale
 import kotlin.math.abs
 
-enum class BankSource(val packageName: String, val label: String, val walletNames: Set<String>) {
+enum class BankSource(val packageName: String?, val label: String, val walletNames: Set<String>) {
     MAE("com.maybank2u.life", "Maybank / MAE", setOf("maybank", "maybanksavings", "mae", "maewallet")),
     TNG("my.com.tngdigital.ewallet", "Touch ’n Go eWallet", setOf("tng", "tngewallet", "touchngoewallet")),
-    RYT("my.rytbank.app", "Ryt Bank", setOf("ryt", "rytbank"))
+    RYT("my.rytbank.app", "Ryt Bank", setOf("ryt", "rytbank")),
+    PBB_SMS(null, "Public Bank 刷卡短信", setOf("publicbank", "publicbank学费账户", "pbb", "pibb"))
 }
 
 fun suggestedNotificationWallet(item: InboxItem, wallets: List<Wallet>, rule: SourceRule?): String? {
@@ -48,6 +50,22 @@ private val nonTransaction = Regex(
 )
 private const val myrAmount = """(?<![a-z0-9_])(?:myr|rm)\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?)(?!\d|[.,]\d)"""
 private val amountPattern = Regex(myrAmount, RegexOption.IGNORE_CASE)
+// RM0 is the SMS service prefix, not the card charge.
+private val publicBankSmsPrefix = Regex("""^RM0\s+PBB/PIBB:""", RegexOption.IGNORE_CASE)
+private val publicBankCardSms = Regex(
+    """^RM0\s+PBB/PIBB:\s*TQ for using your card ending [0-9]{4}\s+at\s+(?<merchant>[^\r\n]{1,160}?)\s+$myrAmount\s+[0-9]{2}/[0-9]{2}/[0-9]{2,4}\s+[0-9]{2}:[0-9]{2}:[0-9]{2}\.?\s*(?:For enquiry,?\s+pls call Public Bank\.?\s*)?$""",
+    RegexOption.IGNORE_CASE
+)
+
+private fun parsePublicBankCardSms(raw: String): BankMatch? {
+    val match = publicBankCardSms.matchEntire(raw.trim()) ?: return null
+    val merchant = match.groups["merchant"]?.value?.trim()?.takeIf {
+        it.any(Char::isLetter) && !amountPattern.containsMatchIn(it)
+    } ?: return null
+    val amount = parseSen(match.groupValues[2])?.takeIf { it > 0 } ?: return null
+    return BankMatch(amount, Kind.EXPENSE, -1, false, null, merchant)
+}
+
 fun containsMyrAmount(text: String) = amountPattern.containsMatchIn(text)
 private val futureReceipt = Regex("""\b(?:you (?:will|may) receive|anda akan menerima)\s+$myrAmount|[将將]收到\s*$myrAmount""")
 private val referencePattern = Regex("""\b(?:transaction id|reference(?: no\.?)?|rujukan)\s*[:#]\s*([a-z0-9-]{6,60})\b""", RegexOption.IGNORE_CASE)
@@ -95,6 +113,7 @@ fun parseBankText(raw: String, rule: SourceRule): BankMatch? {
     val text = raw.lowercase(Locale.ROOT)
     if (credential.containsMatchIn(text) || nonTransaction.containsMatchIn(text) || futureReceipt.containsMatchIn(text)) return null
     if (rule.requiredText.isNotBlank() && !text.contains(rule.requiredText.trim().lowercase(Locale.ROOT))) return null
+    if (rule.source == BankSource.PBB_SMS.name) return parsePublicBankCardSms(raw)
     val amounts = amountPattern.findAll(text).mapNotNull { parseSen(it.groupValues[1]) }.distinct().toList()
     val amount = amounts.singleOrNull()?.takeIf { it > 0 } ?: return null
     val reference = referencePattern.find(text)?.groupValues?.get(1)
@@ -133,7 +152,7 @@ fun notificationId(source: BankSource, key: String, posted: Long, match: BankMat
 const val transferPairWindow = 5 * 60 * 1000L
 
 fun directEntryKind(rule: SourceRule, match: BankMatch): Kind? {
-    if (!rule.enabled || !rule.automatic || rule.walletId == null) return null
+    if (rule.source == BankSource.PBB_SMS.name || !rule.enabled || !rule.automatic || rule.walletId == null) return null
     if (match.kind != Kind.TRANSFER) return match.kind.takeIf { match.certain }
     if (!rule.automaticTransfers || !match.completedTransfer) return null
     return when (match.direction) {
@@ -242,19 +261,31 @@ class BankNotificationService : NotificationListenerService() {
         }
     }
 
-    private fun sourceFor(item: StatusBarNotification): BankSource? =
-        BankSource.entries.firstOrNull { it.packageName == item.packageName }
-            ?.takeUnless { item.notification.flags and Notification.FLAG_GROUP_SUMMARY != 0 }
+    private fun sourceFor(item: StatusBarNotification): BankSource? {
+        if (item.notification.flags and Notification.FLAG_GROUP_SUMMARY != 0) return null
+        BankSource.entries.firstOrNull { it.packageName == item.packageName }?.let { return it }
+        // Only the default SMS app is eligible; never request SMS inbox access.
+        if (item.packageName != Telephony.Sms.getDefaultSmsPackage(this)) return null
+        return BankSource.PBB_SMS.takeIf {
+            notificationBody(item).trimStart().let(publicBankSmsPrefix::containsMatchIn)
+        }
+    }
+
+    private fun notificationBody(item: StatusBarNotification): String {
+        val extras = item.notification.extras
+        return (extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.takeIf { it.isNotBlank() }
+            ?: extras.getCharSequence(Notification.EXTRA_TEXT)?.takeIf { it.isNotBlank() }
+            ?: extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)?.joinToString("\n"))
+            ?.toString().orEmpty()
+    }
 
     private suspend fun capture(source: BankSource, item: StatusBarNotification, allowAutomatic: Boolean): CaptureResult {
         val result = try {
             (application as VuloraApplication).ledger.capture(source, item.key, item.postTime, allowAutomatic) {
-                val extras = item.notification.extras
-                val body = extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.takeIf { it.isNotBlank() }
-                    ?: extras.getCharSequence(Notification.EXTRA_TEXT)?.takeIf { it.isNotBlank() }
-                    ?: extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)?.joinToString("\n")
-                listOfNotNull(extras.getCharSequence(Notification.EXTRA_TITLE)?.toString(), body?.toString())
-                    .distinct().joinToString("\n")
+                val body = notificationBody(item)
+                if (source == BankSource.PBB_SMS) body
+                else listOfNotNull(item.notification.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString(),
+                    body.takeIf { it.isNotBlank() }).distinct().joinToString("\n")
             }
         } catch (cancelled: CancellationException) {
             throw cancelled

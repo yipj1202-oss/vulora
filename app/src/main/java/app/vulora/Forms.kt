@@ -407,7 +407,7 @@ fun SettingsPage(
                         }
                     }
                 }
-                Muted(if (rule?.enabled != true) "未启用" else if (rule.automatic) "直接入账" else "手动确认")
+                Muted(if (rule?.enabled != true) "未启用" else if (source != BankSource.PBB_SMS && rule.automatic) "直接入账" else "手动确认")
             }
             HorizontalDivider()
         }
@@ -486,16 +486,19 @@ private fun RuleEditor(source: BankSource, rule: SourceRule?, wallets: List<Wall
     var expense by rememberSaveable { mutableStateOf(rule?.expenseText.orEmpty()) }
     var income by rememberSaveable { mutableStateOf(rule?.incomeText.orEmpty()) }
     Editor(source.label, true, busy, close, {
-        val direct = enabled && wallet.isNotEmpty() && automatic
+        val direct = source != BankSource.PBB_SMS && enabled && wallet.isNotEmpty() && automatic
         save(SourceRule(source.name, enabled, wallet.ifBlank { null }, direct,
             required.trim(), expense.trim(), income.trim(), direct && automaticTransfers))
     }) {
-        Toggle("处理交易通知", "只处理这个 App 的候选交易。", enabled, { enabled = it })
+        Toggle("处理交易通知", if (source == BankSource.PBB_SMS) "只识别默认短信应用中的 Public Bank 刷卡提醒。"
+            else "只处理这个 App 的候选交易。", enabled, { enabled = it })
         Choice("对应账户", wallet, listOf("" to "按名称预选") + wallets.map { it.id to it.name }) {
             wallet = it
             if (wallet.isBlank()) { automatic = false; automaticTransfers = false }
         }
-        if (enabled && wallet.isNotBlank()) {
+        if (enabled && source == BankSource.PBB_SMS) {
+            Muted("刷卡短信只进入待确认，不会直接入账。")
+        } else if (enabled && wallet.isNotBlank()) {
             Toggle("直接入账", "符合规则的收支会直接写入所选账户。", automatic) {
                 automatic = it
                 if (!it) automaticTransfers = false
@@ -507,7 +510,7 @@ private fun RuleEditor(source: BankSource, rule: SourceRule?, wallets: List<Wall
         } else if (enabled) {
             Muted("选择对应账户后可开启直接入账。")
         }
-        if (enabled) {
+        if (enabled && source != BankSource.PBB_SMS) {
             Muted("关键词按原文匹配，留空可使用内置规则。")
             Keyword("通知必须包含", required) { required = it }
             Keyword("额外的支出关键词", expense) { expense = it }

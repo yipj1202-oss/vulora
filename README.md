@@ -4,7 +4,7 @@
 
 ## 开始使用
 
-1. 在概览添加账户。内置 Maybank Savings、Public Bank 学费账户、MAE Wallet、MAE Tabung、Ryt Bank、Ryt Save Pocket、TNG eWallet、TNG GO+ 和 Cash 模板，也可自定义账户。Public Bank 可先手动记账；目前未接入其通知自动识别。
+1. 在概览添加账户。内置 Maybank Savings、Public Bank 学费账户、MAE Wallet、MAE Tabung、Ryt Bank、Ryt Save Pocket、TNG eWallet、TNG GO+ 和 Cash 模板，也可自定义账户。Public Bank 可手动记账，也可单独启用刷卡短信识别。
 2. 点「记一笔」添加支出、收入、退款、利息或内部转账。两边都属于你的转账只填一次。实际余额有差额时，从账户菜单选择「校准余额」。
 3. 在流水页按账户、日期范围、分类和关键词查询。学费可选「教育」或 Public Bank 学费账户，账单可选「账单」。收付款方可按备注搜索。收支报告汇总筛选结果。
 4. 在「设置 → 通知记账」允许读取银行通知，按 App 启用并选择对应账户。确认时优先预选已绑定的账户，未绑定时只预选唯一名称匹配。可开启「直接入账」，也可选择是否把明确的汇款按支出或收入直接入账。常在自己的账户之间转账时，保留汇款待确认，便于把金额相同、方向相反的候选合并成内部转账。
@@ -15,6 +15,8 @@
 首页显示本地账面余额。通知服务连接时也会补读通知栏里最近 24 小时仍可读取的通知，符合规则的旧通知进入「待确认」。实际通知格式、哪些字段可读、ColorOS 后台行为都需要在用户的 OPPO 手机验证。银行余额、历史交易、股票和 EPF 不接外部接口。
 
 ### 通知措辞来源
+
+- **Public Bank 刷卡短信**：识别 PBB/PIBB 的已完成刷卡格式，跳过短信服务前缀 RM0。使用现有 Android 通知监听，只匹配系统默认短信应用（[Android API 参考](https://developer.android.com/reference/android/provider/Telephony.Sms#getDefaultSmsPackage(android.content.Context))），不新增短信读取权限、第三方依赖或联网同步。候选只进待确认；不存卡号或短信原文。回归测试使用合成数据，仍需验证 OPPO 的短信通知是否提供完整正文。
 
 - **TNG eWallet**：中文「汇款成功」「已成功汇款到」和「已收到 RM … 来自 … 用于资金转账」来自脱敏后的真机样式。英文转出通知参照 [Duitful 的 TNG 修复记录](https://www.duitful.app/changelog/)，英文收款的付款方在金额前的写法来自 [TNG 官方薪资入账手册第 11 页](https://www.tngdigital.com.my/assets/images/foreign-worker-salary-account-guide.pdf#page=11)。回归测试使用替换后的金额和名称。
 - **Maybank / MAE**：[Maybank 的交易提醒说明](https://www.maybank2u.com.my/iwov-resources/pdf/personal/announcement/2021/sms-alert-termination_faq.pdf)确认银行卡交易提醒。[Secure2u 说明](https://www.maybank2u.com.my/maybank2u/malaysia/en/personal/announcements/2022/october/secure2u-enforcement.page)确认转账授权会单独推送，这类授权提示会过滤。Scan & Pay 已完成商户支付依据真机通知措辞添加识别，测试仅使用合成金额和店名；上线后仍需真机验证。尚未找到已完成转账的完整公开通知样例。
