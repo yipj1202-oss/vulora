@@ -250,7 +250,12 @@ fun EntryEditor(
     var to by rememberSaveable { mutableStateOf(existing?.toId ?: toHint.orEmpty()) }
     var amount by rememberSaveable { mutableStateOf((existing?.amount ?: pending?.amount)?.let(::amountText).orEmpty()) }
     var category by rememberSaveable {
-        mutableStateOf(existing?.category ?: if (pending?.kind == Kind.TRANSFER.name && pending.direction != 0 && paired == null) "转账" else defaultCategory(kind))
+        val suggested = when {
+            pending == null -> null
+            pending.kind == Kind.TRANSFER.name && pending.direction != 0 && paired == null -> "转账"
+            else -> notificationExpenseCategory(pending.source, kind, pending.counterparty)
+        }
+        mutableStateOf(existing?.category ?: suggested ?: defaultCategory(kind))
     }
     var note by rememberSaveable { mutableStateOf(existing?.note ?: pendingNote(pending, paired)) }
     var day by rememberSaveable {

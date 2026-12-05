@@ -291,7 +291,7 @@ class Ledger(private val db: VuloraDb) {
                 parsed.kind == Kind.TRANSFER -> "转账"
                 directKind == Kind.INTEREST -> "利息"
                 directKind == Kind.REFUND -> "退款"
-                else -> "其他"
+                else -> notificationExpenseCategory(source.name, directKind, parsed.counterparty) ?: "其他"
             }
             val partyLabel = when {
                 parsed.kind == Kind.TRANSFER && parsed.direction < 0 -> "转给"

@@ -12,6 +12,21 @@ class LedgerTest {
     private val wallet = Wallet("wallet", "TNG eWallet", "WALLET", 4_000L)
     private val rule = SourceRule("TNG", true, wallet.id, false, "", "", "")
 
+    @Test fun categorizesTngPhysicalCardReloadAsTransportButNotEwalletReload() {
+        val merchant = "Touch 'n Go Sdn Bhd - EV2 OTA Reload"
+        val debit = requireNotNull(parseBankText(
+            "付款至：$merchant\n$merchant: RM12.00 已从您的TNG eWallet中扣除。", rule
+        ))
+        assertEquals(1200L, debit.amount)
+        assertEquals(Kind.EXPENSE, debit.kind)
+        assertEquals("交通", notificationExpenseCategory(rule.source, debit.kind, debit.counterparty))
+        assertEquals("交通", notificationExpenseCategory(rule.source, Kind.EXPENSE, "EV2 OTA Reload"))
+        assertNull(notificationExpenseCategory(rule.source, Kind.TRANSFER, merchant))
+        assertNull(notificationExpenseCategory(BankSource.MAE.name, Kind.EXPENSE, merchant))
+        assertNull(notificationExpenseCategory(rule.source, Kind.EXPENSE, "Touch 'n Go eWallet Reload"))
+        assertNull(notificationExpenseCategory(rule.source, Kind.EXPENSE, "EV2 OTA Reload Refund"))
+    }
+
     @Test fun dailySpendingCountsOnlyPostedExpensesOnTheSelectedDay() {
         val selected = LocalDate.of(2026, 7, 18)
         val key = selected.toEpochDay()

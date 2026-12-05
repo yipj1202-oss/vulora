@@ -18,7 +18,7 @@
 
 - **Public Bank 刷卡短信**：识别 PBB/PIBB 的已完成刷卡格式，跳过短信服务前缀 RM0。使用现有 Android 通知监听，只匹配系统默认短信应用（[Android API 参考](https://developer.android.com/reference/android/provider/Telephony.Sms#getDefaultSmsPackage(android.content.Context))），不新增短信读取权限、第三方依赖或联网同步。候选只进待确认；不存卡号或短信原文。回归测试使用合成数据，仍需验证 OPPO 的短信通知是否提供完整正文。
 
-- **TNG eWallet**：中文商户扣款提示和「汇款成功」「已成功汇款到」和「已收到 RM … 来自 … 用于资金转账」来自脱敏后的真机样式。英文转出通知参照 [Duitful 的 TNG 修复记录](https://www.duitful.app/changelog/)，英文收款的付款方在金额前的写法来自 [TNG 官方薪资入账手册第 11 页](https://www.tngdigital.com.my/assets/images/foreign-worker-salary-account-guide.pdf#page=11)。回归测试使用替换后的金额和名称。
+- **TNG eWallet**：中文商户扣款提示和「汇款成功」「已成功汇款到」和「已收到 RM … 来自 … 用于资金转账」来自脱敏后的真机样式。英文转出通知参照 [Duitful 的 TNG 修复记录](https://www.duitful.app/changelog/)，英文收款的付款方在金额前的写法来自 [TNG 官方薪资入账手册第 11 页](https://www.tngdigital.com.my/assets/images/foreign-worker-salary-account-guide.pdf#page=11)。回归测试使用替换后的金额和名称。识别为商户扣款且商户为 EV2 OTA Reload 的实体交通卡充值归「交通」支出，钱包充值不套用此分类；实际充值通知仍待真机核验。
 - **Maybank / MAE**：[Maybank 的交易提醒说明](https://www.maybank2u.com.my/iwov-resources/pdf/personal/announcement/2021/sms-alert-termination_faq.pdf)确认银行卡交易提醒。[Secure2u 说明](https://www.maybank2u.com.my/maybank2u/malaysia/en/personal/announcements/2022/october/secure2u-enforcement.page)确认转账授权会单独推送，这类授权提示会过滤。Scan & Pay 已完成商户支付依据真机通知措辞添加识别，测试仅使用合成金额和店名；上线后仍需真机验证。Funds Received 的无付款方入账提示只进入待确认，避免将自己的转账自动算作收入。
 - **Ryt Bank**：[DuitNow 条款](https://rytbank.my/duitnow-terms-and-conditions/)确认成功、失败和拒绝状态可能通过推送发送。[Ryt Groups 的说明](https://support.rytbank.my/articles/60146195503513)指出仅标记为已付款也可能通知，所以英文的这类提示会过滤。尚未找到普通转账的完整公开通知样例。
 

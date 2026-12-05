@@ -35,6 +35,17 @@ fun suggestedNotificationWallet(item: InboxItem, wallets: List<Wallet>, rule: So
     }?.id
 }
 
+private val tngPhysicalCardReload = Regex(
+    """^(?:Touch\s*['’]?\s*n\s*['’]?\s*Go\s+Sdn\.?\s+Bhd\.?\s*[-–—]\s*)?EV2\s+OTA\s+Reload$""",
+    RegexOption.IGNORE_CASE
+)
+
+fun notificationExpenseCategory(source: String, kind: Kind, counterparty: String?): String? =
+    "交通".takeIf {
+        source == BankSource.TNG.name && kind == Kind.EXPENSE &&
+            counterparty?.trim()?.let(tngPhysicalCardReload::matches) == true
+    }
+
 data class BankMatch(
     val amount: Long, val kind: Kind, val direction: Int, val certain: Boolean,
     val reference: String?, val counterparty: String? = null, val completedTransfer: Boolean = false
