@@ -51,6 +51,7 @@ GitHub 发布包通过 `scripts/package-update.ps1` 签名。发布前将 `versi
 ## GitHub 参考与决策
 
 - 更新机制参考 GPL-3.0、基于 Flutter 的 [Obtainium](https://github.com/ImranR98/Obtainium) 及其 [发行记录](https://github.com/ImranR98/Obtainium/releases)。该项目的 [安装确认讨论](https://github.com/ImranR98/Obtainium/discussions/3493)记录了不同安装来源触发系统确认的差异。vulora 仅使用 [GitHub Releases API](https://docs.github.com/en/rest/releases/releases#get-the-latest-release) 和 Android 公开 API 实现单仓库下载及完整性校验。
+- 应用优先用 GitHub 最新正式版附带的 `update.json` 检查更新，不依赖 REST API 的匿名请求额度；找不到有效清单时再尝试 API。发布时同时上传 `update.json`，字段为 `version`、`size`（APK 字节数）和 `sha256`（小写十六进制）。APK 仍须通过哈希、包名、版本和签名验证。
 - 查阅 MIT 许可的 [Actual Budget](https://github.com/actualbudget/actual) 和其[转账日期修复记录](https://actualbudget.org/docs/releases/)。vulora 沿用本地 Room 的单笔双账户转账，避免配对后一边被修改。利息估算直接使用现有流水和整数余额，未增加计算库。
 
 - 记账提醒沿用 Android 提供的通知渠道和权限机制。参考 Apache 2.0 的 [Now in Android](https://github.com/android/nowinandroid) 的通知权限声明，以及 [Android 通知权限说明](https://developer.android.com/develop/ui/compose/notifications/notification-permission)。使用现有 Android API，无需增加依赖。

@@ -16,6 +16,7 @@ import java.security.MessageDigest
 import javax.net.ssl.HttpsURLConnection
 
 private const val releases = "https://github.com/yipj1202-oss/vulora/releases"
+private const val latestManifest = "$releases/latest/download/update.json"
 private const val latestRelease = "https://api.github.com/repos/yipj1202-oss/vulora/releases/latest"
 private const val maxApkSize = 100L * 1024 * 1024
 private val releaseVersion = Regex("""\d{1,6}\.\d{1,6}\.\d{1,6}""")
@@ -33,8 +34,35 @@ internal fun newerVersion(candidate: String, current: String): Boolean {
     return (differences.firstOrNull { it != 0 } ?: 0) > 0
 }
 
+internal fun validatedUpdate(version: String, size: Long, digest: String): AppRelease {
+    if (!releaseVersion.matches(version) || size !in 1..maxApkSize || !sha256.matches(digest)) {
+        throw IOException("安装包的版本或校验信息不完整。")
+    }
+    return AppRelease(version, size, digest)
+}
+
+internal suspend fun checkPublishedVersion(
+    current: String, manifest: suspend () -> AppRelease, api: suspend () -> AppRelease?
+): AppRelease? {
+    val release = try {
+        manifest()
+    } catch (e: IOException) {
+        return api()
+    } catch (e: org.json.JSONException) {
+        return api()
+    }
+    return release.takeIf { newerVersion(it.version, current) }
+}
+
 class AppUpdates(private val context: Context) {
-    suspend fun check(): AppRelease? {
+    suspend fun check(): AppRelease? = checkPublishedVersion(BuildConfig.VERSION_NAME, {
+        val json = ByteArrayOutputStream()
+        download(latestManifest, json, 8 * 1024, "application/json")
+        val metadata = JSONObject(json.toString(Charsets.UTF_8.name()))
+        validatedUpdate(metadata.getString("version"), metadata.getLong("size"), metadata.getString("sha256"))
+    }, ::checkApi)
+
+    private suspend fun checkApi(): AppRelease? {
         val json = ByteArrayOutputStream()
         download(latestRelease, json, 512 * 1024, "application/vnd.github+json")
         val release = JSONObject(json.toString(Charsets.UTF_8.name()))
@@ -47,7 +75,7 @@ class AppUpdates(private val context: Context) {
             if (asset.optString("name") != "vulora-$version.apk" || asset.optString("state") != "uploaded") continue
             val size = asset.optLong("size")
             val digest = asset.optString("digest").removePrefix("sha256:")
-            if (size in 1..maxApkSize && sha256.matches(digest)) return AppRelease(version, size, digest)
+            return validatedUpdate(version, size, digest)
         }
         throw IOException("找不到带校验摘要的安装包，可在 GitHub 查看该版本。")
     }

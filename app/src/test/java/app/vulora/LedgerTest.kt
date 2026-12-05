@@ -318,6 +318,17 @@ class LedgerTest {
         assertEquals(39L, settled.entries.filter(Entry::isIncome).sumOf(Entry::amount))
     }
 
+    @Test fun updaterUsesReleaseAssetBeforeApiAndFallsBackOnUnavailableManifest() {
+        kotlinx.coroutines.runBlocking {
+            val digest = "a".repeat(64)
+            val next = validatedUpdate("0.3.3", 100, digest)
+            assertEquals(next, checkPublishedVersion("0.3.2", { next }, { error("API not needed") }))
+            assertNull(checkPublishedVersion("0.3.3", { next }, { error("API not needed") }))
+            assertEquals(next, checkPublishedVersion("0.3.2", { throw java.io.IOException("Unavailable") }, { next }))
+            assertEquals(next, checkPublishedVersion("0.3.2", { validatedUpdate("0.3.3", 100, "bad") }, { next }))
+        }
+    }
+
     @Test fun updateComparisonIsNumericAndExcludesPrereleases() {
         assertTrue(newerVersion("0.10.0", "0.3.0"))
         assertFalse(newerVersion("0.3.0", "0.3.0"))

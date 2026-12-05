@@ -76,7 +76,7 @@ class LedgerViewModel(app: Application) : AndroidViewModel(app) {
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
-                if (manual) message(updateFailure(error, "检查更新失败，请稍后再试。"))
+                if (manual) message(updateFailure(error, "检查更新失败，可点「在 GitHub 查看新版」下载。"))
             } finally {
                 checkingUpdate = false
             }
