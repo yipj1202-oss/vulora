@@ -193,14 +193,24 @@ fun InterestEditor(wallet: Wallet, busy: Boolean, close: () -> Unit, save: (Wall
 }
 
 @Composable
-fun InterestStatement(wallet: Wallet, days: List<DailyInterest>, close: () -> Unit, edit: () -> Unit) {
-    val now = today()
+fun InterestStatement(
+    wallet: Wallet, days: List<DailyInterest>, now: LocalDate,
+    preview: InterestBalancePreview?, close: () -> Unit, edit: () -> Unit
+) {
     val ordered = days.filter { it.day <= now } + days.filter { it.day > now }.asReversed()
     VuloraDialog(onDismissRequest = close, title = "${wallet.name} · 每日利息", text = {
         if (days.isEmpty()) {
             Text(if (wallet.isGoPlus()) "GO+ 收益每天浮动，可通过「记一笔 → 利息」登记已收到的收益。"
                 else "输入年利率可查看每日估算。已记入账本的利息也会显示在这里。")
         } else LazyColumn(Modifier.fillMaxWidth().heightIn(max = 360.dp)) {
+            if (preview != null) item {
+                Column(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("含预估利息 ${money(preview.balanceWithEstimateSen)}", style = MaterialTheme.typography.titleLarge)
+                    Muted("账面余额 ${money(preview.bookedSen)} · 尚未入账的预估利息 ${money(preview.uncreditedSen)}")
+                    Muted("累计至今日，含今日估算；不会计入实际收入。")
+                }
+                HorizontalDivider()
+            }
             items(ordered, key = { it.day.toEpochDay() }) { day ->
                 Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
                     Text(day.day.toString(), style = MaterialTheme.typography.titleSmall)

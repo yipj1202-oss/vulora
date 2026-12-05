@@ -297,6 +297,27 @@ class LedgerTest {
         assertNull(snapshot.interestDays(account.copy(name = "TNG GO+")).single().estimateSen)
     }
 
+    @Test fun interestPreviewGrowsAndOffsetsNextDayCreditsWithoutPostingIncome() {
+        val account = bank.copy(opening = 100_000, interestBasisPoints = 475, interestStart = day, interestDays = 3)
+        val first = LocalDate.ofEpochDay(day)
+        val empty = LedgerSnapshot(listOf(account), emptyList())
+        fun preview(snapshot: LedgerSnapshot, offset: Long): InterestBalancePreview? {
+            val date = first.plusDays(offset)
+            return snapshot.interestDays(account, date).balancePreview(account, snapshot.balance(account), date)
+        }
+        assertNull(preview(empty, -1))
+        assertEquals(100_013L, preview(empty, 0)?.balanceWithEstimateSen)
+        assertEquals(100_026L, preview(empty, 1)?.balanceWithEstimateSen)
+        assertEquals(100_039L, preview(empty, 9)?.balanceWithEstimateSen)
+        assertEquals(100_000L, empty.total())
+        val credited = empty.copy(entries = listOf(Entry("interest", Kind.INTEREST.name, 13, account.id, null, day + 1, "利息", "")))
+        assertEquals(InterestBalancePreview(100_013, 13), preview(credited, 1))
+        assertEquals(100_026L, preview(credited, 1)?.balanceWithEstimateSen)
+        val settled = credited.copy(entries = credited.entries + Entry("final", Kind.INTEREST.name, 26, account.id, null, day + 3, "利息", ""))
+        assertEquals(InterestBalancePreview(100_039, 0), preview(settled, 3))
+        assertEquals(39L, settled.entries.filter(Entry::isIncome).sumOf(Entry::amount))
+    }
+
     @Test fun updateComparisonIsNumericAndExcludesPrereleases() {
         assertTrue(newerVersion("0.10.0", "0.3.0"))
         assertFalse(newerVersion("0.3.0", "0.3.0"))

@@ -7,6 +7,21 @@ import java.util.Locale
 
 data class DailyInterest(val day: LocalDate, val estimateSen: Long?, val creditedSen: Long?)
 
+data class InterestBalancePreview(val bookedSen: Long, val uncreditedSen: Long) {
+    val balanceWithEstimateSen: Long get() = bookedSen + uncreditedSen
+}
+
+// Reconcile across days so next-day credits don't count twice.
+fun List<DailyInterest>.balancePreview(wallet: Wallet, bookedSen: Long, asOf: LocalDate): InterestBalancePreview? {
+    if (wallet.interestBasisPoints <= 0 || wallet.interestDays <= 0 || wallet.isGoPlus()) return null
+    val accrued = filter { it.day <= asOf && it.estimateSen != null }
+    if (accrued.isEmpty()) return null
+    val estimated = accrued.sumOf { it.estimateSen ?: 0L }
+    val credited = filter { it.day <= asOf && it.day.toEpochDay() >= wallet.interestStart }
+        .sumOf { it.creditedSen ?: 0L }
+    return InterestBalancePreview(bookedSen, (estimated - credited).coerceAtLeast(0L))
+}
+
 fun Wallet.isGoPlus(): Boolean =
     name.lowercase(Locale.ROOT).filterNot(Char::isWhitespace) in setOf("go+", "tnggo+", "touch’ngogo+")
 

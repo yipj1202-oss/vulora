@@ -34,6 +34,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -88,6 +89,12 @@ fun VuloraApp(
     val reversibleEntries by model.reversibleEntries.collectAsState(emptyList())
     val rules by model.rules.collectAsState(emptyList())
     val snapshot = remember(wallets, entries) { LedgerSnapshot(wallets, entries) }
+    val localDay by produceState(today()) {
+        while (true) {
+            value = today()
+            delay(30_000)
+        }
+    }
     val reviewItems = remember(inbox, wallets, rules) {
         val rulesBySource = rules.associateBy(SourceRule::source)
         inbox.map { item ->
@@ -167,7 +174,7 @@ fun VuloraApp(
                             Column(Modifier.fillMaxSize()) {
                                 Header(destination)
                                 when (destination) {
-                                    Page.HOME -> Overview(snapshot, inbox.size, { page = Page.INBOX }, {
+                                    Page.HOME -> Overview(snapshot, localDay, inbox.size, { page = Page.INBOX }, {
                                         walletEdit = null
                                         accountEditor = true
                                     }, { walletMenu = it }, {
@@ -238,8 +245,11 @@ fun VuloraApp(
         }
     }
     interestWallet?.let { wallet ->
-        val days = remember(snapshot, wallet) { snapshot.interestDays(wallet) }
-        InterestStatement(wallet, days, { interestWallet = null }) {
+        val days = remember(snapshot, wallet, localDay) { snapshot.interestDays(wallet, localDay) }
+        val preview = remember(snapshot, wallet, localDay, days) {
+            days.balancePreview(wallet, snapshot.balance(wallet), localDay)
+        }
+        InterestStatement(wallet, days, localDay, preview, { interestWallet = null }) {
             interestWallet = null
             interestEditor = wallet
         }
@@ -287,10 +297,9 @@ private fun Header(page: Page) {
 
 @Composable
 private fun Overview(
-    snapshot: LedgerSnapshot, pending: Int, showInbox: () -> Unit, addWallet: () -> Unit,
+    snapshot: LedgerSnapshot, day: LocalDate, pending: Int, showInbox: () -> Unit, addWallet: () -> Unit,
     openWallet: (Wallet) -> Unit, more: () -> Unit, edit: (Entry) -> Unit
 ) {
-    val day = today()
     val month = YearMonth.from(day)
     val monthly = remember(snapshot, month) { snapshot.monthly(month) }
     val trend = remember(snapshot, month) { snapshot.trend(month) }
@@ -311,6 +320,9 @@ private fun Overview(
             EmptyBlock("还没有账户", "添加一个银行账户或电子钱包，即可开始记录余额和流水。")
         }
         items(snapshot.wallets, key = { it.id }) { wallet ->
+            val booked = remember(snapshot, wallet) { snapshot.balance(wallet) }
+            val days = remember(snapshot, wallet, day) { snapshot.interestDays(wallet, day) }
+            val preview = remember(wallet, days, booked, day) { days.balancePreview(wallet, booked, day) }
             Row(Modifier.fillMaxWidth().clickable { openWallet(wallet) }.padding(vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 val type = WalletType.valueOf(wallet.type)
@@ -324,13 +336,14 @@ private fun Overview(
                 Column(Modifier.weight(1f)) {
                     Text(wallet.name, style = MaterialTheme.typography.titleSmall)
                     Muted(type.label)
-                    val interest = remember(snapshot, wallet, day) { snapshot.interestDays(wallet, day).firstOrNull { it.day == day } }
+                    val interest = days.firstOrNull { it.day == day }
                     val credited = interest?.creditedSen
                     val estimate = interest?.estimateSen
                     if (credited != null) Muted("今日利息已入账 ${money(credited)}")
                     else if (estimate != null) Muted("今日利息估算 ${money(estimate)}")
+                    if (preview != null) Muted("含预估利息 ${money(preview.balanceWithEstimateSen)}")
                 }
-                Text(money(snapshot.balance(wallet)), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                Text(money(booked), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         }
