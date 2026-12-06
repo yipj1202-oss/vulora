@@ -142,7 +142,9 @@ fun parseBankText(raw: String, rule: SourceRule): BankMatch? {
     val amount = amounts.singleOrNull()?.takeIf { it > 0 } ?: return null
     val reference = referencePattern.find(text)?.groupValues?.get(1)
     val isMaeScanAndPay = rule.source == BankSource.MAE.name && maeScanAndPay.containsMatchIn(raw)
-    val isMaeFundsReceived = rule.source == BankSource.MAE.name && maeFundsReceived.containsMatchIn(raw)
+    val hasMaeReceiptFormat = maeFundsReceived.containsMatchIn(raw)
+    if (rule.source == BankSource.TNG.name && hasMaeReceiptFormat) return null
+    val isMaeFundsReceived = rule.source == BankSource.MAE.name && hasMaeReceiptFormat
     val isTngReceipt = rule.source == BankSource.TNG.name && tngAppReceipt.containsMatchIn(raw)
     val tngMerchant = if (rule.source == BankSource.TNG.name) extractCounterparty(raw, tngMerchantDebit) else null
     val counterparty = if (isMaeScanAndPay) extractCounterparty(raw, maeScanAndPay)
