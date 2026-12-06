@@ -209,67 +209,70 @@ class MainActivity : ComponentActivity() {
         locked = lockEnabled
         updateProtection()
         setContent {
-            val useDark = darkModePreference ?: isSystemInDarkTheme()
+            val systemDark = isSystemInDarkTheme()
+            val useDark = darkModePreference ?: systemDark
             SideEffect {
                 WindowCompat.getInsetsController(window, window.decorView).apply {
                     isAppearanceLightStatusBars = !useDark
                     isAppearanceLightNavigationBars = !useDark
                 }
             }
-            VuloraTheme(useDark) {
-                if (locked) {
-                    LockedPage(authenticating, authError) { authenticate { locked = false } }
-                } else {
-                    VuloraApp(
-                        model = model,
-                        notificationAccess = notificationAccess,
-                        requestNotifications = {
-                            runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
-                                .onFailure { model.message("无法打开系统通知权限设置。") }
-                        },
-                        alertsEnabled = alertsEnabled,
-                        requestAlerts = ::manageAlerts,
-                        lockEnabled = lockEnabled,
-                        darkMode = useDark,
-                        darkModePreference = darkModePreference,
-                        changeTheme = { desired ->
-                            darkModePreference = desired
-                            prefs.edit().apply {
-                                if (desired == null) remove("dark_mode") else putBoolean("dark_mode", desired)
-                            }.apply()
-                        },
-                        backup = ::requestBackup,
-                        changeLock = { desired ->
-                            authenticate {
-                                lockEnabled = desired
-                                prefs.edit().putBoolean("biometric", desired).apply()
-                                updateProtection()
-                                model.message(if (desired) "应用锁已开启" else "应用锁已关闭")
-                            }
-                        }
-                    )
-                    model.release?.let { update ->
-                        VuloraDialog(
-                            onDismissRequest = model::dismissUpdate,
-                            title = "vulora ${update.version} 可更新",
-                            text = {
-                                Column {
-                                    Text("系统会提示覆盖安装，现有账户和记账记录会保留。")
-                                    model.updateMessage?.let { Muted(it) }
-                                    if (model.downloadingUpdate) LinearProgressIndicator(Modifier.fillMaxWidth())
-                                }
+            ThemeReveal(useDark, systemDark, { desired ->
+                darkModePreference = desired
+                prefs.edit().apply {
+                    if (desired == null) remove("dark_mode") else putBoolean("dark_mode", desired)
+                }.apply()
+            }) { requestTheme ->
+                VuloraTheme(useDark) {
+                    if (locked) {
+                        LockedPage(authenticating, authError) { authenticate { locked = false } }
+                    } else {
+                        VuloraApp(
+                            model = model,
+                            notificationAccess = notificationAccess,
+                            requestNotifications = {
+                                runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+                                    .onFailure { model.message("无法打开系统通知权限设置。") }
                             },
-                            confirmButton = {
-                                MotionButton(onClick = ::requestUpdate, enabled = !model.downloadingUpdate) {
-                                    Text(if (model.downloadingUpdate) "正在下载…" else "下载并安装")
-                                }
-                            },
-                            dismissButton = {
-                                TextButton(onClick = model::dismissUpdate, enabled = !model.downloadingUpdate) {
-                                    Text("稍后")
+                            alertsEnabled = alertsEnabled,
+                            requestAlerts = ::manageAlerts,
+                            lockEnabled = lockEnabled,
+                            darkMode = useDark,
+                            darkModePreference = darkModePreference,
+                            changeTheme = requestTheme,
+                            backup = ::requestBackup,
+                            changeLock = { desired ->
+                                authenticate {
+                                    lockEnabled = desired
+                                    prefs.edit().putBoolean("biometric", desired).apply()
+                                    updateProtection()
+                                    model.message(if (desired) "应用锁已开启" else "应用锁已关闭")
                                 }
                             }
                         )
+                        model.release?.let { update ->
+                            VuloraDialog(
+                                onDismissRequest = model::dismissUpdate,
+                                title = "vulora ${update.version} 可更新",
+                                text = {
+                                    Column {
+                                        Text("系统会提示覆盖安装，现有账户和记账记录会保留。")
+                                        model.updateMessage?.let { Muted(it) }
+                                        if (model.downloadingUpdate) LinearProgressIndicator(Modifier.fillMaxWidth())
+                                    }
+                                },
+                                confirmButton = {
+                                    MotionButton(onClick = ::requestUpdate, enabled = !model.downloadingUpdate) {
+                                        Text(if (model.downloadingUpdate) "正在下载…" else "下载并安装")
+                                    }
+                                },
+                                dismissButton = {
+                                    TextButton(onClick = model::dismissUpdate, enabled = !model.downloadingUpdate) {
+                                        Text("稍后")
+                                    }
+                                }
+                            )
+                        }
                     }
                 }
             }

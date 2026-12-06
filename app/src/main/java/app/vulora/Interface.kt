@@ -2,6 +2,10 @@ package app.vulora
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -13,7 +17,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -23,6 +26,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
@@ -31,6 +35,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -38,8 +43,9 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -94,7 +100,7 @@ fun VuloraApp(
     lockEnabled: Boolean,
     darkMode: Boolean,
     darkModePreference: Boolean?,
-    changeTheme: (Boolean?) -> Unit,
+    changeTheme: ThemeChange,
     backup: (Boolean, BackupFormat, CharArray) -> Unit,
     changeLock: (Boolean) -> Unit
 ) {
@@ -393,64 +399,56 @@ private fun DailySpendingPanel(
     openReview: (LocalDate, ReviewGroup?) -> Unit, settings: () -> Unit
 ) {
     var daysBack by rememberSaveable { mutableStateOf(0) }
+    var expanded by rememberSaveable { mutableStateOf(false) }
     val day = today.minusDays(daysBack.toLong())
     val reviewCounts = remember(reviews, day) { reviews.onDay(day).groupingBy { it.group }.eachCount() }
+    val reviewTotal = reviewCounts.values.sum()
+    val arrow by animateFloatAsState(if (expanded) 180f else 0f, tween(270), label = "Daily review arrow")
     Surface(shape = RoundedCornerShape(14.dp), tonalElevation = 2.dp,
-        modifier = Modifier.fillMaxWidth().padding(top = 14.dp).pointerInput(day, today) {
-            val threshold = 56.dp.toPx()
-            var travel = 0f
-            detectHorizontalDragGestures(
-                onDragStart = { travel = 0f },
-                onDragEnd = {
-                    if (travel > threshold && day > LocalDate.of(1900, 1, 1)) daysBack++
-                    if (travel < -threshold && daysBack > 0) daysBack--
-                }
-            ) { change, delta ->
-                travel += delta
-                change.consume()
-            }
-        }) {
+        modifier = Modifier.fillMaxWidth().padding(top = 14.dp)) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
             Text("每日消费", style = MaterialTheme.typography.titleSmall)
-            AnimatedContent(targetState = day, transitionSpec = {
-                val direction = if (targetState.isBefore(initialState)) 1 else -1
-                (fadeIn(tween(150)) + slideInHorizontally(tween(190)) { -it / 12 * direction })
-                    .togetherWith(fadeOut(tween(100)) + slideOutHorizontally(tween(140)) { it / 14 * direction })
-            }, label = "Spending date") { displayedDay ->
-                val spending = remember(snapshot, displayedDay) { snapshot.dailySpending(displayedDay) }
-                Column(Modifier.fillMaxWidth()) {
-                    Text(money(spending.amount), style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.SemiBold)
-                    Muted("${spending.count} 笔已入账支出 · 不含内部转账及待确认")
-                }
-            }
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = { daysBack++ }, enabled = day > LocalDate.of(1900, 1, 1)) { Text("前一天") }
-                Text(if (daysBack == 0) "今天" else day.toString(), modifier = Modifier.weight(1f),
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                    style = MaterialTheme.typography.bodyMedium)
-                TextButton(onClick = { daysBack-- }, enabled = daysBack > 0) { Text("后一天") }
-            }
+            SpendingDayStrip(snapshot, day, today) { daysBack = (daysBack + it).coerceAtLeast(0) }
             HorizontalDivider()
-            Spacer(Modifier.height(9.dp))
-            Text("每日对账", style = MaterialTheme.typography.titleSmall)
-            ReviewGroup.entries.forEach { group ->
-                val count = reviewCounts[group] ?: 0
-                val press = remember(group) { MutableInteractionSource() }
-                Row(Modifier.fillMaxWidth().pressMotion(press, count > 0)
-                    .clickable(interactionSource = press, indication = ripple(), enabled = count > 0) { openReview(day, group) }
-                    .padding(vertical = 7.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(group.label, style = MaterialTheme.typography.bodyMedium)
-                    Text("$count 条", style = MaterialTheme.typography.bodyMedium,
-                        color = if (count > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+            val headerPress = remember { MutableInteractionSource() }
+            Row(Modifier.fillMaxWidth().heightIn(min = 49.dp).pressMotion(headerPress)
+                .semantics { stateDescription = if (expanded) "已展开" else "已折叠" }
+                .clickable(interactionSource = headerPress, indication = ripple()) { expanded = !expanded },
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("每日对账", Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                Text(when {
+                    reviewTotal > 0 -> "$reviewTotal 条需核对"
+                    day == today && !notificationAccess -> "通知权限未开启"
+                    else -> "无待核对通知"
+                }, color = if (reviewTotal > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelMedium)
+                Icon(Icons.Default.KeyboardArrowDown, contentDescription = null,
+                    modifier = Modifier.size(20.dp).rotate(arrow))
+            }
+            AnimatedVisibility(expanded,
+                enter = expandVertically(tween(270), expandFrom = Alignment.Top) + fadeIn(tween(200, delayMillis = 50)),
+                exit = shrinkVertically(tween(270), shrinkTowards = Alignment.Top) + fadeOut(tween(140))) {
+                Column(Modifier.fillMaxWidth()) {
+                    ReviewGroup.entries.forEach { group ->
+                        val count = reviewCounts[group] ?: 0
+                        val press = remember(group) { MutableInteractionSource() }
+                        Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).pressMotion(press, count > 0)
+                            .clickable(interactionSource = press, indication = ripple(), enabled = count > 0) {
+                                openReview(day, group)
+                            }, verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text(group.label, style = MaterialTheme.typography.bodyMedium)
+                            Text("$count 条", style = MaterialTheme.typography.bodyMedium,
+                                color = if (count > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                    if (day == today && !notificationAccess) {
+                        TextButton(onClick = settings) { Text("设置通知权限") }
+                    } else if (reviewCounts.isEmpty()) {
+                        Muted("未收到的通知无法检查。")
+                    }
                 }
             }
-            if (day == today && !notificationAccess) {
-                TextButton(onClick = settings) { Text("设置通知权限") }
-            } else if (reviewCounts.isEmpty()) {
-                Muted("没有需核对的通知；未收到的通知无法检查。")
-            }
-
         }
     }
 }

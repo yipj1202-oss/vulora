@@ -370,7 +370,7 @@ fun SettingsPage(
     model: LedgerViewModel, wallets: List<Wallet>, rules: List<SourceRule>, access: Boolean,
     requestNotifications: () -> Unit, alertsEnabled: Boolean, requestAlerts: () -> Unit,
     lockEnabled: Boolean, changeLock: (Boolean) -> Unit, darkMode: Boolean,
-    darkModePreference: Boolean?, changeTheme: (Boolean?) -> Unit,
+    darkModePreference: Boolean?, changeTheme: ThemeChange,
     backup: (Boolean, BackupFormat, CharArray) -> Unit
 ) {
     val ruleMap = rules.associateBy(SourceRule::source)
@@ -390,9 +390,11 @@ fun SettingsPage(
 
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 22.dp, end = 22.dp, bottom = 24.dp)) {
         Section("外观")
-        Toggle("深色模式", if (darkMode) "暖炭深色" else "奶油浅色", darkMode) { changeTheme(it) }
+        val themeOrigin = remember { ThemeOrigin() }
+        Toggle("深色模式", if (darkMode) "暖炭深色" else "奶油浅色", darkMode,
+            change = { changeTheme(it, themeOrigin.take()) }, hitArea = themeOrigin.modifier())
         if (darkModePreference != null) {
-            TextButton(onClick = { changeTheme(null) }) { Text("跟随系统") }
+            TextButton(onClick = { changeTheme(null, null) }) { Text("跟随系统") }
         } else {
             Muted("当前跟随系统外观。")
         }
@@ -496,7 +498,12 @@ fun SettingsPage(
 
 @Composable
 private fun Toggle(title: String, body: String, checked: Boolean, change: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).toggleable(checked, role = Role.Switch, onValueChange = change)
+    Toggle(title, body, checked, change, Modifier)
+}
+
+@Composable
+private fun Toggle(title: String, body: String, checked: Boolean, change: (Boolean) -> Unit, hitArea: Modifier) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).then(hitArea).toggleable(checked, role = Role.Switch, onValueChange = change)
         .padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.weight(1f)) { Text(title); Muted(body) }
         Switch(checked = checked, onCheckedChange = null)
