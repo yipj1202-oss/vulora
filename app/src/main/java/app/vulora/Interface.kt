@@ -13,6 +13,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -37,6 +38,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -352,7 +354,10 @@ private fun Overview(
             val booked = remember(snapshot, wallet) { snapshot.balance(wallet) }
             val days = remember(snapshot, wallet, day) { snapshot.interestDays(wallet, day) }
             val preview = remember(wallet, days, booked, day) { days.balancePreview(wallet, booked, day) }
-            Row(Modifier.fillMaxWidth().clickable { openWallet(wallet) }.padding(vertical = 12.dp),
+            val press = remember { MutableInteractionSource() }
+            Row(Modifier.fillMaxWidth().pressMotion(press)
+                .clickable(interactionSource = press, indication = ripple()) { openWallet(wallet) }
+                .padding(vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 val type = WalletType.valueOf(wallet.type)
                 val token = when (type) {
@@ -389,15 +394,36 @@ private fun DailySpendingPanel(
 ) {
     var daysBack by rememberSaveable { mutableStateOf(0) }
     val day = today.minusDays(daysBack.toLong())
-    val spending = remember(snapshot, day) { snapshot.dailySpending(day) }
     val reviewCounts = remember(reviews, day) { reviews.onDay(day).groupingBy { it.group }.eachCount() }
     Surface(shape = RoundedCornerShape(14.dp), tonalElevation = 2.dp,
-        modifier = Modifier.fillMaxWidth().padding(top = 14.dp)) {
+        modifier = Modifier.fillMaxWidth().padding(top = 14.dp).pointerInput(day, today) {
+            val threshold = 56.dp.toPx()
+            var travel = 0f
+            detectHorizontalDragGestures(
+                onDragStart = { travel = 0f },
+                onDragEnd = {
+                    if (travel > threshold && day > LocalDate.of(1900, 1, 1)) daysBack++
+                    if (travel < -threshold && daysBack > 0) daysBack--
+                }
+            ) { change, delta ->
+                travel += delta
+                change.consume()
+            }
+        }) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
             Text("每日消费", style = MaterialTheme.typography.titleSmall)
-            Text(money(spending.amount), style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.SemiBold)
-            Muted("${spending.count} 笔已入账支出 · 不含内部转账及待确认")
+            AnimatedContent(targetState = day, transitionSpec = {
+                val direction = if (targetState.isBefore(initialState)) 1 else -1
+                (fadeIn(tween(150)) + slideInHorizontally(tween(190)) { -it / 12 * direction })
+                    .togetherWith(fadeOut(tween(100)) + slideOutHorizontally(tween(140)) { it / 14 * direction })
+            }, label = "Spending date") { displayedDay ->
+                val spending = remember(snapshot, displayedDay) { snapshot.dailySpending(displayedDay) }
+                Column(Modifier.fillMaxWidth()) {
+                    Text(money(spending.amount), style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.SemiBold)
+                    Muted("${spending.count} 笔已入账支出 · 不含内部转账及待确认")
+                }
+            }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = { daysBack++ }, enabled = day > LocalDate.of(1900, 1, 1)) { Text("前一天") }
                 Text(if (daysBack == 0) "今天" else day.toString(), modifier = Modifier.weight(1f),
@@ -410,7 +436,9 @@ private fun DailySpendingPanel(
             Text("每日对账", style = MaterialTheme.typography.titleSmall)
             ReviewGroup.entries.forEach { group ->
                 val count = reviewCounts[group] ?: 0
-                Row(Modifier.fillMaxWidth().clickable(enabled = count > 0) { openReview(day, group) }
+                val press = remember(group) { MutableInteractionSource() }
+                Row(Modifier.fillMaxWidth().pressMotion(press, count > 0)
+                    .clickable(interactionSource = press, indication = ripple(), enabled = count > 0) { openReview(day, group) }
                     .padding(vertical = 7.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(group.label, style = MaterialTheme.typography.bodyMedium)
                     Text("$count 条", style = MaterialTheme.typography.bodyMedium,
