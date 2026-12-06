@@ -87,7 +87,8 @@ data class InboxItem(
     val received: Long,
     val walletHint: String?,
     val handled: Boolean = false,
-    @ColumnInfo(defaultValue = "''") val counterparty: String = ""
+    @ColumnInfo(defaultValue = "''") val counterparty: String = "",
+    @ColumnInfo(defaultValue = "0") val unmatched: Boolean = false
 )
 
 @Entity(tableName = "rules")
@@ -142,6 +143,8 @@ fun Entry.isIncome() = kind == Kind.INCOME.name || kind == Kind.INTEREST.name ||
 interface LedgerDao {
     @Query("SELECT * FROM wallets ORDER BY name COLLATE NOCASE") fun wallets(): Flow<List<Wallet>>
     @Query("SELECT * FROM entries ORDER BY day DESC, rowid DESC") fun entries(): Flow<List<Entry>>
+    @Query("SELECT * FROM entries WHERE day = :day AND amount = :amount")
+    suspend fun entriesWithAmount(day: Long, amount: Long): List<Entry>
     @Query("SELECT * FROM inbox WHERE handled = 0 ORDER BY received DESC") fun inbox(): Flow<List<InboxItem>>
     @Query("SELECT entries.id FROM entries JOIN inbox ON entries.id = 'auto_' || inbox.id WHERE inbox.handled = 1")
     fun reversibleEntries(): Flow<List<String>>
@@ -172,7 +175,7 @@ interface LedgerDao {
     @Query("DELETE FROM wallets") suspend fun deleteWallets()
 }
 
-@Database(entities = [Wallet::class, Entry::class, InboxItem::class, SourceRule::class], version = 4)
+@Database(entities = [Wallet::class, Entry::class, InboxItem::class, SourceRule::class], version = 5)
 abstract class VuloraDb : RoomDatabase() {
     abstract fun dao(): LedgerDao
 }
@@ -194,6 +197,12 @@ val MIGRATION_3_4 = object : Migration(3, 4) {
         db.execSQL("ALTER TABLE wallets ADD COLUMN interestBasisPoints INTEGER NOT NULL DEFAULT 0")
         db.execSQL("ALTER TABLE wallets ADD COLUMN interestStart INTEGER NOT NULL DEFAULT 0")
         db.execSQL("ALTER TABLE wallets ADD COLUMN interestDays INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
+val MIGRATION_4_5 = object : Migration(4, 5) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE inbox ADD COLUMN unmatched INTEGER NOT NULL DEFAULT 0")
     }
 }
 
@@ -272,7 +281,21 @@ class Ledger(private val db: VuloraDb) {
         val text = readText()
         if (text.length > 2000) return@withTransaction CaptureResult(CaptureStatus.UNMATCHED)
         if (!containsMyrAmount(text)) return@withTransaction CaptureResult(CaptureStatus.NO_AMOUNT)
-        val parsed = parseBankText(text, rule) ?: return@withTransaction CaptureResult(CaptureStatus.UNMATCHED)
+        val parsed = parseBankText(text, rule)
+        if (parsed == null) {
+            val amount = unmatchedReviewAmount(text, rule)
+                ?: return@withTransaction CaptureResult(CaptureStatus.UNMATCHED)
+            val observation = InboxItem(
+                unmatchedNotificationId(source, key, posted), source.name, amount,
+                Kind.EXPENSE.name, 0, posted, rule.walletId, unmatched = true
+            )
+            val stored = dao.insertInbox(observation) != -1L
+            return@withTransaction CaptureResult(if (stored) CaptureStatus.UNMATCHED else CaptureStatus.DUPLICATE,
+                addedToReview = stored)
+        }
+        val unmatchedId = unmatchedNotificationId(source, key, posted)
+        if (dao.isHandled(unmatchedId)) return@withTransaction CaptureResult(CaptureStatus.DUPLICATE)
+        dao.handle(unmatchedId) // A refreshed notification can now be classified.
         val fingerprint = notificationId(source, key, posted, parsed)
         val wallet = rule.walletId
         val candidate = InboxItem(
@@ -280,6 +303,9 @@ class Ledger(private val db: VuloraDb) {
             parsed.counterparty.orEmpty()
         )
         var directKind = if (allowAutomatic) directEntryKind(rule, parsed) else null
+        if (directKind != null && wallet != null &&
+            dao.entriesWithAmount(dateAt(posted).toEpochDay(), parsed.amount).any { possibleLedgerDuplicate(candidate, it) }
+        ) directKind = null
         if (directKind != null && parsed.kind == Kind.TRANSFER) {
             val recent = dao.pendingTransfers(posted - transferPairWindow, posted + transferPairWindow)
             if (recent.any { possibleTransferPair(candidate, it) }) directKind = null
@@ -358,7 +384,7 @@ fun validateSnapshot(snapshot: LedgerSnapshot) {
 class VuloraApplication : Application() {
     val ledger by lazy {
         Ledger(Room.databaseBuilder(this, VuloraDb::class.java, "vulora.db")
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
             .build())
     }
 }

@@ -35,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -101,6 +102,9 @@ fun VuloraApp(
             item.copy(walletHint = suggestedNotificationWallet(item, wallets, rulesBySource[item.source]))
         }
     }
+    val reviews = remember(reviewItems, entries) { notificationReviews(reviewItems, entries) }
+    var reviewDay by rememberSaveable { mutableStateOf<Long?>(null) }
+    var reviewGroup by rememberSaveable { mutableStateOf<ReviewGroup?>(null) }
     var page by rememberSaveable { mutableStateOf(Page.HOME) }
     var walletFilter by rememberSaveable { mutableStateOf<String?>(null) }
     var draft by remember { mutableStateOf<EntryDraft?>(null) }
@@ -127,6 +131,10 @@ fun VuloraApp(
     }
     fun selectPage(next: Page) {
         if (next == Page.ENTRIES && page != Page.ENTRIES) walletFilter = null
+        if (next == Page.INBOX) {
+            reviewDay = null
+            reviewGroup = null
+        }
         page = next
     }
 
@@ -174,7 +182,11 @@ fun VuloraApp(
                             Column(Modifier.fillMaxSize()) {
                                 Header(destination)
                                 when (destination) {
-                                    Page.HOME -> Overview(snapshot, localDay, inbox.size, { page = Page.INBOX }, {
+                                    Page.HOME -> Overview(snapshot, localDay, reviews, notificationAccess, { day, group ->
+                                        reviewDay = day.toEpochDay()
+                                        reviewGroup = group
+                                        page = Page.INBOX
+                                    }, { page = Page.SETTINGS }, {
                                         walletEdit = null
                                         accountEditor = true
                                     }, { walletMenu = it }, {
@@ -184,9 +196,10 @@ fun VuloraApp(
                                     Page.ENTRIES -> EntriesPage(snapshot, walletFilter, { walletFilter = it }, {
                                         draft = EntryDraft(existing = it)
                                     })
-                                    Page.INBOX -> InboxPage(reviewItems, wallets, notificationAccess, { page = Page.SETTINGS },
+                                    Page.INBOX -> InboxPage(reviews, wallets, notificationAccess, reviewDay?.let(LocalDate::ofEpochDay),
+                                        reviewGroup, { page = Page.SETTINGS }, { reviewDay = null; reviewGroup = null },
                                         { item, pair -> draft = EntryDraft(pending = item, paired = pair) },
-                                        { model.ignore(it) })
+                                        { draft = EntryDraft(existing = it) }, { item, duplicate -> model.ignore(item, duplicate) })
                                     Page.SETTINGS -> SettingsPage(
                                         model, wallets, rules, notificationAccess, requestNotifications, alertsEnabled, requestAlerts,
                                         lockEnabled, changeLock, backup
@@ -216,7 +229,7 @@ fun VuloraApp(
     undoEntry?.let { entry ->
         Confirm("撤销自动入账？", "这笔流水会移除，账户余额会恢复，通知会回到待确认。", "撤销入账",
             model.busy, { undoEntry = null }) {
-            model.undoAutomatic(entry) { undoEntry = null; page = Page.INBOX }
+            model.undoAutomatic(entry) { undoEntry = null; selectPage(Page.INBOX) }
         }
     }
     walletMenu?.let { wallet ->
@@ -297,7 +310,8 @@ private fun Header(page: Page) {
 
 @Composable
 private fun Overview(
-    snapshot: LedgerSnapshot, day: LocalDate, pending: Int, showInbox: () -> Unit, addWallet: () -> Unit,
+    snapshot: LedgerSnapshot, day: LocalDate, reviews: List<NotificationReview>, notificationAccess: Boolean,
+    showReview: (LocalDate, ReviewGroup?) -> Unit, settings: () -> Unit, addWallet: () -> Unit,
     openWallet: (Wallet) -> Unit, more: () -> Unit, edit: (Entry) -> Unit
 ) {
     val month = YearMonth.from(day)
@@ -305,16 +319,7 @@ private fun Overview(
     val trend = remember(snapshot, month) { snapshot.trend(month) }
     LazyColumn(contentPadding = PaddingValues(start = 22.dp, end = 22.dp, bottom = 100.dp)) {
         item { BalancePanel(snapshot.total(), trend, monthly, month) }
-        item { DailySpendingPanel(snapshot, day) }
-        if (pending > 0) item {
-            Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(14.dp),
-                modifier = Modifier.padding(top = 14.dp).fillMaxWidth().clickable(onClick = showInbox)) {
-                Row(Modifier.padding(15.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Notifications, null, Modifier.size(20.dp))
-                    Text("有 ${pending} 笔通知待确认", style = MaterialTheme.typography.titleSmall)
-                }
-            }
-        }
+        item { DailySpendingPanel(snapshot, day, reviews, notificationAccess, showReview, settings) }
         item { Section("我的账户", "添加账户", addWallet) }
         if (snapshot.wallets.isEmpty()) item {
             EmptyBlock("还没有账户", "添加一个银行账户或电子钱包，即可开始记录余额和流水。")
@@ -354,10 +359,14 @@ private fun Overview(
 }
 
 @Composable
-private fun DailySpendingPanel(snapshot: LedgerSnapshot, today: LocalDate) {
+private fun DailySpendingPanel(
+    snapshot: LedgerSnapshot, today: LocalDate, reviews: List<NotificationReview>, notificationAccess: Boolean,
+    openReview: (LocalDate, ReviewGroup?) -> Unit, settings: () -> Unit
+) {
     var daysBack by rememberSaveable { mutableStateOf(0) }
     val day = today.minusDays(daysBack.toLong())
     val spending = remember(snapshot, day) { snapshot.dailySpending(day) }
+    val reviewCounts = remember(reviews, day) { reviews.onDay(day).groupingBy { it.group }.eachCount() }
     Surface(shape = RoundedCornerShape(14.dp), tonalElevation = 2.dp,
         modifier = Modifier.fillMaxWidth().padding(top = 14.dp)) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
@@ -372,6 +381,24 @@ private fun DailySpendingPanel(snapshot: LedgerSnapshot, today: LocalDate) {
                     style = MaterialTheme.typography.bodyMedium)
                 TextButton(onClick = { daysBack-- }, enabled = daysBack > 0) { Text("后一天") }
             }
+            HorizontalDivider()
+            Spacer(Modifier.height(9.dp))
+            Text("每日对账", style = MaterialTheme.typography.titleSmall)
+            ReviewGroup.entries.forEach { group ->
+                val count = reviewCounts[group] ?: 0
+                Row(Modifier.fillMaxWidth().clickable(enabled = count > 0) { openReview(day, group) }
+                    .padding(vertical = 7.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(group.label, style = MaterialTheme.typography.bodyMedium)
+                    Text("$count 条", style = MaterialTheme.typography.bodyMedium,
+                        color = if (count > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            if (day == today && !notificationAccess) {
+                TextButton(onClick = settings) { Text("设置通知权限") }
+            } else if (reviewCounts.isEmpty()) {
+                Muted("没有需核对的通知；未收到的通知无法检查。")
+            }
+
         }
     }
 }
@@ -535,32 +562,58 @@ private fun EntryRow(entry: Entry, wallets: List<Wallet>, edit: (Entry) -> Unit)
 
 @Composable
 private fun InboxPage(
-    items: List<InboxItem>, wallets: List<Wallet>, hasAccess: Boolean, settings: () -> Unit,
-    confirm: (InboxItem, InboxItem?) -> Unit, ignore: (InboxItem) -> Unit
+    reviews: List<NotificationReview>, wallets: List<Wallet>, hasAccess: Boolean,
+    day: LocalDate?, group: ReviewGroup?, settings: () -> Unit, showAll: () -> Unit,
+    confirm: (InboxItem, InboxItem?) -> Unit, edit: (Entry) -> Unit, ignore: (InboxItem, Boolean) -> Unit
 ) {
+    val allItems = remember(reviews) { reviews.map(NotificationReview::item) }
+    val filtered = remember(reviews, day, group) {
+        (day?.let { reviews.onDay(it) } ?: reviews).filter { group == null || it.group == group }
+    }
     LazyColumn(contentPadding = PaddingValues(horizontal = 22.dp, vertical = 2.dp)) {
+        if (day != null || group != null) item {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(listOfNotNull(day?.toString(), group?.label).joinToString(" · "), Modifier.weight(1f))
+                TextButton(onClick = showAll) { Text("查看全部") }
+            }
+        }
         if (!hasAccess) item {
             EmptyBlock("通知权限未开启", "你可以从设置授权，并选择要处理的金融 App。")
             TextButton(onClick = settings) { Text("前往设置") }
         }
-        if (items.isEmpty()) item { EmptyBlock("暂无待确认交易", "识别到的交易通知会显示在这里。") }
-        items(items, key = { it.id }) { item ->
+        if (filtered.isEmpty()) item {
+            EmptyBlock("暂无需核对的通知", "只显示 Vulora 实际收到并需要核对的通知。")
+        }
+        items(filtered, key = { it.item.id }) { review ->
+            val item = review.item
             val source = BankSource.valueOf(item.source)
-            val pair = suggestedTransfer(item, items)
+            val pair = suggestedTransfer(item, allItems)
             Column(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
-                Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                    Text(source.label, style = MaterialTheme.typography.titleMedium)
-                    Text(money(item.amount), fontWeight = FontWeight.SemiBold)
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+                    Text(source.label, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                    Text(if (item.amount > 0) money(item.amount) else "金额待核对", fontWeight = FontWeight.SemiBold)
                 }
                 val wallet = wallets.firstOrNull { it.id == item.walletHint }?.name
                 val kindLabel = when {
+                    item.unmatched -> "未识别"
                     item.kind != Kind.TRANSFER.name -> Kind.valueOf(item.kind).label
                     item.direction < 0 -> "转出"
                     item.direction > 0 -> "转入"
                     else -> "转账"
                 }
-                Muted(listOfNotNull(kindLabel, dateAt(item.received).toString(), wallet).joinToString(" · "))
+                val time = Instant.ofEpochMilli(item.received).atZone(malaysia).toLocalTime().withSecond(0).withNano(0)
+                Muted(listOfNotNull(kindLabel, "${dateAt(item.received)} $time", wallet).joinToString(" · "))
                 if (item.counterparty.isNotBlank()) Muted("交易对象：${item.counterparty}")
+                if (item.unmatched) Muted("只保留金额、来源和时间。请核对原通知；非交易可忽略。")
+                if (review.duplicates.isNotEmpty()) {
+                    Muted("疑似重复 · 同日同账户已有 ${review.duplicates.size} 笔同金额流水。")
+                    review.duplicates.take(3).forEachIndexed { index, entry ->
+                        TextButton(onClick = { edit(entry) }) {
+                            Text("查看原流水 ${index + 1}" + entry.note.takeIf(String::isNotBlank)?.let { " · ${it.take(24)}" }.orEmpty(),
+                                maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                }
                 if (pair != null) {
                     val other = wallets.firstOrNull { it.id == pair.walletHint }?.name.orEmpty()
                     val path = if (item.direction < 0) "$wallet → $other" else "$other → $wallet"
@@ -569,9 +622,15 @@ private fun InboxPage(
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = { confirm(item, null) }, enabled = wallets.isNotEmpty()) {
-                        Text(if (pair == null) "查看并入账" else "单独入账")
+                        Text(when {
+                            item.unmatched -> "手动补记"
+                            review.duplicates.isNotEmpty() || pair != null -> "单独入账"
+                            else -> "查看并入账"
+                        })
                     }
-                    TextButton(onClick = { ignore(item) }) { Text("忽略") }
+                    TextButton(onClick = { ignore(item, review.duplicates.isNotEmpty()) }) {
+                        Text(if (review.duplicates.isNotEmpty()) "已记过" else "忽略")
+                    }
                 }
                 if (wallets.isEmpty()) Muted("请先在概览添加账户。")
             }

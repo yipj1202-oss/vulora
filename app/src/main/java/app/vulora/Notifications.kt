@@ -112,6 +112,10 @@ private val tngMerchantDebit = Regex(
     """^(?<party>[^\r\n]{1,120}?)[：:]\s*$myrAmount\s*已[从從]您?的?\s*TNG\s+eWallet\s*中?扣除(?:[。.]|$)""",
     setOf(RegexOption.IGNORE_CASE, RegexOption.MULTILINE)
 )
+private val tngAppReceipt = Regex(
+    """\b(?:payment received|you(?:['’]ve| have)? just received\s+$myrAmount)\b""",
+    RegexOption.IGNORE_CASE
+)
 private val maeFundsReceived = Regex(
     """^maybank2u:\s*funds received[ \t]*\r?\n[ \t]*you['’]ve just received\s+$myrAmount\s+in your account ending\s+[*•x\d]+\b""",
     setOf(RegexOption.IGNORE_CASE, RegexOption.MULTILINE)
@@ -139,6 +143,7 @@ fun parseBankText(raw: String, rule: SourceRule): BankMatch? {
     val reference = referencePattern.find(text)?.groupValues?.get(1)
     val isMaeScanAndPay = rule.source == BankSource.MAE.name && maeScanAndPay.containsMatchIn(raw)
     val isMaeFundsReceived = rule.source == BankSource.MAE.name && maeFundsReceived.containsMatchIn(raw)
+    val isTngReceipt = rule.source == BankSource.TNG.name && tngAppReceipt.containsMatchIn(raw)
     val tngMerchant = if (rule.source == BankSource.TNG.name) extractCounterparty(raw, tngMerchantDebit) else null
     val counterparty = if (isMaeScanAndPay) extractCounterparty(raw, maeScanAndPay)
         else tngMerchant ?: extractCounterparty(raw)
@@ -159,6 +164,7 @@ fun parseBankText(raw: String, rule: SourceRule): BankMatch? {
             completedTransfer = counterparty != null && !isOut)
         transferOut -> BankMatch(amount, Kind.TRANSFER, -1, false, reference, counterparty,
             completedTransfer = counterparty != null && successfulTransfer && !isIn)
+        isTngReceipt && !isOut && !transferOut -> BankMatch(amount, Kind.TRANSFER, 1, false, reference, counterparty)
         successfulTransfer && !isIn -> BankMatch(amount, Kind.TRANSFER, -1, false, reference, counterparty)
         // An unlabeled credit could be an internal move. Do not post it as income automatically.
         isMaeFundsReceived && !isOut -> BankMatch(amount, Kind.TRANSFER, 1, false, reference)
@@ -168,10 +174,33 @@ fun parseBankText(raw: String, rule: SourceRule): BankMatch? {
     }
 }
 
+private val reviewTransactionWords = Regex(
+    """\b(?:payment|purchase|transfer|credited|received|deposit|reload|top[ -]?up|debit(?:ed)?|transaction|bayaran|pindahan|diterima)\b|收款|收到|付款|支付|入[账帳賬]|扣[款除]|[转轉][账帳賬]|充值|交易""",
+    RegexOption.IGNORE_CASE
+)
+
+// Only keep minimal metadata for a transaction-like notification we cannot classify.
+// Do not keep offers, credentials, requests, future receipts, or whole unparsed messages.
+fun unmatchedReviewAmount(raw: String, rule: SourceRule): Long? {
+    if (!rule.enabled || raw.length > 2000 || rule.source == BankSource.PBB_SMS.name) return null
+    val text = raw.lowercase(Locale.ROOT)
+    if (credential.containsMatchIn(text) || nonTransaction.containsMatchIn(text) ||
+        futureReceipt.containsMatchIn(text) || !reviewTransactionWords.containsMatchIn(text) ||
+        Regex("""\b(?:offer|cashback offer|discount|earn up to|eligible|reminder|request)\b""").containsMatchIn(text)) return null
+    if (rule.requiredText.isNotBlank() && !text.contains(rule.requiredText.trim().lowercase(Locale.ROOT))) return null
+    val amounts = amountPattern.findAll(text).mapNotNull { parseSen(it.groupValues[1]) }.filter { it > 0 }.distinct().toList()
+    return if (amounts.isEmpty()) null else amounts.singleOrNull() ?: 0L
+}
+
+private fun notificationDigest(identity: String): String =
+    MessageDigest.getInstance("SHA-256").digest(identity.toByteArray()).joinToString("") { "%02x".format(it) }
+
+fun unmatchedNotificationId(source: BankSource, key: String, posted: Long): String =
+    notificationDigest("unmatched|${source.name}|$key|$posted")
+
 fun notificationId(source: BankSource, key: String, posted: Long, match: BankMatch): String {
     val identity = match.reference ?: listOf(key, posted, match.kind, match.amount).joinToString("|")
-    return MessageDigest.getInstance("SHA-256").digest("${source.name}|$identity".toByteArray())
-        .joinToString("") { "%02x".format(it) }
+    return notificationDigest("${source.name}|$identity")
 }
 
 const val transferPairWindow = 5 * 60 * 1000L
@@ -207,7 +236,10 @@ enum class CaptureStatus(val label: String) {
     DUPLICATE("已处理过"), PENDING("已放入待确认"), POSTED("已直接入账"), FAILED("读取或记账失败")
 }
 
-data class CaptureResult(val status: CaptureStatus, val item: InboxItem? = null)
+data class CaptureResult(
+    val status: CaptureStatus, val item: InboxItem? = null,
+    val addedToReview: Boolean = status == CaptureStatus.PENDING
+)
 data class SourceNotificationStatus(val posted: Long, val status: CaptureStatus)
 data class NotificationMonitorState(
     val connected: Boolean = false,
@@ -277,10 +309,10 @@ class BankNotificationService : NotificationListenerService() {
                 val source = sourceFor(item) ?: continue
                 if (now - item.postTime !in 0..86_400_000L) continue
                 seen++
-                if (capture(source, item, allowAutomatic = false).status == CaptureStatus.PENDING) added++
+                if (capture(source, item, allowAutomatic = false).addedToReview) added++
             }
             if (connectedService === this@BankNotificationService) {
-                val message = if (showResult) "读到 $seen 条受支持 App 的通知，新增 $added 笔待确认。" else null
+                val message = if (showResult) "读到 $seen 条受支持 App 的通知，新增 $added 条需核对的通知。" else null
                 monitor.value = monitor.value.copy(scanRunning = false, scanMessage = message)
             }
         }

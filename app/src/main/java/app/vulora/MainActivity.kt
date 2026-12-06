@@ -125,7 +125,8 @@ class LedgerViewModel(app: Application) : AndroidViewModel(app) {
     fun delete(entry: Entry, done: () -> Unit) = run("流水已删除", done) { ledger.dao.deleteEntry(entry.id) }
     fun undoAutomatic(entry: Entry, done: () -> Unit) =
         run("已撤销入账，通知已回到待确认", done) { ledger.undoAutomatic(entry.id) }
-    fun ignore(item: InboxItem) = run("通知已忽略") { ledger.dao.handle(item.id) }
+    fun ignore(item: InboxItem, alreadyRecorded: Boolean = false) =
+        run(if (alreadyRecorded) "已保留原流水，未重复入账" else "通知已忽略") { ledger.dao.handle(item.id) }
     fun save(rule: SourceRule, done: () -> Unit) = run("通知规则已保存", done) { ledger.saveRule(rule) }
     fun calibrate(wallet: Wallet, target: Long, done: () -> Unit) =
         run("余额已校准", done) { ledger.calibrate(wallet, target) }

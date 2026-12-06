@@ -254,11 +254,12 @@ fun EntryEditor(
         else -> pending?.kind ?: Kind.EXPENSE.name
     }
     var kind by rememberSaveable { mutableStateOf(Kind.valueOf(existing?.kind ?: suggestedKind)) }
+    var kindChosen by rememberSaveable { mutableStateOf(pending?.unmatched != true) }
     var from by rememberSaveable {
         mutableStateOf(existing?.walletId ?: fromHint ?: if (pending == null) wallets.firstOrNull()?.id.orEmpty() else "")
     }
     var to by rememberSaveable { mutableStateOf(existing?.toId ?: toHint.orEmpty()) }
-    var amount by rememberSaveable { mutableStateOf((existing?.amount ?: pending?.amount)?.let(::amountText).orEmpty()) }
+    var amount by rememberSaveable { mutableStateOf((existing?.amount ?: pending?.amount?.takeIf { it > 0L })?.let(::amountText).orEmpty()) }
     var category by rememberSaveable {
         val suggested = when {
             pending == null -> null
@@ -278,10 +279,11 @@ fun EntryEditor(
     val toValid = kind != Kind.TRANSFER || from != to && wallets.any { it.id == to }
 
     Editor(if (existing != null) "编辑流水" else if (pending != null) "确认交易" else "记一笔",
-        validAmount && fromValid && toValid, busy, close, {
+        kindChosen && validAmount && fromValid && toValid, busy, close, {
             if (value != null) save(Entry(existing?.id ?: id(), kind.name, value, from, to.takeIf { kind == Kind.TRANSFER },
                 day, category.takeUnless { kind == Kind.TRANSFER || kind == Kind.ADJUST }.orEmpty(), note.trim()))
         }) {
+        if (pending?.unmatched == true) Muted("这条通知未能确认交易类型。请核对原通知，再选择交易类型和金额。")
         if (paired != null) Muted("保存后，两条通知会合并为一笔内部转账。")
         if (pending?.kind == Kind.TRANSFER.name && paired == null) {
             Muted(when (pending.direction) {
@@ -296,7 +298,8 @@ fun EntryEditor(
             Text("${names[from]?.name.orEmpty()} → ${names[to]?.name.orEmpty()}")
         } else {
             val kinds = if (existing?.kind == Kind.ADJUST.name) listOf(Kind.ADJUST) else Kind.entries.filter { it != Kind.ADJUST }
-            Choice("交易类型", kind.name, kinds.map { it.name to it.label }) { next ->
+            Choice("交易类型", if (kindChosen) kind.name else "", kinds.map { it.name to it.label }) { next ->
+                kindChosen = true
                 val previous = kind
                 kind = Kind.valueOf(next)
                 if (category == defaultCategory(previous)) category = defaultCategory(kind)
