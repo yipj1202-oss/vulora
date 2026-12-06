@@ -94,7 +94,7 @@ private fun Editor(
             Column(Modifier.fillMaxWidth().heightIn(max = 460.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
         },
-        confirmButton = { Button(onClick = save, enabled = enabled && !busy) { Text(if (busy) "正在保存…" else "保存") } },
+        confirmButton = { MotionButton(onClick = save, enabled = enabled && !busy) { Text(if (busy) "正在保存…" else "保存") } },
         dismissButton = { TextButton(onClick = close, enabled = !busy) { Text("取消") } }
     )
 }
@@ -102,7 +102,7 @@ private fun Editor(
 @Composable
 fun Confirm(title: String, body: String, action: String, busy: Boolean, close: () -> Unit, run: () -> Unit) {
     VuloraDialog(onDismissRequest = { if (!busy) close() }, title = title, text = { Text(body) },
-        confirmButton = { Button(onClick = run, enabled = !busy) { Text(action) } },
+        confirmButton = { MotionButton(onClick = run, enabled = !busy) { Text(action) } },
         dismissButton = { TextButton(onClick = close, enabled = !busy) { Text("取消") } })
 }
 
@@ -369,7 +369,8 @@ private fun pendingNote(item: InboxItem?, paired: InboxItem?): String {
 fun SettingsPage(
     model: LedgerViewModel, wallets: List<Wallet>, rules: List<SourceRule>, access: Boolean,
     requestNotifications: () -> Unit, alertsEnabled: Boolean, requestAlerts: () -> Unit,
-    lockEnabled: Boolean, changeLock: (Boolean) -> Unit,
+    lockEnabled: Boolean, changeLock: (Boolean) -> Unit, darkMode: Boolean,
+    darkModePreference: Boolean?, changeTheme: (Boolean?) -> Unit,
     backup: (Boolean, BackupFormat, CharArray) -> Unit
 ) {
     val ruleMap = rules.associateBy(SourceRule::source)
@@ -388,6 +389,14 @@ fun SettingsPage(
     }
 
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 22.dp, end = 22.dp, bottom = 24.dp)) {
+        Section("外观")
+        Toggle("深色模式", if (darkMode) "暖炭深色" else "奶油浅色", darkMode) { changeTheme(it) }
+        if (darkModePreference != null) {
+            TextButton(onClick = { changeTheme(null) }) { Text("跟随系统") }
+        } else {
+            Muted("当前跟随系统外观。")
+        }
+        HorizontalDivider()
         Section("通知记账")
         Muted("允许读取银行通知后，点下方要记账的 App，开启「处理交易通知」。")
         ActionRow(if (access) "读取银行通知 · 已开启" else "允许读取银行通知", click = requestNotifications)

@@ -18,7 +18,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -28,6 +30,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.Modifier
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
@@ -161,6 +164,7 @@ class MainActivity : ComponentActivity() {
 
     private val model: LedgerViewModel by viewModels()
     private val prefs by lazy { getSharedPreferences("vulora", MODE_PRIVATE) }
+    private var darkModePreference by mutableStateOf<Boolean?>(null)
     private var locked by mutableStateOf(false)
     private var lockEnabled by mutableStateOf(false)
     private var notificationAccess by mutableStateOf(false)
@@ -200,11 +204,19 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        darkModePreference = if (prefs.contains("dark_mode")) prefs.getBoolean("dark_mode", false) else null
         lockEnabled = prefs.getBoolean("biometric", false)
         locked = lockEnabled
         updateProtection()
         setContent {
-            VuloraTheme {
+            val useDark = darkModePreference ?: isSystemInDarkTheme()
+            SideEffect {
+                WindowCompat.getInsetsController(window, window.decorView).apply {
+                    isAppearanceLightStatusBars = !useDark
+                    isAppearanceLightNavigationBars = !useDark
+                }
+            }
+            VuloraTheme(useDark) {
                 if (locked) {
                     LockedPage(authenticating, authError) { authenticate { locked = false } }
                 } else {
@@ -218,6 +230,14 @@ class MainActivity : ComponentActivity() {
                         alertsEnabled = alertsEnabled,
                         requestAlerts = ::manageAlerts,
                         lockEnabled = lockEnabled,
+                        darkMode = useDark,
+                        darkModePreference = darkModePreference,
+                        changeTheme = { desired ->
+                            darkModePreference = desired
+                            prefs.edit().apply {
+                                if (desired == null) remove("dark_mode") else putBoolean("dark_mode", desired)
+                            }.apply()
+                        },
                         backup = ::requestBackup,
                         changeLock = { desired ->
                             authenticate {
@@ -240,7 +260,7 @@ class MainActivity : ComponentActivity() {
                                 }
                             },
                             confirmButton = {
-                                Button(onClick = ::requestUpdate, enabled = !model.downloadingUpdate) {
+                                MotionButton(onClick = ::requestUpdate, enabled = !model.downloadingUpdate) {
                                     Text(if (model.downloadingUpdate) "正在下载…" else "下载并安装")
                                 }
                             },

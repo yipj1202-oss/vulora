@@ -1,13 +1,19 @@
 package app.vulora
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.Crossfade
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -25,6 +31,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -62,8 +69,10 @@ private val dark = darkColorScheme(
 )
 
 @Composable
-fun VuloraTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = if (isSystemInDarkTheme()) dark else light, content = content)
+fun VuloraTheme(darkMode: Boolean, content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalVuloraDark provides darkMode) {
+        MaterialTheme(colorScheme = if (darkMode) dark else light, content = content)
+    }
 }
 
 private enum class Page(val title: String, val icon: ImageVector) {
@@ -81,6 +90,9 @@ fun VuloraApp(
     alertsEnabled: Boolean,
     requestAlerts: () -> Unit,
     lockEnabled: Boolean,
+    darkMode: Boolean,
+    darkModePreference: Boolean?,
+    changeTheme: (Boolean?) -> Unit,
     backup: (Boolean, BackupFormat, CharArray) -> Unit,
     changeLock: (Boolean) -> Unit
 ) {
@@ -161,7 +173,10 @@ fun VuloraApp(
                 },
                 floatingActionButton = {
                     if (page == Page.HOME || page == Page.ENTRIES) {
+                        val press = remember { MutableInteractionSource() }
                         ExtendedFloatingActionButton(
+                            modifier = Modifier.pressMotion(press),
+                            interactionSource = press,
                             onClick = ::openNewEntry,
                             icon = { Icon(Icons.Default.Add, null) },
                             text = { Text("记一笔") },
@@ -172,10 +187,15 @@ fun VuloraApp(
                 }
             ) { padding ->
                 Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
-                    Crossfade(
+                    AnimatedContent(
                         targetState = page,
+                        contentAlignment = Alignment.TopCenter,
                         modifier = Modifier.widthIn(max = 720.dp).fillMaxSize(),
-                        animationSpec = tween(durationMillis = 180),
+                        transitionSpec = {
+                            val direction = if (targetState.ordinal > initialState.ordinal) 1 else -1
+                            (fadeIn(tween(190, delayMillis = 25)) + slideInHorizontally(tween(235)) { it / 26 * direction })
+                                .togetherWith(fadeOut(tween(130)) + slideOutHorizontally(tween(170)) { -it / 34 * direction })
+                        },
                         label = "Ledger tab"
                     ) { destination ->
                         pageState.SaveableStateProvider(destination.name) {
@@ -202,7 +222,7 @@ fun VuloraApp(
                                         { draft = EntryDraft(existing = it) }, { item, duplicate -> model.ignore(item, duplicate) })
                                     Page.SETTINGS -> SettingsPage(
                                         model, wallets, rules, notificationAccess, requestNotifications, alertsEnabled, requestAlerts,
-                                        lockEnabled, changeLock, backup
+                                        lockEnabled, changeLock, darkMode, darkModePreference, changeTheme, backup
                                     )
                                 }
                             }
@@ -301,7 +321,11 @@ private fun Header(page: Page) {
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         if (page == Page.HOME) {
             Image(painterResource(R.drawable.fox_logo), null, Modifier.size(38.dp))
-            Text("vulora", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            Column {
+                Text("vulora", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                Text("个人账本", color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelMedium)
+            }
         } else {
             Text(page.title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
         }
@@ -405,8 +429,13 @@ private fun DailySpendingPanel(
 
 @Composable
 private fun BalancePanel(value: Long, trend: List<Long>, monthly: List<Entry>, month: YearMonth) {
-    Surface(color = coffee, contentColor = Color.White, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(20.dp)) {
+    val darkMode = LocalVuloraDark.current
+    val start by animateColorAsState(if (darkMode) Color(0xFF34261F) else Color(0xFF523323),
+        tween(220), label = "Balance gradient start")
+    val end by animateColorAsState(if (darkMode) Color(0xFF211916) else Color(0xFF2E2019),
+        tween(220), label = "Balance gradient end")
+    Surface(color = end, contentColor = Color.White, shape = RoundedCornerShape(23.dp), modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.background(Brush.linearGradient(listOf(start, end))).padding(21.dp)) {
             Text("账面总资产", style = MaterialTheme.typography.labelLarge, color = cream)
             Text(money(value), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(top = 4.dp))
@@ -621,7 +650,7 @@ private fun InboxPage(
                     TextButton(onClick = { confirm(item, pair) }) { Text("核对并合并") }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { confirm(item, null) }, enabled = wallets.isNotEmpty()) {
+                    MotionButton(onClick = { confirm(item, null) }, enabled = wallets.isNotEmpty()) {
                         Text(when {
                             item.unmatched -> "手动补记"
                             review.duplicates.isNotEmpty() || pair != null -> "单独入账"
