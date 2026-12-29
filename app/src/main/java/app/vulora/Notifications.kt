@@ -22,6 +22,7 @@ enum class BankSource(val packageName: String?, val label: String, val walletNam
     MAE("com.maybank2u.life", "Maybank / MAE", setOf("maybank", "maybanksavings", "mae", "maewallet")),
     TNG("my.com.tngdigital.ewallet", "Touch ’n Go eWallet", setOf("tng", "tngewallet", "touchngoewallet")),
     RYT("my.rytbank.app", "Ryt Bank", setOf("ryt", "rytbank")),
+    MYPB("com.pbb.mypb", "Public Bank · MyPB", setOf("publicbank", "publicbank学费账户", "pbb", "pibb", "mypb")),
     PBB_SMS(null, "Public Bank 刷卡短信", setOf("publicbank", "publicbank学费账户", "pbb", "pibb"))
 }
 
@@ -133,11 +134,42 @@ private fun extractCounterparty(text: String, pattern: Regex = counterpartyPatte
     }.firstOrNull()
 }
 
+// MyPB is opt-in and review-only. No fallback for balances, security prompts or promotions.
+private val pbIgnore = Regex("""\b(?:secure\s*sign|pb\s*secure\s*sign|secure\s*token|otp|pac|approval|approve|authori[sz]ation|authori[sz]e|log[ -]?in|sign[ -]?in|device|code|request|offer|earn|up to|cashback|reminder|reward|limit|scheduled|will|may receive|not debited|not credited|tidak|sahkan|pengesahan|permintaan|promosi)\b|登录|授权|验证|優惠|优惠|请求""")
+private val pbOutgoing = Regex("""\b(?:debited|payment (?:successful|completed)|successful payment|purchase (?:of|at)|paid\s+(?:rm|myr|to)|telah didebitkan|bayaran berjaya|pembayaran berjaya)\b|已扣款|支付成功""")
+private val pbIncoming = Regex("""\b(?:credited|payment received|money received|you (?:have )?received|wang diterima|telah dikreditkan|anda (?:telah )?menerima)\b|已到账|收款成功""")
+private val pbParty = Regex("""(?:\b(?:at|to|from|kepada|daripada)\s+|(?:merchant|beneficiary|payee)\s*[:：]\s*)(?<party>[^\r\n,;]{2,100})""", RegexOption.IGNORE_CASE)
+private fun parseMyPb(raw: String, text: String, rule: SourceRule): BankMatch? {
+    if (!rule.enabled || text.length > 2000 || pbIgnore.containsMatchIn(text)) return null
+    val amount = amountPattern.findAll(text).map { it.groupValues[1] }.distinct().singleOrNull()
+        ?.let(::parseSen)?.takeIf { it > 0L } ?: return null
+    val out = pbOutgoing.containsMatchIn(text) || transferSuccess.containsMatchIn(text) || outgoingTransfer.containsMatchIn(text)
+    val incoming = pbIncoming.containsMatchIn(text) || incomingTransfer.containsMatchIn(text)
+    val isRefund = refund.containsMatchIn(text) || Regex("""\b(?:refund|reversal) (?:of|processed|successful)\b""").containsMatchIn(text)
+    val isInterest = interest.containsMatchIn(text)
+    if (out && (incoming || isRefund || isInterest) || (isRefund && isInterest)) return null
+    val kind = when {
+        isRefund -> Kind.REFUND
+        isInterest -> Kind.INTEREST
+        !out && !incoming -> return null
+        incomingTransfer.containsMatchIn(text) || outgoingTransfer.containsMatchIn(text) ||
+            transferSuccess.containsMatchIn(text) || "transfer" in text || "pindahan" in text -> Kind.TRANSFER
+        out -> Kind.EXPENSE
+        else -> Kind.INCOME
+    }
+    val party = (extractCounterparty(raw) ?: extractCounterparty(raw, pbParty))?.takeUnless {
+        Regex("""\d{4,}|\*{2,}|\b(?:account|card|acct|ending|a/c|akaun)\b""", RegexOption.IGNORE_CASE).containsMatchIn(it)
+    }
+    val ref = referencePattern.find(text)?.groupValues?.get(1)
+    return BankMatch(amount, kind, if (out) -1 else 1, false, ref, party)
+}
+
 fun parseBankText(raw: String, rule: SourceRule): BankMatch? {
     val text = raw.lowercase(Locale.ROOT)
     if (credential.containsMatchIn(text) || nonTransaction.containsMatchIn(text) || futureReceipt.containsMatchIn(text)) return null
     if (rule.requiredText.isNotBlank() && !text.contains(rule.requiredText.trim().lowercase(Locale.ROOT))) return null
     if (rule.source == BankSource.PBB_SMS.name) return parsePublicBankCardSms(raw)
+    if (rule.source == BankSource.MYPB.name) return parseMyPb(raw, text, rule)
     val amounts = amountPattern.findAll(text).mapNotNull { parseSen(it.groupValues[1]) }.distinct().toList()
     val amount = amounts.singleOrNull()?.takeIf { it > 0 } ?: return null
     val reference = referencePattern.find(text)?.groupValues?.get(1)
@@ -184,7 +216,7 @@ private val reviewTransactionWords = Regex(
 // Only keep minimal metadata for a transaction-like notification we cannot classify.
 // Do not keep offers, credentials, requests, future receipts, or whole unparsed messages.
 fun unmatchedReviewAmount(raw: String, rule: SourceRule): Long? {
-    if (!rule.enabled || raw.length > 2000 || rule.source == BankSource.PBB_SMS.name) return null
+    if (!rule.enabled || raw.length > 2000 || rule.source == BankSource.PBB_SMS.name || rule.source == BankSource.MYPB.name) return null
     val text = raw.lowercase(Locale.ROOT)
     if (credential.containsMatchIn(text) || nonTransaction.containsMatchIn(text) ||
         futureReceipt.containsMatchIn(text) || !reviewTransactionWords.containsMatchIn(text) ||
@@ -208,7 +240,7 @@ fun notificationId(source: BankSource, key: String, posted: Long, match: BankMat
 const val transferPairWindow = 5 * 60 * 1000L
 
 fun directEntryKind(rule: SourceRule, match: BankMatch): Kind? {
-    if (rule.source == BankSource.PBB_SMS.name || !rule.enabled || !rule.automatic || rule.walletId == null) return null
+    if (rule.source == BankSource.PBB_SMS.name || rule.source == BankSource.MYPB.name || !rule.enabled || !rule.automatic || rule.walletId == null) return null
     if (match.kind != Kind.TRANSFER) return match.kind.takeIf { match.certain }
     if (!rule.automaticTransfers || !match.completedTransfer) return null
     return when (match.direction) {

@@ -22,6 +22,16 @@ fun List<DailyInterest>.balancePreview(wallet: Wallet, bookedSen: Long, asOf: Lo
     return InterestBalancePreview(bookedSen, (estimated - credited).coerceAtLeast(0L))
 }
 
+// Use the same reconciliation as each account card; never count a credited cent again.
+internal fun LedgerSnapshot.totalUncreditedInterest(asOf: LocalDate): Long? {
+    val estimates = wallets.asSequence()
+        .filter { it.interestBasisPoints > 0 && it.interestDays > 0 && !it.isGoPlus() }
+        .mapNotNull { wallet ->
+            interestDays(wallet, asOf).balancePreview(wallet, balance(wallet), asOf)?.uncreditedSen
+        }.toList()
+    return if (estimates.isEmpty()) null else estimates.sum()
+}
+
 fun Wallet.isGoPlus(): Boolean =
     name.lowercase(Locale.ROOT).filterNot(Char::isWhitespace) in setOf("go+", "tnggo+", "touch’ngogo+")
 

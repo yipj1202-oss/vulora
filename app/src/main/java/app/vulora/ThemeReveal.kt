@@ -84,7 +84,12 @@ internal fun ThemeReveal(
                 }
                 applyPreference(desired)
                 if (image != null) {
-                    progress.animateTo(1f, tween(360, easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)))
+                    // A long-radius sweep needs time in its middle, not just a slow
+                    // tail after the visible page is already mostly covered.
+                    progress.animateTo(
+                        1f,
+                        tween(durationMillis = 520, easing = CubicBezierEasing(0.28f, 0.12f, 0.52f, 1f))
+                    )
                 }
             } finally {
                 capture = false

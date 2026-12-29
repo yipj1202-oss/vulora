@@ -1,5 +1,6 @@
 package app.vulora
 
+import android.animation.ValueAnimator
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -9,17 +10,27 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -35,15 +46,25 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -53,35 +74,6 @@ import kotlinx.coroutines.delay
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
-
-private val paper = Color(0xFFFAF6EE)
-private val ink = Color(0xFF2A211C)
-private val coffee = Color(0xFF38271F)
-private val peach = Color(0xFFFFBD82)
-private val cream = Color(0xFFFFEBDB)
-private val almond = Color(0xFFEDE0D4)
-private val brown = Color(0xFF8B411E)
-private val light = lightColorScheme(
-    primary = brown, onPrimary = Color.White, primaryContainer = cream, onPrimaryContainer = coffee,
-    secondaryContainer = almond, onSecondaryContainer = ink,
-    surface = paper, background = paper, onBackground = ink, onSurface = ink,
-    surfaceVariant = almond, surfaceContainerHigh = Color(0xFFF1E6DB),
-    onSurfaceVariant = Color(0xFF65554A), outline = Color(0xFF857166)
-)
-private val dark = darkColorScheme(
-    primary = peach, onPrimary = Color(0xFF4A2411), primaryContainer = Color(0xFF643617),
-    onPrimaryContainer = cream, background = Color(0xFF201A17), surface = Color(0xFF201A17),
-    onSurface = cream, onBackground = cream, surfaceVariant = Color(0xFF493A32), surfaceContainerHigh = Color(0xFF352923),
-    onSurfaceVariant = Color(0xFFDBC5B4), secondaryContainer = Color(0xFF4C392D),
-    onSecondaryContainer = cream, outline = Color(0xFFAA9181)
-)
-
-@Composable
-fun VuloraTheme(darkMode: Boolean, content: @Composable () -> Unit) {
-    CompositionLocalProvider(LocalVuloraDark provides darkMode) {
-        MaterialTheme(colorScheme = if (darkMode) dark else light, content = content)
-    }
-}
 
 private enum class Page(val title: String, val icon: ImageVector) {
     HOME("概览", Icons.Filled.Home), ENTRIES("流水", Icons.AutoMirrored.Filled.List),
@@ -101,6 +93,8 @@ fun VuloraApp(
     darkMode: Boolean,
     darkModePreference: Boolean?,
     changeTheme: ThemeChange,
+    foxTheme: Boolean,
+    changeFoxTheme: (Boolean) -> Unit,
     backup: (Boolean, BackupFormat, CharArray) -> Unit,
     changeLock: (Boolean) -> Unit
 ) {
@@ -109,6 +103,8 @@ fun VuloraApp(
     val inbox by model.inbox.collectAsState(emptyList())
     val reversibleEntries by model.reversibleEntries.collectAsState(emptyList())
     val rules by model.rules.collectAsState(emptyList())
+    val payees by model.payees.collectAsState(emptyList())
+    CompositionLocalProvider(LocalDisplay provides model.options) {
     val snapshot = remember(wallets, entries) { LedgerSnapshot(wallets, entries) }
     val localDay by produceState(today()) {
         while (true) {
@@ -139,6 +135,9 @@ fun VuloraApp(
     var deleteWallet by remember { mutableStateOf<Wallet?>(null) }
     val snackbar = remember { SnackbarHostState() }
     val pageState = rememberSaveableStateHolder()
+    val foxScene = foxTheme && LocalDensity.current.fontScale <= 1.25f
+    var foxBalanceBounds by remember { mutableStateOf<Rect?>(null) }
+    val overviewScroll = rememberLazyListState()
 
     LaunchedEffect(model) { model.messages.collect { snackbar.showSnackbar(it) } }
     BackHandler(page != Page.HOME && draft == null && !accountEditor) { page = Page.HOME }
@@ -168,19 +167,34 @@ fun VuloraApp(
                 }
             }
             Scaffold(
-                modifier = Modifier.weight(1f),
-                containerColor = MaterialTheme.colorScheme.surface,
+                modifier = Modifier.weight(1f).ledgerSky(),
+                containerColor = Color.Transparent,
+                contentColor = MaterialTheme.colorScheme.onSurface,
                 snackbarHost = { SnackbarHost(snackbar) },
                 bottomBar = {
-                    if (!expanded) NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                    if (!expanded) NavigationBar(
+                        modifier = Modifier.padding(horizontal = 12.dp),
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        tonalElevation = 0.dp
+                    ) {
                         Page.entries.forEach { item ->
+                            if (item == Page.INBOX) {
+                                val press = remember { MutableInteractionSource() }
+                                FilledIconButton(
+                                    onClick = ::openNewEntry,
+                                    interactionSource = press,
+                                    modifier = Modifier
+                                        .offset(y = if (foxScene && page == Page.ENTRIES) (-14).dp else 0.dp)
+                                        .size(52.dp).pressMotion(press)
+                                ) { Icon(Icons.Default.Add, contentDescription = "记一笔", modifier = Modifier.size(28.dp)) }
+                            }
                             NavigationBarItem(selected = item == page, onClick = { selectPage(item) },
                                 icon = { DestinationIcon(item, inbox.size) }, label = { Text(item.title) })
                         }
                     }
                 },
                 floatingActionButton = {
-                    if (page == Page.HOME || page == Page.ENTRIES) {
+                    if (expanded && (page == Page.HOME || page == Page.ENTRIES)) {
                         val press = remember { MutableInteractionSource() }
                         ExtendedFloatingActionButton(
                             modifier = Modifier.pressMotion(press),
@@ -208,9 +222,15 @@ fun VuloraApp(
                     ) { destination ->
                         pageState.SaveableStateProvider(destination.name) {
                             Column(Modifier.fillMaxSize()) {
-                                Header(destination)
+                                if (destination == Page.ENTRIES) {
+                                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                        Box(Modifier.weight(1f)) { Header(destination) }
+                                        BillLaunch(model, snapshot) { draft = EntryDraft(existing = it) }
+                                    }
+                                } else Header(destination)
                                 when (destination) {
-                                    Page.HOME -> Overview(snapshot, localDay, reviews, notificationAccess, { day, group ->
+                                    Page.HOME -> Overview(snapshot, localDay, reviews, notificationAccess, overviewScroll,
+                                        if (foxScene) ({ bounds -> foxBalanceBounds = bounds }) else null, { day, group ->
                                         reviewDay = day.toEpochDay()
                                         reviewGroup = group
                                         page = Page.INBOX
@@ -221,7 +241,7 @@ fun VuloraApp(
                                         walletFilter = null
                                         page = Page.ENTRIES
                                     }, { draft = EntryDraft(existing = it) })
-                                    Page.ENTRIES -> EntriesPage(snapshot, walletFilter, { walletFilter = it }, {
+                                    Page.ENTRIES -> EntriesPage(model, snapshot, walletFilter, { walletFilter = it }, {
                                         draft = EntryDraft(existing = it)
                                     })
                                     Page.INBOX -> InboxPage(reviews, wallets, notificationAccess, reviewDay?.let(LocalDate::ofEpochDay),
@@ -230,12 +250,15 @@ fun VuloraApp(
                                         { draft = EntryDraft(existing = it) }, { item, duplicate -> model.ignore(item, duplicate) })
                                     Page.SETTINGS -> SettingsPage(
                                         model, wallets, rules, notificationAccess, requestNotifications, alertsEnabled, requestAlerts,
-                                        lockEnabled, changeLock, darkMode, darkModePreference, changeTheme, backup
+                                        lockEnabled, changeLock, darkMode, darkModePreference, changeTheme,
+                                        foxTheme, changeFoxTheme, backup
                                     )
                                 }
                             }
                         }
                     }
+                    if (foxScene) FoxTraveler(page.ordinal, foxBalanceBounds, overviewScroll,
+                        Modifier.widthIn(max = 720.dp).fillMaxSize())
                 }
             }
         }
@@ -250,8 +273,8 @@ fun VuloraApp(
             deleteEntry = it
         }, undo = if (current.existing?.id in reversibleEntries) {
             { entry -> draft = null; undoEntry = entry }
-        } else null) { entry ->
-            model.save(entry, listOfNotNull(current.pending?.id, current.paired?.id)) { draft = null }
+        } else null, payees = payees) { entry, rememberPayee ->
+            model.save(entry, listOfNotNull(current.pending?.id, current.paired?.id), rememberPayee) { draft = null }
         }
     }
     undoEntry?.let { entry ->
@@ -314,6 +337,7 @@ fun VuloraApp(
         VuloraDialog(onDismissRequest = model::clearError, title = "操作未完成",
             text = { Text(error) }, confirmButton = { TextButton(onClick = model::clearError) { Text("知道了") } })
     }
+    }
 }
 
 @Composable
@@ -328,9 +352,9 @@ private fun Header(page: Page) {
     Row(Modifier.fillMaxWidth().padding(start = 22.dp, end = 22.dp, top = 10.dp, bottom = 14.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         if (page == Page.HOME) {
-            Image(painterResource(R.drawable.fox_logo), null, Modifier.size(38.dp))
+            Image(painterResource(R.drawable.fox_logo), null, Modifier.size(44.dp))
             Column {
-                Text("vulora", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                Text("Vulora", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                 Text("个人账本", color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.labelMedium)
             }
@@ -343,14 +367,19 @@ private fun Header(page: Page) {
 @Composable
 private fun Overview(
     snapshot: LedgerSnapshot, day: LocalDate, reviews: List<NotificationReview>, notificationAccess: Boolean,
+    scroll: LazyListState, onBalanceBounds: ((Rect) -> Unit)?,
     showReview: (LocalDate, ReviewGroup?) -> Unit, settings: () -> Unit, addWallet: () -> Unit,
     openWallet: (Wallet) -> Unit, more: () -> Unit, edit: (Entry) -> Unit
 ) {
     val month = YearMonth.from(day)
     val monthly = remember(snapshot, month) { snapshot.monthly(month) }
     val trend = remember(snapshot, month) { snapshot.trend(month) }
-    LazyColumn(contentPadding = PaddingValues(start = 22.dp, end = 22.dp, bottom = 100.dp)) {
-        item { BalancePanel(snapshot.total(), trend, monthly, month) }
+    val uncredited = remember(snapshot, day) { snapshot.totalUncreditedInterest(day) }
+    LazyColumn(state = scroll, contentPadding = PaddingValues(start = 22.dp, end = 22.dp, bottom = 100.dp)) {
+        item(key = "balance") {
+            if (onBalanceBounds != null) Spacer(Modifier.height(73.dp))
+            BalancePanel(snapshot.total(), uncredited, trend, monthly, month, onBalanceBounds)
+        }
         item { DailySpendingPanel(snapshot, day, reviews, notificationAccess, showReview, settings) }
         item { Section("我的账户", "添加账户", addWallet) }
         if (snapshot.wallets.isEmpty()) item {
@@ -361,8 +390,8 @@ private fun Overview(
             val days = remember(snapshot, wallet, day) { snapshot.interestDays(wallet, day) }
             val preview = remember(wallet, days, booked, day) { days.balancePreview(wallet, booked, day) }
             val press = remember { MutableInteractionSource() }
-            Row(Modifier.fillMaxWidth().pressMotion(press)
-                .clickable(interactionSource = press, indication = ripple()) { openWallet(wallet) }
+            Row(Modifier.fillMaxWidth().ledgerTile().pressMotion(press)
+                .clickable(interactionSource = press, indication = ripple()) { openWallet(wallet) }.padding(horizontal = 12.dp)
                 .padding(vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 val type = WalletType.valueOf(wallet.type)
@@ -385,7 +414,6 @@ private fun Overview(
                 }
                 Text(money(booked), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
             }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         }
         item { Section("最近流水", if (snapshot.entries.isEmpty()) null else "全部流水", more) }
         if (snapshot.entries.isEmpty()) item { EmptyBlock("还没有流水", "支出、收入和内部转账会显示在这里。") }
@@ -404,10 +432,11 @@ private fun DailySpendingPanel(
     val reviewCounts = remember(reviews, day) { reviews.onDay(day).groupingBy { it.group }.eachCount() }
     val reviewTotal = reviewCounts.values.sum()
     val arrow by animateFloatAsState(if (expanded) 180f else 0f, tween(270), label = "Daily review arrow")
-    Surface(shape = RoundedCornerShape(14.dp), tonalElevation = 2.dp,
+    Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier = Modifier.fillMaxWidth().padding(top = 14.dp)) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
-            Text("每日消费", style = MaterialTheme.typography.titleSmall)
+            val summary = dailyOrder(LocalDisplay.current).firstOrNull()
+            Text(summary?.title ?: "对账日期", style = MaterialTheme.typography.titleSmall)
             SpendingDayStrip(snapshot, day, today) { daysBack = (daysBack + it).coerceAtLeast(0) }
             HorizontalDivider()
             val headerPress = remember { MutableInteractionSource() }
@@ -432,7 +461,7 @@ private fun DailySpendingPanel(
                     ReviewGroup.entries.forEach { group ->
                         val count = reviewCounts[group] ?: 0
                         val press = remember(group) { MutableInteractionSource() }
-                        Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).pressMotion(press, count > 0)
+                        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).pressMotion(press, count > 0)
                             .clickable(interactionSource = press, indication = ripple(), enabled = count > 0) {
                                 openReview(day, group)
                             }, verticalAlignment = Alignment.CenterVertically,
@@ -454,32 +483,38 @@ private fun DailySpendingPanel(
 }
 
 @Composable
-private fun BalancePanel(value: Long, trend: List<Long>, monthly: List<Entry>, month: YearMonth) {
-    val darkMode = LocalVuloraDark.current
-    val start by animateColorAsState(if (darkMode) Color(0xFF34261F) else Color(0xFF523323),
-        tween(220), label = "Balance gradient start")
-    val end by animateColorAsState(if (darkMode) Color(0xFF211916) else Color(0xFF2E2019),
-        tween(220), label = "Balance gradient end")
-    Surface(color = end, contentColor = Color.White, shape = RoundedCornerShape(23.dp), modifier = Modifier.fillMaxWidth()) {
+private fun BalancePanel(
+    value: Long, uncredited: Long?, trend: List<Long>, monthly: List<Entry>, month: YearMonth,
+    onBounds: ((Rect) -> Unit)?,
+) {
+    val income = remember(monthly) { monthly.filter(Entry::isIncome).sumOf(Entry::amount) }
+    val spent = remember(monthly) { monthly.filter { it.kind == Kind.EXPENSE.name }.sumOf(Entry::amount) }
+    val colors = MaterialTheme.colorScheme
+    val end = colors.surfaceContainerHigh
+    val start = androidx.compose.ui.graphics.lerp(end, colors.primaryContainer, .48f)
+    val anchor = if (onBounds == null) Modifier else Modifier.onGloballyPositioned { coords ->
+        val origin = coords.positionInRoot()
+        onBounds(Rect(origin, Size(coords.size.width.toFloat(), coords.size.height.toFloat())))
+    }
+    Surface(color = end, contentColor = colors.onSurface, shape = MaterialTheme.shapes.extraLarge,
+        modifier = Modifier.fillMaxWidth().then(anchor)) {
         Column(Modifier.background(Brush.linearGradient(listOf(start, end))).padding(21.dp)) {
-            Text("账面总资产", style = MaterialTheme.typography.labelLarge, color = cream)
-            Text(money(value), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(top = 4.dp))
+            BalancePeek(value, uncredited)
             Spacer(Modifier.height(16.dp))
             if (trend.size > 1 && trend.any { it != trend.first() }) {
                 TrendLine(trend)
                 Spacer(Modifier.height(6.dp))
             }
-            Text("${month.monthValue} 月收支", color = cream, style = MaterialTheme.typography.labelMedium)
+            Text("${month.monthValue} 月收支", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
             Spacer(Modifier.height(9.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.weight(1f)) {
-                    Text("收入", color = cream, style = MaterialTheme.typography.bodySmall)
-                    Text(money(monthly.filter(Entry::isIncome).sumOf(Entry::amount)), style = MaterialTheme.typography.titleMedium)
+                    Text("收入", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                    Text(money(income), style = MaterialTheme.typography.titleMedium)
                 }
                 Column(Modifier.weight(1f)) {
-                    Text("支出", color = cream, style = MaterialTheme.typography.bodySmall)
-                    Text(money(monthly.filter { it.kind == Kind.EXPENSE.name }.sumOf(Entry::amount)),
+                    Text("支出", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                    Text(money(spent),
                         style = MaterialTheme.typography.titleMedium)
                 }
             }
@@ -488,23 +523,87 @@ private fun BalancePanel(value: Long, trend: List<Long>, monthly: List<Entry>, m
 }
 
 @Composable
+private fun BalancePeek(booked: Long, uncredited: Long?) {
+    val available = uncredited != null
+    val focused = LocalWindowInfo.current.isWindowFocused
+    var held by remember { mutableStateOf(false) }
+    var showAccessiblePreview by remember { mutableStateOf(false) }
+    val preview = available && focused && held
+    val motion = ValueAnimator.areAnimatorsEnabled()
+    val scale by animateFloatAsState(
+        if (preview) 0.984f else 1f,
+        if (!motion) snap() else if (preview) tween(95) else spring(dampingRatio = 0.82f, stiffness = 520f),
+        label = "Balance press",
+    )
+    val amountColor by animateColorAsState(
+        if (preview) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+        if (motion) tween(135) else snap(),
+        label = "Balance preview tint",
+    )
+    val withEstimate = booked + (uncredited ?: 0L)
+    val interaction = if (available && focused) Modifier.pointerInput(Unit) {
+        detectTapGestures(onPress = {
+            held = true
+            try {
+                tryAwaitRelease()
+            } finally {
+                held = false
+            }
+        })
+    } else Modifier
+    Column(
+        Modifier.fillMaxWidth().then(interaction)
+            .semantics(mergeDescendants = true) {
+                if (available) onClick(label = "查看含预估利息的总额") {
+                    showAccessiblePreview = true
+                    true
+                }
+            }
+            .graphicsLayer { scaleX = scale; scaleY = scale; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f) },
+    ) {
+        Text("账户总余额", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        val amount = money(if (preview) withEstimate else booked)
+        Text(amount, style = if (amount.length > 12 || LocalDensity.current.fontScale > 1.25f)
+            MaterialTheme.typography.headlineMedium else MaterialTheme.typography.displaySmall,
+            fontWeight = FontWeight.Bold, color = amountColor, modifier = Modifier.padding(top = 4.dp))
+        Text(
+            when {
+                preview -> "含预估利息 · 松手返回"
+                available -> "不含预估利息 · 按住预览"
+                else -> "不含预估利息"
+            },
+            color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 2.dp),
+        )
+    }
+    if (showAccessiblePreview && available) {
+        VuloraDialog(
+            onDismissRequest = { showAccessiblePreview = false },
+            title = "含预估利息",
+            text = { Text(money(withEstimate) + "（仅预览，不计入余额或收入）") },
+            confirmButton = { TextButton(onClick = { showAccessiblePreview = false }) { Text("关闭") } },
+        )
+    }
+}
+
+@Composable
 private fun TrendLine(values: List<Long>) {
-    Canvas(Modifier.fillMaxWidth().height(48.dp)) {
+    val accent = MaterialTheme.colorScheme.primary
+    Canvas(Modifier.fillMaxWidth().height(40.dp)) {
         val min = values.min()
         val range = (values.max() - min).coerceAtLeast(1).toFloat()
-        drawLine(cream.copy(alpha = 0.22f), Offset(0f, size.height - 3.dp.toPx()), Offset(size.width, size.height - 3.dp.toPx()))
+        drawLine(accent.copy(alpha = 0.22f), Offset(0f, size.height - 3.dp.toPx()), Offset(size.width, size.height - 3.dp.toPx()))
         val path = Path()
         values.forEachIndexed { index, value ->
             val x = index * size.width / (values.size - 1).coerceAtLeast(1)
             val y = 3.dp.toPx() + (size.height - 6.dp.toPx()) * (1f - (value - min) / range)
             if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
         }
-        drawPath(path, peach, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round))
+        drawPath(path, accent, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round))
     }
 }
 
 @Composable
-private fun EntriesPage(snapshot: LedgerSnapshot, selected: String?, select: (String?) -> Unit, edit: (Entry) -> Unit) {
+private fun EntriesPage(model: LedgerViewModel, snapshot: LedgerSnapshot, selected: String?, select: (String?) -> Unit, edit: (Entry) -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf("") }
     var monthOffset by rememberSaveable { mutableStateOf(0) }
@@ -514,54 +613,149 @@ private fun EntriesPage(snapshot: LedgerSnapshot, selected: String?, select: (St
     var rangeEnd by rememberSaveable { mutableStateOf<Long?>(null) }
     var choosingRange by rememberSaveable { mutableStateOf(false) }
     val month = YearMonth.from(today()).plusMonths(monthOffset.toLong())
-    val wallets = snapshot.wallets.associateBy(Wallet::id)
+    val wallets = remember(snapshot.wallets) { snapshot.wallets.associateBy(Wallet::id) }
     val range = rangeStart?.let { start -> rangeEnd?.let { end -> start..end } }
-    val rows = when {
-        range != null -> snapshot.entries.filter { it.day in range }
-        allMonths -> snapshot.entries
-        else -> snapshot.monthly(month)
+    val rows = remember(snapshot, range, allMonths, month) {
+        when {
+            range != null -> snapshot.entries.filter { it.day in range }
+            allMonths -> snapshot.entries
+            else -> snapshot.monthly(month)
+        }
     }
-    val filtered = rows.filter { entry ->
-        val accountMatch = selected == null || entry.walletId == selected || entry.toId == selected
-        val haystack = listOf(entry.category, entry.note, wallets[entry.walletId]?.name.orEmpty(),
-            wallets[entry.toId]?.name.orEmpty(), Kind.valueOf(entry.kind).label, amountText(entry.amount))
-        accountMatch && (category.isEmpty() || entry.category == category) &&
-            haystack.any { it.contains(query.trim(), ignoreCase = true) }
+    val filtered = remember(rows, selected, category, query, wallets) {
+        val term = query.trim()
+        rows.filter { entry ->
+            val accountMatch = selected == null || entry.walletId == selected || entry.toId == selected
+            accountMatch && (category.isEmpty() || entry.displayCategory() == category) &&
+                (term.isEmpty() || listOf(entry.displayCategory(), entry.tag, entry.note,
+                    wallets[entry.walletId]?.name.orEmpty(), wallets[entry.toId]?.name.orEmpty(),
+                    Kind.valueOf(entry.kind).label, amountText(entry.amount)).any { it.contains(term, ignoreCase = true) })
+        }
     }
-    LazyColumn(contentPadding = PaddingValues(start = 22.dp, end = 22.dp, bottom = 100.dp)) {
-        item {
-            OutlinedTextField(query, { query = it }, label = { Text("搜索收付款方、备注或金额") },
-                singleLine = true, modifier = Modifier.fillMaxWidth())
-            Choice("账户", selected.orEmpty(), listOf("" to "所有账户") + snapshot.wallets.map { it.id to it.name }) {
-                select(it.ifEmpty { null })
-            }
-            val choices = (categories + snapshot.entries.map(Entry::category)).filter(String::isNotBlank).distinct()
-            Choice("分类", category, listOf("" to "所有分类") + choices.map { it to it }) { category = it }
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                if (range != null) {
-                    Text("${LocalDate.ofEpochDay(range.first)} 至 ${LocalDate.ofEpochDay(range.last)}",
-                        style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                    TextButton(onClick = { rangeStart = null; rangeEnd = null }) { Text("清除") }
+    val grouped = DisplayOption.DATES in LocalDisplay.current
+    val displayGroups = remember(filtered, grouped) { filtered.forDisplay(grouped) }
+    val categoryChoices = remember(snapshot.entries) {
+        (categories + snapshot.entries.map(Entry::displayCategory)).filter(String::isNotBlank).distinct()
+    }
+    val batchEnabled = DisplayOption.BATCH in LocalDisplay.current
+    var choosing by remember { mutableStateOf(false) }
+    var selectedIds by remember { mutableStateOf(emptySet<String>()) }
+    var batchDialog by remember { mutableStateOf<List<Entry>?>(null) }
+    var billRows by remember { mutableStateOf<List<Entry>?>(null) }
+    val selectedRows = remember(filtered, selectedIds) {
+        if (selectedIds.isEmpty()) emptyList() else filtered.filter { it.id in selectedIds }
+    }
+    fun cancel() { choosing = false; selectedIds = emptySet(); batchDialog = null }
+    fun toggle(entry: Entry) {
+        choosing = true
+        selectedIds = if (entry.id in selectedIds) selectedIds - entry.id else selectedIds + entry.id
+    }
+    // A filter change must never leave invisible rows included in the next operation.
+    LaunchedEffect(query, selected, category, month, range, allMonths) {
+        selectedIds = selectedRows.map { it.id }.toSet()
+    }
+    BackHandler(choosing && batchDialog == null) { cancel() }
+    model.lastEdit?.let { last ->
+        Row(Modifier.fillMaxWidth().padding(horizontal = 22.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("已整理 ${last.before.size} 笔", Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+            TextButton(onClick = model::undoBatch, enabled = !model.busy) { Text("撤销") }
+            TextButton(onClick = model::finishBatch, enabled = !model.busy) { Text("完成") }
+        }
+    }
+    batchDialog?.let { preview ->
+        BatchDialog(preview, model.busy, { batchDialog = null }) { edit ->
+            model.applyBatch(edit) { cancel() }
+        }
+    }
+    val rail = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 720
+    // The compact fox perches above the central action. Keep its silhouette clear of transactions.
+    val perch = !rail && LocalFoxTheme.current && LocalDensity.current.fontScale <= 1.25f
+    Column(Modifier.fillMaxSize()) {
+        val floor = MaterialTheme.colorScheme.surface
+        LazyColumn(Modifier.weight(1f).fillMaxWidth().drawWithContent {
+            drawContent()
+            val edge = (size.height - 16.dp.toPx()).coerceAtLeast(0f)
+            if (size.height > edge) drawRect(
+                Brush.verticalGradient(listOf(floor.copy(alpha = 0f), floor), edge, size.height),
+                topLeft = Offset(0f, edge), size = Size(size.width, size.height - edge)
+            )
+        },
+            contentPadding = PaddingValues(start = 22.dp, end = 22.dp, bottom = if (rail) 100.dp else 24.dp)) {
+            item {
+                OutlinedTextField(query, { query = it }, shape = MaterialTheme.shapes.medium, label = { Text("搜索收付款方、标签、备注或金额") },
+                    singleLine = true, modifier = Modifier.fillMaxWidth())
+                val compact = LocalDensity.current.fontScale <= 1.2f &&
+                    androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 350
+                val account: @Composable () -> Unit = {
+                    Choice("账户", selected.orEmpty(), listOf("" to "所有账户") + snapshot.wallets.map { it.id to it.name }) {
+                        select(it.ifEmpty { null })
+                    }
+                }
+                val categoryFilter: @Composable () -> Unit = {
+                    Choice("分类", category, listOf("" to "所有分类") + categoryChoices.map { it to it }) { category = it }
+                }
+                if (compact) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Box(Modifier.weight(1f)) { account() }
+                        Box(Modifier.weight(1f)) { categoryFilter() }
+                    }
                 } else {
-                    Text(if (allMonths) "全部月份" else "${month.year} 年 ${month.monthValue} 月",
-                        style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                    TextButton(onClick = { allMonths = false; monthOffset-- }, enabled = month.year > 1900) { Text("上月") }
-                    TextButton(onClick = { monthOffset++ }, enabled = !allMonths && monthOffset < 0) { Text("下月") }
+                    account()
+                    categoryFilter()
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                    if (range != null) {
+                        Text("${LocalDate.ofEpochDay(range.first)} 至 ${LocalDate.ofEpochDay(range.last)}",
+                            style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                        TextButton(onClick = { rangeStart = null; rangeEnd = null }) { Text("清除") }
+                    } else {
+                        Text(if (allMonths) "全部月份" else "${month.year} 年 ${month.monthValue} 月",
+                            style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                        TextButton(onClick = { allMonths = false; monthOffset-- }, enabled = month.year > 1900) { Text("上月") }
+                        TextButton(onClick = { monthOffset++ }, enabled = !allMonths && monthOffset < 0) { Text("下月") }
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 6.dp)) {
+                    FilterChip(selected = range == null && allMonths, onClick = {
+                        allMonths = range != null || !allMonths
+                        rangeStart = null
+                        rangeEnd = null
+                    }, label = { Text("全部月份") })
+                    FilterChip(selected = range != null, onClick = { choosingRange = true }, label = { Text("日期范围") })
+                    FilterChip(selected = showReport, onClick = { showReport = !showReport }, label = { Text("收支报告") })
+                }
+                if (showReport) Report(filtered)
+                if (batchEnabled && filtered.isNotEmpty()) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Muted("${filtered.size} 笔流水")
+                        Spacer(Modifier.weight(1f))
+                        if (choosing) TextButton(onClick = {
+                            selectedIds = if (selectedRows.size == filtered.size) emptySet() else filtered.map { it.id }.toSet()
+                        }) { Text(if (selectedRows.size == filtered.size) "取消全选" else "全选筛选结果") }
+                        else TextButton(onClick = { choosing = true }) { Text("多选") }
+                    }
+                }
+                if (filtered.isEmpty()) EmptyBlock("没有符合条件的流水", "可以更改筛选条件，或添加一笔交易。")
+            }
+            displayGroups.forEachIndexed { index, group ->
+                group.day?.let { day -> item(key = "day:$day") { DayHeading(day, index != 0) } }
+                items(group.rows, key = { it.id }) { row ->
+                    EntryRow(row, snapshot.wallets, edit, grouped, choosing, row.id in selectedIds,
+                        if (batchEnabled) ::toggle else null)
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 6.dp)) {
-                FilterChip(selected = range == null && allMonths, onClick = {
-                    allMonths = range != null || !allMonths
-                    rangeStart = null
-                    rangeEnd = null
-                }, label = { Text("全部月份") })
-                FilterChip(selected = range != null, onClick = { choosingRange = true }, label = { Text("日期范围") })
-                FilterChip(selected = showReport, onClick = { showReport = !showReport }, label = { Text("收支报告") })
-            }
-            if (showReport) Report(filtered)
-            if (filtered.isEmpty()) EmptyBlock("没有符合条件的流水", "可以更改筛选条件，或添加一笔交易。")
         }
-        items(filtered, key = { it.id }) { EntryRow(it, snapshot.wallets, edit) }
+        // Reserve the measured bar height so even large text cannot obscure selected rows.
+        androidx.compose.animation.AnimatedVisibility(visible = choosing,
+              modifier = Modifier.padding(bottom = if (rail) 80.dp else 0.dp),
+              enter = fadeIn(tween(150)) + slideInVertically(tween(180)) { it / 5 },
+              exit = fadeOut(tween(100))) {
+              SelectionBar(selectedRows, model.busy, ::cancel, { billRows = selectedRows }) { batchDialog = selectedRows }
+        }
+        if (perch) LedgerFox(model.celebration)
+    }
+    billRows?.let { rows ->
+        BillScreen(model, snapshot, rows, ::cancel, { billRows = null }, edit)
     }
     if (choosingRange) LedgerDateRange(
         start = range?.first ?: month.atDay(1).toEpochDay(),
@@ -576,13 +770,13 @@ private fun EntriesPage(snapshot: LedgerSnapshot, selected: String?, select: (St
 
 @Composable
 private fun Report(entries: List<Entry>) {
-    val expenses = entries.filter { it.kind == Kind.EXPENSE.name }
-    val spending = expenses.sumOf(Entry::amount)
-    val income = entries.filter(Entry::isIncome).sumOf(Entry::amount)
-    Column(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+    val expenses = remember(entries) { entries.filter { it.kind == Kind.EXPENSE.name } }
+    val spending = remember(expenses) { expenses.sumOf(Entry::amount) }
+    val income = remember(entries) { entries.filter(Entry::isIncome).sumOf(Entry::amount) }
+    Column(Modifier.fillMaxWidth().ledgerTile().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text("收入 ${money(income)}     支出 ${money(spending)}", style = MaterialTheme.typography.titleSmall)
-        val totals = expenses.groupBy { it.category.ifBlank { "其他" } }.mapValues { (_, group) -> group.sumOf(Entry::amount) }
-        totals.entries.sortedByDescending { it.value }.forEach { (category, amount) ->
+        val totals = remember(expenses) { expenses.expenseTotals().entries.sortedByDescending { it.value } }
+        totals.forEach { (category, amount) ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Muted(category); Muted(money(amount)) }
             LinearProgressIndicator(progress = { (amount.toDouble() / spending).toFloat() }, modifier = Modifier.fillMaxWidth())
         }
@@ -590,19 +784,43 @@ private fun Report(entries: List<Entry>) {
     }
 }
 
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun EntryRow(entry: Entry, wallets: List<Wallet>, edit: (Entry) -> Unit) {
+internal fun EntryRow(entry: Entry, wallets: List<Wallet>, edit: (Entry) -> Unit, grouped: Boolean = false,
+    choosing: Boolean = false, checked: Boolean = false, toggle: ((Entry) -> Unit)? = null) {
     val kind = Kind.valueOf(entry.kind)
     val name = wallets.firstOrNull { it.id == entry.walletId }?.name.orEmpty()
     val to = wallets.firstOrNull { it.id == entry.toId }?.name
     val date = LocalDate.ofEpochDay(entry.day)
-    Row(Modifier.fillMaxWidth().clickable { edit(entry) }.padding(vertical = 12.dp),
+    val interaction = if (toggle != null) {
+        val semantics = if (choosing) Modifier.semantics {
+            toggleableState = ToggleableState(checked)
+        } else Modifier
+        Modifier.then(semantics).combinedClickable(
+            role = if (choosing) Role.Checkbox else null,
+            onLongClickLabel = if (choosing) "切换选中状态" else "选择这笔流水",
+            onLongClick = { toggle(entry) },
+            onClick = { if (choosing) toggle(entry) else edit(entry) }
+        )
+    } else Modifier.clickable { edit(entry) }
+    val selectedColor by animateColorAsState(
+        if (choosing && checked) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
+        animationSpec = tween(130), label = "Ledger selection"
+    )
+    Row(Modifier.fillMaxWidth().ledgerTile().background(selectedColor)
+        .then(interaction).padding(12.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Monogram(kind.label.take(1))
+        // A fixed slot keeps labels, amounts, and row height from shifting on long press.
+        Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+            if (choosing) Checkbox(checked = checked, onCheckedChange = null) else LedgerGlyph(kind)
+        }
         Column(Modifier.weight(1f)) {
-            Text(entry.note.ifBlank { entry.category.ifBlank { kind.label } }, style = MaterialTheme.typography.titleSmall,
+            Text(entry.note.ifBlank { entry.displayCategory().ifBlank { kind.label } }, style = MaterialTheme.typography.titleSmall,
                 maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Muted(listOfNotNull("${date.monthValue}/${date.dayOfMonth}", name.takeIf(String::isNotEmpty), to?.let { "至 $it" }).joinToString(" · "))
+            Muted(listOfNotNull("${date.monthValue}/${date.dayOfMonth}".takeUnless { grouped },
+                name.takeIf(String::isNotEmpty), to?.let { "至 $it" },
+                entry.displayCategory().takeIf { entry.note.isNotBlank() && it.isNotBlank() },
+                entry.tag.takeIf { it.isNotBlank() }?.let { "#$it" }).joinToString(" · "))
         }
         val amount = when {
             kind == Kind.TRANSFER -> money(entry.amount)
@@ -610,9 +828,9 @@ private fun EntryRow(entry: Entry, wallets: List<Wallet>, edit: (Entry) -> Unit)
             entry.amount > 0 -> "+${money(entry.amount)}"
             else -> money(entry.amount)
         }
-        Text(amount, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+        Text(amount, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
+            color = if (entry.isIncome()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
     }
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 }
 
 @Composable
@@ -700,7 +918,7 @@ fun LockedPage(busy: Boolean, error: String, unlock: () -> Unit) {
         Column(Modifier.fillMaxSize().safeDrawingPadding().padding(28.dp),
             verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
             Image(painterResource(R.drawable.fox_logo), null, Modifier.size(80.dp))
-            Text("vulora", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.padding(top = 14.dp))
+            Text("Vulora", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.padding(top = 14.dp))
             Text("账本已锁定", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(bottom = 20.dp))
             Button(onClick = unlock, enabled = !busy) { Text("解锁账本") }
             if (error.isNotBlank()) Muted(error)
@@ -724,7 +942,7 @@ fun Section(title: String, action: String? = null, onAction: () -> Unit = {}) {
 
 @Composable
 fun EmptyBlock(title: String, body: String) {
-    Column(Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
+    Column(Modifier.fillMaxWidth().ledgerTile().padding(18.dp)) {
         Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(bottom = 4.dp))
         Muted(body)
     }
@@ -740,7 +958,7 @@ private fun Monogram(value: String) {
 
 @Composable
 fun ActionRow(text: String, destructive: Boolean = false, click: () -> Unit) {
-    Box(Modifier.fillMaxWidth().heightIn(min = 50.dp).clickable(onClick = click).padding(vertical = 12.dp),
+    Box(Modifier.fillMaxWidth().ledgerTile().heightIn(min = 54.dp).clickable(onClick = click).padding(16.dp),
         contentAlignment = Alignment.CenterStart) {
         Text(text, color = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
     }

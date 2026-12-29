@@ -318,6 +318,24 @@ class LedgerTest {
         assertEquals(39L, settled.entries.filter(Entry::isIncome).sumOf(Entry::amount))
     }
 
+    @Test fun totalInterestPreviewOnlyAddsUncreditedAmountAcrossWallets() {
+        val first = LocalDate.ofEpochDay(day)
+        val account = bank.copy(opening = 100_000, interestBasisPoints = 475, interestStart = day, interestDays = 3)
+        val other = wallet.copy(opening = 100_000, interestBasisPoints = 475, interestStart = day + 1, interestDays = 3)
+        val credited = Entry("credit", Kind.INTEREST.name, 13, account.id, null, day + 1, "", "")
+        val snapshot = LedgerSnapshot(listOf(account, other), listOf(credited))
+        assertEquals(26L, snapshot.totalUncreditedInterest(first.plusDays(1)))
+        assertEquals(200_013L, snapshot.total())
+        assertEquals(13L, snapshot.entries.filter(Entry::isIncome).sumOf(Entry::amount))
+    }
+
+    @Test fun totalInterestPreviewDoesNotInventEstimatesForUnconfiguredOrManualAccounts() {
+        val goPlus = bank.copy(name = "TNG GO+", interestBasisPoints = 475, interestStart = day, interestDays = 3)
+        val later = wallet.copy(interestBasisPoints = 475, interestStart = day + 1, interestDays = 3)
+        val snapshot = LedgerSnapshot(listOf(goPlus, later), emptyList())
+        assertNull(snapshot.totalUncreditedInterest(LocalDate.ofEpochDay(day)))
+    }
+
     @Test fun updaterUsesReleaseAssetBeforeApiAndFallsBackOnUnavailableManifest() {
         kotlinx.coroutines.runBlocking {
             val digest = "a".repeat(64)

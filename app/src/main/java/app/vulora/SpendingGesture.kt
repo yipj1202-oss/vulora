@@ -115,10 +115,32 @@ internal fun SpendingDayStrip(snapshot: LedgerSnapshot, day: LocalDate, today: L
 
 @Composable
 private fun DayContent(snapshot: LedgerSnapshot, date: LocalDate, today: LocalDate, modifier: Modifier) {
-    val spending = remember(snapshot, date) { snapshot.dailySpending(date) }
-    Column(modifier.fillMaxWidth()) {
-        Text(money(spending.amount), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
-        Muted("${spending.count} 笔已入账支出 · 不含内部转账及待确认")
+    val options = LocalDisplay.current
+    val totals = remember(snapshot, date) { snapshot.dayTotals(date) }
+    val metrics = remember(totals, options) {
+        dailyOrder(options).map { option ->
+            option to when (option) {
+                DisplayOption.GROSS -> totals.net
+                DisplayOption.SPENT -> totals.spent
+                DisplayOption.RECEIVED -> totals.received
+                else -> error("Unexpected daily display option")
+            }
+        }
+    }
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        metrics.forEachIndexed { index, (option, value) ->
+            if (index == 0) {
+                Text(option.formatAmount(value.amount), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+            } else {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(option.title, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                    Text(option.formatAmount(value.amount), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
+                }
+            }
+        }
+        if (DisplayOption.GROSS in options) Muted("净收支 = 进账 − 消费")
+        if (metrics.isNotEmpty()) Muted("仅计已入账收支，不含内部转账、校准和预估")
+
         Text(if (date == today) "今天" else date.toString(), Modifier.fillMaxWidth().padding(top = 8.dp),
             textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium)
     }

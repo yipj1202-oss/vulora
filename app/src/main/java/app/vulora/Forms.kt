@@ -1,6 +1,14 @@
 package app.vulora
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -40,13 +48,26 @@ fun Choice(label: String, selected: String, options: List<Pair<String, String>>,
     ExposedDropdownMenuBox(expanded = open, onExpandedChange = { open = it }) {
         OutlinedTextField(
             options.firstOrNull { it.first == selected }?.second.orEmpty(), {},
-            readOnly = true, singleLine = true, label = { Text(label) },
+            readOnly = true, singleLine = true, shape = MaterialTheme.shapes.medium, label = { Text(label) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = open) },
             modifier = Modifier.fillMaxWidth().menuAnchor(MenuAnchorType.PrimaryNotEditable)
         )
-        ExposedDropdownMenu(open, onDismissRequest = { open = false }) {
+        val colors = MaterialTheme.colorScheme
+        ExposedDropdownMenu(open, onDismissRequest = { open = false },
+            modifier = Modifier.heightIn(max = 340.dp),
+            shape = MaterialTheme.shapes.large, containerColor = colors.surfaceContainerHigh,
+            tonalElevation = 0.dp, shadowElevation = 6.dp) {
             options.forEach { (value, title) ->
-                DropdownMenuItem(text = { Text(title) }, onClick = { open = false; select(value) })
+                val active = value == selected
+                DropdownMenuItem(
+                    text = { Text(title, color = if (active) colors.primary else colors.onSurface,
+                        fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal) },
+                    modifier = Modifier.padding(horizontal = 8.dp)
+                        .semantics { this.selected = active }
+                        .then(if (active) Modifier.background(colors.primaryContainer, RoundedCornerShape(13.dp)) else Modifier),
+                    trailingIcon = { if (active) Icon(Icons.Default.Check, null, tint = colors.primary) },
+                    onClick = { open = false; select(value) }
+                )
             }
         }
     }
@@ -69,8 +90,10 @@ fun VuloraDialog(
                     window.setWindowAnimations(R.style.VuloraDialogAnimation)
                 }
             }
-            Text(title)
+            Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
         },
+        shape = MaterialTheme.shapes.extraLarge,
+        tonalElevation = 0.dp,
         text = text,
         confirmButton = confirmButton,
         dismissButton = dismissButton,
@@ -206,8 +229,8 @@ fun InterestStatement(
             if (preview != null) item {
                 Column(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("含预估利息 ${money(preview.balanceWithEstimateSen)}", style = MaterialTheme.typography.titleLarge)
-                    Muted("账面余额 ${money(preview.bookedSen)} · 尚未入账的预估利息 ${money(preview.uncreditedSen)}")
-                    Muted("累计至今日，含今日估算；不会计入实际收入。")
+                    Muted("账本余额 ${money(preview.bookedSen)} · 预估利息 ${money(preview.uncreditedSen)}")
+                    Muted("累计至今日，含今天的估算；未入账的利息不计入收入。")
                 }
                 HorizontalDivider()
             }
@@ -243,7 +266,8 @@ fun CalibrationEditor(wallet: Wallet, balance: Long, busy: Boolean, close: () ->
 @Composable
 fun EntryEditor(
     existing: Entry?, pending: InboxItem?, paired: InboxItem?, wallets: List<Wallet>, busy: Boolean,
-    close: () -> Unit, delete: (Entry) -> Unit, undo: ((Entry) -> Unit)?, save: (Entry) -> Unit
+    close: () -> Unit, delete: (Entry) -> Unit, undo: ((Entry) -> Unit)?,
+    payees: List<PayeeRule>, save: (Entry, Boolean) -> Unit
 ) {
     val incomingTransfer = pending?.kind == Kind.TRANSFER.name && pending.direction == 1
     val fromHint = if (incomingTransfer && paired != null) paired.walletHint else pending?.walletHint
@@ -260,9 +284,15 @@ fun EntryEditor(
     }
     var to by rememberSaveable { mutableStateOf(existing?.toId ?: toHint.orEmpty()) }
     var amount by rememberSaveable { mutableStateOf((existing?.amount ?: pending?.amount?.takeIf { it > 0L })?.let(::amountText).orEmpty()) }
+    val known = normalizedParty(pending?.counterparty)
+    val memory = DisplayOption.RULES in LocalDisplay.current
+    val saved = if (memory) payees.firstOrNull { it.party == known }?.category else null
+    var rememberParty by rememberSaveable { mutableStateOf(false) }
+    var tag by rememberSaveable { mutableStateOf(existing?.tag.orEmpty()) }
     var category by rememberSaveable {
         val suggested = when {
             pending == null -> null
+            kind == Kind.EXPENSE -> expenseSuggestion(pending.source, pending.counterparty, saved)
             pending.kind == Kind.TRANSFER.name && pending.direction != 0 && paired == null -> "转账"
             else -> notificationExpenseCategory(pending.source, kind, pending.counterparty)
         }
@@ -281,7 +311,7 @@ fun EntryEditor(
     Editor(if (existing != null) "编辑流水" else if (pending != null) "确认交易" else "记一笔",
         kindChosen && validAmount && fromValid && toValid, busy, close, {
             if (value != null) save(Entry(existing?.id ?: id(), kind.name, value, from, to.takeIf { kind == Kind.TRANSFER },
-                day, category.takeUnless { kind == Kind.TRANSFER || kind == Kind.ADJUST }.orEmpty(), note.trim()))
+                day, category.takeUnless { kind == Kind.TRANSFER || kind == Kind.ADJUST }.orEmpty(), note.trim(), tag.trim()), rememberParty)
         }) {
         if (pending?.unmatched == true) Muted("这条通知未能确认交易类型。请核对原通知，再选择交易类型和金额。")
         if (paired != null) Muted("保存后，两条通知会合并为一笔内部转账。")
@@ -320,6 +350,18 @@ fun EntryEditor(
                 Choice("分类", category, (categories + category).filter(String::isNotBlank).distinct().map { it to it }) { category = it }
             }
         }
+        if (memory && kind == Kind.EXPENSE && paired == null) {
+            val party = expenseParty(note)
+            val knownCategory = payees.firstOrNull { it.party == party }?.category
+            if (party != null && category !in listOf("", "转账", "其他", UNCLASSIFIED)) {
+                if (knownCategory == category) Muted("已使用本机的收款方规则")
+                else Toggle("以后都归到「$category」", "$party · 只影响以后的支出", rememberParty) { rememberParty = it }
+            }
+        }
+        if (existing?.tag?.isNotEmpty() == true || DisplayOption.BATCH in LocalDisplay.current) {
+            OutlinedTextField(tag, { if (it.length <= 40) tag = it }, label = { Text("活动标签（可选）") },
+                modifier = Modifier.fillMaxWidth(), singleLine = true)
+        }
         OutlinedTextField(note, { if (it.length <= 200) note = it }, label = { Text("备注") },
             modifier = Modifier.fillMaxWidth(), maxLines = 3)
         OutlinedButton(onClick = { datePicker = true }) { Text("日期  ${LocalDate.ofEpochDay(day)}") }
@@ -348,6 +390,7 @@ private fun defaultCategory(kind: Kind) = when (kind) {
     Kind.REFUND -> "退款"
     Kind.INTEREST -> "利息"
     Kind.TRANSFER -> "转账"
+    Kind.EXPENSE -> UNCLASSIFIED
     else -> "其他"
 }
 
@@ -371,6 +414,7 @@ fun SettingsPage(
     requestNotifications: () -> Unit, alertsEnabled: Boolean, requestAlerts: () -> Unit,
     lockEnabled: Boolean, changeLock: (Boolean) -> Unit, darkMode: Boolean,
     darkModePreference: Boolean?, changeTheme: ThemeChange,
+    foxTheme: Boolean, changeFoxTheme: (Boolean) -> Unit,
     backup: (Boolean, BackupFormat, CharArray) -> Unit
 ) {
     val ruleMap = rules.associateBy(SourceRule::source)
@@ -390,13 +434,35 @@ fun SettingsPage(
 
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 22.dp, end = 22.dp, bottom = 24.dp)) {
         Section("外观")
-        val themeOrigin = remember { ThemeOrigin() }
-        Toggle("深色模式", if (darkMode) "暖炭深色" else "奶油浅色", darkMode,
-            change = { changeTheme(it, themeOrigin.take()) }, hitArea = themeOrigin.modifier())
-        if (darkModePreference != null) {
-            TextButton(onClick = { changeTheme(null, null) }) { Text("跟随系统") }
-        } else {
-            Muted("当前跟随系统外观。")
+        if (!foxTheme) {
+            val themeOrigin = remember { ThemeOrigin() }
+            Toggle("深色模式", if (darkMode) "松林深色" else "米绿浅色", darkMode,
+                change = { changeTheme(it, themeOrigin.take()) }, hitArea = themeOrigin.modifier(), softMotion = true)
+            if (darkModePreference != null) {
+                TextButton(onClick = { changeTheme(null, null) }) { Text("跟随系统") }
+            } else {
+                Muted("目前跟随系统外观。")
+            }
+        }
+        Toggle("狐火主题", "琥珀暖夜 · 切页时狐狸会跟着你", foxTheme,
+            change = changeFoxTheme, hitArea = Modifier, softMotion = true)
+        HorizontalDivider()
+        Section("每日概览")
+        DisplayOption.entries.forEach { option ->
+            if (option == DisplayOption.DATES) {
+                HorizontalDivider()
+                Section("流水整理")
+            }
+            Toggle(option.title, option.hint, option in model.options) { model.change(option, it) }
+            if (option == DisplayOption.RULES && option in model.options) {
+                val payees by model.payees.collectAsState(emptyList())
+                payees.forEach { rule ->
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(rule.party + " → " + rule.category, Modifier.weight(1f))
+                        TextButton(onClick = { model.forget(rule) }, enabled = !model.busy) { Text("移除") }
+                    }
+                }
+            }
         }
         HorizontalDivider()
         Section("通知记账")
@@ -502,11 +568,17 @@ private fun Toggle(title: String, body: String, checked: Boolean, change: (Boole
 }
 
 @Composable
-private fun Toggle(title: String, body: String, checked: Boolean, change: (Boolean) -> Unit, hitArea: Modifier) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).then(hitArea).toggleable(checked, role = Role.Switch, onValueChange = change)
-        .padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Column(Modifier.weight(1f)) { Text(title); Muted(body) }
-        Switch(checked = checked, onCheckedChange = null)
+private fun Toggle(
+    title: String, body: String, checked: Boolean, change: (Boolean) -> Unit, hitArea: Modifier,
+    softMotion: Boolean = false,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    Row(Modifier.fillMaxWidth().ledgerTile().heightIn(min = 64.dp).then(hitArea)
+        .toggleable(checked, interactionSource = interaction, indication = ripple(),
+            role = Role.Switch, onValueChange = change)
+        .padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.weight(1f)) { Text(title, style = MaterialTheme.typography.titleSmall); Muted(body) }
+        if (softMotion) ThemeSwitchThumb(checked, interaction) else Switch(checked = checked, onCheckedChange = null)
     }
 }
 
@@ -519,8 +591,9 @@ private fun RuleEditor(source: BankSource, rule: SourceRule?, wallets: List<Wall
     var required by rememberSaveable { mutableStateOf(rule?.requiredText.orEmpty()) }
     var expense by rememberSaveable { mutableStateOf(rule?.expenseText.orEmpty()) }
     var income by rememberSaveable { mutableStateOf(rule?.incomeText.orEmpty()) }
+    val reviewOnly = source == BankSource.PBB_SMS || source == BankSource.MYPB
     Editor(source.label, true, busy, close, {
-        val direct = source != BankSource.PBB_SMS && enabled && wallet.isNotEmpty() && automatic
+        val direct = !reviewOnly && enabled && wallet.isNotEmpty() && automatic
         save(SourceRule(source.name, enabled, wallet.ifBlank { null }, direct,
             required.trim(), expense.trim(), income.trim(), direct && automaticTransfers))
     }) {
@@ -530,7 +603,9 @@ private fun RuleEditor(source: BankSource, rule: SourceRule?, wallets: List<Wall
             wallet = it
             if (wallet.isBlank()) { automatic = false; automaticTransfers = false }
         }
-        if (enabled && source == BankSource.PBB_SMS) {
+        if (enabled && source == BankSource.MYPB) {
+            Muted("只识别 MyPB 的交易通知，先进入待确认。忽略验证码、登录提醒与审批请求。")
+        } else if (enabled && source == BankSource.PBB_SMS) {
             Muted("刷卡短信只进入待确认，不会直接入账。")
         } else if (enabled && wallet.isNotBlank()) {
             Toggle("直接入账", "符合规则的收支会直接写入所选账户。", automatic) {
@@ -544,7 +619,7 @@ private fun RuleEditor(source: BankSource, rule: SourceRule?, wallets: List<Wall
         } else if (enabled) {
             Muted("选择对应账户后可开启直接入账。")
         }
-        if (enabled && source != BankSource.PBB_SMS) {
+        if (enabled && !reviewOnly) {
             Muted("关键词按原文匹配，留空可使用内置规则。")
             Keyword("通知必须包含", required) { required = it }
             Keyword("额外的支出关键词", expense) { expense = it }

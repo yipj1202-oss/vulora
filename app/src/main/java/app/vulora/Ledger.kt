@@ -39,7 +39,7 @@ enum class WalletType(val label: String) { BANK("银行"), WALLET("电子钱包"
 enum class Kind(val label: String) {
     EXPENSE("支出"), INCOME("收入"), TRANSFER("内部转账"), INTEREST("利息"), REFUND("退款"), ADJUST("余额校准")
 }
-val categories = listOf("餐饮", "购物", "交通", "账单", "娱乐", "医疗", "教育", "薪资", "利息", "退款", "转账", "其他")
+val categories = listOf(UNCLASSIFIED, "餐饮", "购物", "交通", "账单", "娱乐", "医疗", "教育", "薪资", "利息", "退款", "转账", "其他")
 
 @Entity(tableName = "wallets", indices = [Index(value = ["name"], unique = true)])
 data class Wallet(
@@ -68,7 +68,8 @@ data class Entry(
     val toId: String?,
     val day: Long,
     val category: String,
-    val note: String
+    val note: String,
+    @ColumnInfo(defaultValue = "''") val tag: String = ""
 ) {
     fun delta(wallet: String): Long = when (wallet) {
         toId -> amount
@@ -111,7 +112,7 @@ fun LedgerSnapshot.dailySpending(day: LocalDate): DailySpending {
     return DailySpending(expenses.sumOf(Entry::amount), expenses.size)
 }
 
-data class LedgerSnapshot(val wallets: List<Wallet>, val entries: List<Entry>) {
+data class LedgerSnapshot(val wallets: List<Wallet>, val entries: List<Entry>, val book: BillBook = BillBook()) {
     fun balance(wallet: Wallet) = wallet.opening + entries.sumOf { it.delta(wallet.id) }
     fun total() = wallets.sumOf { balance(it) }
 
@@ -148,6 +149,12 @@ interface LedgerDao {
     @Query("SELECT * FROM inbox WHERE handled = 0 ORDER BY received DESC") fun inbox(): Flow<List<InboxItem>>
     @Query("SELECT entries.id FROM entries JOIN inbox ON entries.id = 'auto_' || inbox.id WHERE inbox.handled = 1")
     fun reversibleEntries(): Flow<List<String>>
+    @Query("SELECT * FROM payee_rules ORDER BY party") fun payees(): Flow<List<PayeeRule>>
+    @Query("SELECT category FROM payee_rules WHERE party = :party") suspend fun categoryOf(party: String): String?
+    @Upsert suspend fun rememberParty(rule: PayeeRule)
+    @Query("DELETE FROM payee_rules WHERE party = :party") suspend fun forgetParty(party: String)
+    @Query("SELECT * FROM entries WHERE id IN (:ids)") suspend fun byIds(ids: List<String>): List<Entry>
+    @Update suspend fun updateBatch(rows: List<Entry>)
     @Query("SELECT * FROM rules") fun rules(): Flow<List<SourceRule>>
     @Query("SELECT * FROM wallets ORDER BY name COLLATE NOCASE") suspend fun walletList(): List<Wallet>
     @Query("SELECT * FROM entries ORDER BY day, rowid") suspend fun entryList(): List<Entry>
@@ -175,9 +182,10 @@ interface LedgerDao {
     @Query("DELETE FROM wallets") suspend fun deleteWallets()
 }
 
-@Database(entities = [Wallet::class, Entry::class, InboxItem::class, SourceRule::class], version = 5)
+@Database(entities = [Wallet::class, Entry::class, InboxItem::class, SourceRule::class, PayeeRule::class, Bill::class, BillMark::class], version = 7)
 abstract class VuloraDb : RoomDatabase() {
     abstract fun dao(): LedgerDao
+    abstract fun billsDao(): BillsDao
 }
 
 val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -206,9 +214,25 @@ val MIGRATION_4_5 = object : Migration(4, 5) {
     }
 }
 
-class Ledger(private val db: VuloraDb) {
+val MIGRATION_5_6 = object : Migration(5, 6) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE entries ADD COLUMN tag TEXT NOT NULL DEFAULT ''")
+        db.execSQL("CREATE TABLE IF NOT EXISTS payee_rules (party TEXT NOT NULL, category TEXT NOT NULL, PRIMARY KEY(party))")
+    }
+}
+
+class Ledger(private val db: VuloraDb, private val usePayees: () -> Boolean = { false }) {
+    suspend fun applyBatch(edit: BatchChange) = db.withTransaction {
+        val current = edit.before.map(Entry::id).chunked(500).flatMap { dao.byIds(it) }
+        edit.validate(current)
+        dao.updateBatch(edit.after)
+    }
+
     val dao = db.dao()
-    suspend fun snapshot() = db.withTransaction { LedgerSnapshot(dao.walletList(), dao.entryList()) }
+    val billsDao = db.billsDao()
+    private suspend fun readSnapshot() = LedgerSnapshot(dao.walletList(), dao.entryList(),
+        BillBook(billsDao.listBills(), billsDao.listMarks()))
+    suspend fun snapshot() = db.withTransaction { readSnapshot() }
 
     suspend fun saveWallet(wallet: Wallet) {
         validateWallet(wallet)
@@ -231,7 +255,7 @@ class Ledger(private val db: VuloraDb) {
         dao.saveRule(rule)
     }
 
-    suspend fun post(entry: Entry, pendingIds: List<String> = emptyList()) = db.withTransaction {
+    suspend fun post(entry: Entry, pendingIds: List<String> = emptyList(), rememberPayee: Boolean = false) = db.withTransaction {
         val wallets = dao.walletList()
         validateEntry(entry, wallets.map(Wallet::id).toSet())
         require(pendingIds.size <= 2 && pendingIds.distinct().size == pendingIds.size)
@@ -246,6 +270,11 @@ class Ledger(private val db: VuloraDb) {
             require(possibleTransferPair(first, second) && entry.kind == Kind.TRANSFER.name &&
                 entry.walletId == outgoing.walletHint && entry.toId == incoming.walletHint && entry.amount == outgoing.amount
             ) { "转账通知或对应账户已变更，请重新确认。" }
+        }
+        if (rememberPayee && usePayees() && entry.kind == Kind.EXPENSE.name) {
+            val party = expenseParty(entry.note)
+            if (party != null && entry.category !in listOf("", UNCLASSIFIED, "转账", "其他"))
+                dao.rememberParty(PayeeRule(party, entry.category))
         }
         dao.saveEntry(entry)
         pendingIds.forEach { dao.handle(it) }
@@ -314,6 +343,11 @@ class Ledger(private val db: VuloraDb) {
         if (dao.insertInbox(observation) == -1L) return@withTransaction CaptureResult(CaptureStatus.DUPLICATE)
         if (directKind != null && wallet != null) {
             val category = when {
+                directKind == Kind.EXPENSE -> {
+                    val party = normalizedParty(parsed.counterparty)
+                    val saved = if (party != null && usePayees()) dao.categoryOf(party) else null
+                    expenseSuggestion(source.name, parsed.counterparty, saved)
+                }
                 parsed.kind == Kind.TRANSFER -> "转账"
                 directKind == Kind.INTEREST -> "利息"
                 directKind == Kind.REFUND -> "退款"
@@ -333,11 +367,14 @@ class Ledger(private val db: VuloraDb) {
 
     suspend fun restore(snapshot: LedgerSnapshot, savePrevious: (LedgerSnapshot) -> Unit) = db.withTransaction {
         validateSnapshot(snapshot)
-        savePrevious(LedgerSnapshot(dao.walletList(), dao.entryList()))
+        savePrevious(readSnapshot())
+        billsDao.clearBills()
         dao.deleteEntries()
         dao.deleteWallets()
         dao.insertWallets(snapshot.wallets)
         dao.insertEntries(snapshot.entries)
+        billsDao.insertBills(snapshot.book.bills)
+        billsDao.setMarks(snapshot.book.marks)
         dao.resetRules()
         dao.clearHints()
     }
@@ -362,7 +399,7 @@ fun validateEntry(entry: Entry, wallets: Set<String>) {
     require(safeId.matches(entry.id))
     require(entry.walletId in wallets) { "请选择账户。" }
     require(entry.day in LocalDate.of(1900, 1, 1).toEpochDay()..today().toEpochDay()) { "请选择有效日期。" }
-    require(entry.note.length <= 200 && entry.category.length <= 60)
+    require(entry.note.length <= 200 && entry.category.length <= 60 && entry.tag.length <= 40)
     if (kind == Kind.ADJUST) require(entry.amount != 0L && entry.amount in -maxAmount..maxAmount)
     else require(entry.amount in 1..maxAmount) { "金额必须大于零。" }
     if (kind == Kind.TRANSFER) {
@@ -379,12 +416,14 @@ fun validateSnapshot(snapshot: LedgerSnapshot) {
     require(snapshot.entries.map(Entry::id).toSet().size == snapshot.entries.size)
     snapshot.wallets.forEach(::validateWallet)
     snapshot.entries.forEach { validateEntry(it, walletIds) }
+    snapshot.book.validate(snapshot.entries.map(Entry::id).toSet())
 }
 
 class VuloraApplication : Application() {
+    val display by lazy { DisplayPreferences(this) }
     val ledger by lazy {
         Ledger(Room.databaseBuilder(this, VuloraDb::class.java, "vulora.db")
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
-            .build())
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
+            .build()) { display.enabled(DisplayOption.RULES) }
     }
 }

@@ -42,6 +42,30 @@ import javax.crypto.AEADBadTagException
 
 class LedgerViewModel(app: Application) : AndroidViewModel(app) {
     private val ledger = (app as VuloraApplication).ledger
+    private val prefs = (app as VuloraApplication).display
+    var options by mutableStateOf(DisplayOption.entries.filter(prefs::enabled).toSet())
+        private set
+    fun change(option: DisplayOption, enabled: Boolean) {
+        prefs.update(option, enabled)
+        options = if (enabled) options + option else options - option
+    }
+    val payees = ledger.dao.payees()
+    fun forget(rule: PayeeRule) = run("已移除收款方规则") { ledger.dao.forgetParty(rule.party) }
+    var lastEdit by mutableStateOf<BatchChange?>(null)
+        private set
+    var celebration by mutableStateOf(0)
+        private set
+    fun applyBatch(change: BatchChange, done: () -> Unit) = run("已整理 " + change.before.size + " 笔", {
+        lastEdit = change
+        if (DisplayOption.TAIL in options) celebration++
+        done()
+    }) { ledger.applyBatch(change) }
+    fun undoBatch() {
+        val edit = lastEdit ?: return
+        run("已撤销批量整理", { lastEdit = null }) { ledger.applyBatch(edit.reverse()) }
+    }
+    fun finishBatch() { lastEdit = null }
+    val billsDao = ledger.billsDao
     val wallets = ledger.dao.wallets()
     val entries = ledger.dao.entries()
     val inbox = ledger.dao.inbox()
@@ -122,8 +146,8 @@ class LedgerViewModel(app: Application) : AndroidViewModel(app) {
     fun message(value: String) { messages.tryEmit(value) }
 
     fun save(wallet: Wallet, done: () -> Unit) = run("账户已保存", done) { ledger.saveWallet(wallet) }
-    fun save(entry: Entry, pending: List<String>, done: () -> Unit) =
-        run("流水已保存", done) { ledger.post(entry, pending) }
+    fun save(entry: Entry, pending: List<String>, rememberPayee: Boolean = false, done: () -> Unit) =
+        run("流水已保存", done) { ledger.post(entry, pending, rememberPayee) }
     fun delete(wallet: Wallet, done: () -> Unit) = run("账户已删除", done) { ledger.deleteWallet(wallet) }
     fun delete(entry: Entry, done: () -> Unit) = run("流水已删除", done) { ledger.dao.deleteEntry(entry.id) }
     fun undoAutomatic(entry: Entry, done: () -> Unit) =
@@ -165,6 +189,7 @@ class MainActivity : ComponentActivity() {
     private val model: LedgerViewModel by viewModels()
     private val prefs by lazy { getSharedPreferences("vulora", MODE_PRIVATE) }
     private var darkModePreference by mutableStateOf<Boolean?>(null)
+    private var foxTheme by mutableStateOf(false)
     private var locked by mutableStateOf(false)
     private var lockEnabled by mutableStateOf(false)
     private var notificationAccess by mutableStateOf(false)
@@ -205,12 +230,13 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         darkModePreference = if (prefs.contains("dark_mode")) prefs.getBoolean("dark_mode", false) else null
+        foxTheme = prefs.getBoolean("fox_theme", false)
         lockEnabled = prefs.getBoolean("biometric", false)
         locked = lockEnabled
         updateProtection()
         setContent {
             val systemDark = isSystemInDarkTheme()
-            val useDark = darkModePreference ?: systemDark
+            val useDark = foxTheme || (darkModePreference ?: systemDark)
             SideEffect {
                 WindowCompat.getInsetsController(window, window.decorView).apply {
                     isAppearanceLightStatusBars = !useDark
@@ -223,7 +249,7 @@ class MainActivity : ComponentActivity() {
                     if (desired == null) remove("dark_mode") else putBoolean("dark_mode", desired)
                 }.apply()
             }) { requestTheme ->
-                VuloraTheme(useDark) {
+                VuloraTheme(useDark, foxTheme) {
                     if (locked) {
                         LockedPage(authenticating, authError) { authenticate { locked = false } }
                     } else {
@@ -240,6 +266,11 @@ class MainActivity : ComponentActivity() {
                             darkMode = useDark,
                             darkModePreference = darkModePreference,
                             changeTheme = requestTheme,
+                            foxTheme = foxTheme,
+                            changeFoxTheme = { enabled ->
+                                foxTheme = enabled
+                                prefs.edit().putBoolean("fox_theme", enabled).apply()
+                            },
                             backup = ::requestBackup,
                             changeLock = { desired ->
                                 authenticate {
